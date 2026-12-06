@@ -1,11 +1,11 @@
 {
   "session": "47666530608-1",
   "state": "ready",
-  "ack": 0,
-  "frame": 1,
+  "ack": 1,
+  "frame": 2,
   "changed": true,
-  "hash": "f5b4ad5921ba26198e98aace71576187cd312df957d46c4fad8d3e931c5b710f",
-  "blob": "373eb291782033bb72708e90860a722f78c1f43f",
+  "hash": "0a54c5a422f1466676c953bbdf6da53b53c83ce7e4e320d46174cf6d41fcb40a",
+  "blob": "c62a06577d8839a87c66a5282de51945d9411098",
   "viewport": {
     "width": 1280,
     "height": 720
@@ -14,5 +14,17 @@
     "wasm": true,
     "webgl2": true
   },
-  "errors": []
+  "errors": [],
+  "actions": [
+    {
+      "type": "click",
+      "x": 418,
+      "y": 621
+    },
+    {
+      "type": "click",
+      "x": 210,
+      "y": 445
+    }
+  ]
 }
