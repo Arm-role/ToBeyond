@@ -50,7 +50,7 @@ const mode=p=>{
   if(near(p,10,100,[36,29,58],12)){
     const h=health(p);
     if((h.hero<.005||h.enemy<.005)&&white(p,570,475,710,526)>18)return 'terminal';
-    if(hand(p).some(c=>['red','blue','orange'].includes(c)))return 'combat';
+    if(activeGo(p)||hand(p).some(c=>['red','blue','orange'].includes(c)))return 'combat';
   }
   return 'unknown';
 };
@@ -120,7 +120,7 @@ async function combat(p){
 }
 const shopCardX=[77,187,297,407];
 function available(p,x,y,rgb){
-  return near(p,x-27,y-35,rgb,15)&&white(p,x-32,y+39,x+32,y+64)>2;
+  return near(p,x-27,y-35,rgb,15)&&count(p,x-32,y+39,x+32,y+64,(r,g,b)=>r>160&&g>115&&b<170&&r>b*1.3)>2;
 }
 async function buy(p,x,y,kind){
   const old=p.hash;
