@@ -1,4 +1,4 @@
-name: Browser playtest probe
+name: Interactive browser playtest
 
 on:
   push:
@@ -7,83 +7,119 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: isolated-browser-playtest
+  cancel-in-progress: false
 
 jobs:
-  probe:
+  session:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - name: Install isolated browser
         run: |
           mkdir -p "$RUNNER_TEMP/tb-probe"
           cd "$RUNNER_TEMP/tb-probe"
-          npm install --no-audit --no-fund playwright pngjs
+          npm install --no-audit --no-fund playwright
           npx playwright install --with-deps chromium
-      - name: Probe deployed game and real pointer input
+      - name: Run bounded screenshot and input session
         working-directory: ${{ runner.temp }}/tb-probe
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SESSION_ID: ${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           mkdir -p evidence
-          cat > probe.cjs <<'NODE'
-          const { chromium } = require('playwright');
-          const { PNG } = require('pngjs');
-          const fs = require('node:fs');
-          const crypto = require('node:crypto');
-          const url = 'https://arm-role.github.io/ToBeyond/';
-          const report = {url, console:[], errors:[], requests:[], screenshots:[], actions:[]};
-          const emit = (key, value) => console.log(key, JSON.stringify(value));
-          (async () => {
-            let browser;
-            try {
-              browser = await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-              const page = await browser.newPage({viewport:{width:1920,height:1080},deviceScaleFactor:1});
-              report.features = await page.evaluate(() => {
-                const gl = document.createElement('canvas').getContext('webgl2');
-                const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
-                return {wasm:typeof WebAssembly==='object',webgl2:!!gl,renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null};
-              });
-              emit('FEATURES',report.features);
-              page.on('console',m=>{const x={type:m.type(),text:m.text().slice(0,2000)};report.console.push(x);emit('BROWSER_CONSOLE',x)});
-              page.on('pageerror',e=>{report.errors.push(String(e));emit('PAGE_ERROR',String(e))});
-              page.on('requestfailed',r=>{const x={url:r.url(),error:r.failure()?.errorText};report.errors.push(x);emit('REQUEST_FAILED',x)});
-              page.on('response',r=>{if(/\.(wasm|pck|js|html)(\?|$)/.test(r.url())||r.url()===url){const x={url:r.url(),status:r.status()};report.requests.push(x);emit('RESPONSE',x)}});
-              const snap = async name => {
-                const data=await page.screenshot({path:'evidence/'+name+'.png',timeout:30000});
-                const png=PNG.sync.read(data);let colored=0,nonblack=0;
-                const region={};
-                for(let y=0;y<png.height;y+=4)for(let x=0;x<png.width;x+=4){const i=(y*png.width+x)*4;const [r,g,b]=png.data.subarray(i,i+3);if(Math.max(r,g,b)>20)nonblack++;if(Math.max(r,g,b)-Math.min(r,g,b)>30)colored++;}
-                const stats={name,sha256:crypto.createHash('sha256').update(data).digest('hex'),colored,nonblack};report.screenshots.push(stats);emit('SCREENSHOT',stats);return stats;
-              };
-              await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
-              await page.waitForFunction(()=>!document.querySelector('#status')||document.querySelector('#status-notice')?.textContent?.trim(),null,{timeout:120000}).catch(e=>emit('LOAD_WAIT',String(e)));
-              report.dom=await page.evaluate(()=>({title:document.title,scriptSources:[...document.scripts].map(s=>s.src||'(inline)'),canvas:document.querySelector('canvas')?.getBoundingClientRect().toJSON(),status:document.querySelector('#status-notice')?.textContent||'',statusOverlay:!!document.querySelector('#status')}));
-              emit('DOM',report.dom);
-              await page.waitForTimeout(2000);
-              const before=await snap('01-before');
-              if(!report.features.webgl2||report.dom.statusOverlay||before.colored<1000)throw Error('Game render not verified: inspect evidence');
-              const box=await page.locator('#canvas').boundingBox();
-              if(!box)throw Error('Canvas absent');
-              const click=async (x,y,label)=>{await page.mouse.click(box.x+x*box.width/1920,box.y+y*box.height/1080);report.actions.push({x,y,label});await page.waitForTimeout(300)};
-              await click(400,924,'select hand 1');
-              await click(316,669,'place tile 1');
-              const placed=await snap('02-placed');
-              await click(1720,988,'start walk');
-              await page.waitForTimeout(900);
-              await snap('03-during');
-              await page.waitForTimeout(14000);
-              const after=await snap('04-after');
-              report.inputEvidence={placementChanged:before.sha256!==placed.sha256,afterChanged:placed.sha256!==after.sha256,requiresVisualReview:true};
-              emit('INPUT_EVIDENCE',report.inputEvidence);
-            } catch(e){report.failure=String(e);emit('FAILURE',report.failure);process.exitCode=1}
-            finally {fs.writeFileSync('evidence/report.json',JSON.stringify(report,null,2));if(browser)await browser.close();}
-          })();
+          cat > session.cjs <<'NODE'
+          const {chromium}=require('playwright');
+          const fs=require('node:fs/promises');
+          const crypto=require('node:crypto');
+          const branch='gpt-browser-playtest';
+          const session=process.env.SESSION_ID;
+          const base='https://api.github.com/repos/'+process.env.GITHUB_REPOSITORY+'/contents/';
+          const headers={Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+          const errors=[];
+          let page,browser,last=0,lastHash='',lastActivity=Date.now(),features,frame=0;
+          const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+          async function read(path){
+            const r=await fetch(base+path+'?ref='+branch,{headers});
+            if(r.status===404)return null;
+            if(!r.ok)throw Error('Read '+path+': '+r.status);
+            return r.json();
+          }
+          async function write(path,bytes){
+            for(let i=0;i<5;i++){
+              const old=await read(path);
+              const body={message:'Playtest '+session+' frame '+frame+': '+path,content:Buffer.from(bytes).toString('base64'),branch};
+              if(old)body.sha=old.sha;
+              const r=await fetch(base+path,{method:'PUT',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(body)});
+              if(r.ok)return (await r.json()).content.sha;
+              if(![409,422].includes(r.status))throw Error('Write '+path+': '+r.status+' '+(await r.text()).slice(0,500));
+              await sleep(1000);
+            }
+            throw Error('Concurrent branch write: '+path);
+          }
+          async function publish(state,extra={}){
+            frame++;
+            const shot=await page.screenshot({type:'jpeg',quality:72,timeout:30000});
+            const hash=crypto.createHash('sha256').update(shot).digest('hex');
+            await fs.writeFile('evidence/'+String(frame).padStart(3,'0')+'.jpg',shot);
+            const blob=await write('playtest/frame.jpg',shot);
+            const status={session,state,ack:last,frame,changed:hash!==lastHash,hash,blob,viewport:{width:1280,height:720},features,errors:errors.slice(-10),...extra};
+            lastHash=hash;
+            await write('playtest/status.json',JSON.stringify(status,null,2));
+            console.log('FRAME',JSON.stringify(status));
+          }
+          async function main(){
+            browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+            page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1});
+            page.on('pageerror',e=>errors.push(String(e)));
+            page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,500));console.log('BROWSER',m.type(),m.text().slice(0,500));});
+            page.on('requestfailed',r=>errors.push(r.url()+': '+r.failure()?.errorText));
+            features=await page.evaluate(()=>({wasm:typeof WebAssembly==='object',webgl2:!!document.createElement('canvas').getContext('webgl2')}));
+            await page.goto('https://arm-role.github.io/ToBeyond/',{waitUntil:'domcontentloaded',timeout:60000});
+            await page.waitForFunction(()=>!document.querySelector('#status')||document.querySelector('#status-notice')?.textContent?.trim(),null,{timeout:120000});
+            if(await page.locator('#status').count())throw Error('Godot status overlay: '+await page.locator('#status-notice').textContent());
+            await page.bringToFront();
+            await page.waitForTimeout(1500);
+            await publish('ready');
+            lastActivity=Date.now();
+            const deadline=Date.now()+10*60*1000;
+            while(Date.now()<deadline&&Date.now()-lastActivity<180000&&last<40){
+              const f=await read('playtest/command.json');
+              const c=f?JSON.parse(Buffer.from(f.content,'base64').toString('utf8')):null;
+              if(!c||c.session!==session||!Number.isInteger(c.id)||c.id!==last+1){await sleep(3500);continue;}
+              if(!Array.isArray(c.actions)||c.actions.length>12)throw Error('Invalid action batch');
+              last=c.id;lastActivity=Date.now();
+              let stop=false;
+              for(const a of c.actions){
+                if(a.type==='click'&&Number.isFinite(a.x)&&Number.isFinite(a.y)&&a.x>=0&&a.x<1280&&a.y>=0&&a.y<720){
+                  await page.mouse.click(a.x,a.y,{delay:80});
+                  await page.waitForTimeout(250);
+                }else if(a.type==='wait'&&Number.isFinite(a.ms)&&a.ms>=0&&a.ms<=20000){
+                  await page.waitForTimeout(a.ms);
+                }else if(a.type==='stop'){stop=true;break;}
+                else throw Error('Invalid action');
+              }
+              await publish(stop?'stopped':'ready',{actions:c.actions});
+              if(stop)return;
+              lastActivity=Date.now();
+            }
+            await publish('expired');
+          }
+          main().catch(async e=>{
+            console.error(e);
+            if(page)await publish('failed',{failure:String(e)}).catch(console.error);
+            process.exitCode=1;
+          }).finally(async()=>{if(browser)await browser.close()});
           NODE
-          node probe.cjs
-      - name: Upload screenshots and diagnostic report
+          node session.cjs
+      - name: Upload session screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: browser-playtest-evidence
+          name: browser-session-evidence
           path: ${{ runner.temp }}/tb-probe/evidence
           if-no-files-found: warn
           retention-days: 3
