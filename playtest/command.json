@@ -1,1 +1,1 @@
-{"session":"47666530608-1","id":2,"actions":[{"type":"click","x":566,"y":621},{"type":"click","x":333,"y":445},{"type":"click","x":714,"y":621},{"type":"click","x":455,"y":445},{"type":"click","x":862,"y":621},{"type":"click","x":578,"y":445},{"type":"click","x":1145,"y":660},{"type":"wait","ms":14000}]}
+{"session":"47666530608-1","id":3,"actions":[{"type":"click","x":566,"y":621},{"type":"click","x":1145,"y":568},{"type":"wait","ms":600}]}
