@@ -16,7 +16,7 @@ concurrency:
 jobs:
   session:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Install isolated browser
         run: |
@@ -85,8 +85,8 @@ jobs:
             await page.waitForTimeout(1500);
             await publish('ready');
             lastActivity=Date.now();
-            const deadline=Date.now()+10*60*1000;
-            while(Date.now()<deadline&&Date.now()-lastActivity<180000&&last<40){
+            const deadline=Date.now()+20*60*1000;
+            while(Date.now()<deadline&&Date.now()-lastActivity<240000&&last<100){
               const f=await read('playtest/command.json');
               const c=f?JSON.parse(Buffer.from(f.content,'base64').toString('utf8')):null;
               if(!c||c.session!==session||!Number.isInteger(c.id)||c.id!==last+1){await sleep(3500);continue;}
@@ -125,3 +125,5 @@ jobs:
           retention-days: 3
 
 # Start visual playtest session 3.
+
+# Full run visual playtest 4.
