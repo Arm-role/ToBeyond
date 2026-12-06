@@ -1,0 +1,37 @@
+name: Autonomous visual playtest
+on:
+  push:
+    branches: [gpt-browser-playtest]
+    paths: ['.github/workflows/autonomous-playtest.yml', 'playtest/autonomous.cjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: autonomous-visual-playtest
+  cancel-in-progress: false
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            playtest
+          persist-credentials: false
+      - name: Prepare browser
+        working-directory: playtest
+        run: |
+          npm install --no-audit --no-fund playwright pngjs
+          npx playwright install --with-deps chromium
+      - name: Run visual-only player
+        working-directory: playtest
+        run: node autonomous.cjs
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: autonomous-visual-evidence
+          path: playtest/evidence
+          if-no-files-found: warn
+          retention-days: 7
