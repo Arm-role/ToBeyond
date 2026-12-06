@@ -1,11 +1,11 @@
 {
-  "session": "47663788011-1",
-  "state": "expired",
+  "session": "47666530608-1",
+  "state": "ready",
   "ack": 0,
-  "frame": 2,
-  "changed": false,
-  "hash": "f2ac76717ecbaa5f9b16e425f72ad9e3a569bb2e51478d3e5487ba1ba416f1e6",
-  "blob": "6001cd84b84af61d03fcc09a5f8ef7a0cd84a699",
+  "frame": 1,
+  "changed": true,
+  "hash": "f5b4ad5921ba26198e98aace71576187cd312df957d46c4fad8d3e931c5b710f",
+  "blob": "373eb291782033bb72708e90860a722f78c1f43f",
   "viewport": {
     "width": 1280,
     "height": 720
