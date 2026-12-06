@@ -1,0 +1,18 @@
+{
+  "session": "47663788011-1",
+  "state": "ready",
+  "ack": 0,
+  "frame": 1,
+  "changed": true,
+  "hash": "f2ac76717ecbaa5f9b16e425f72ad9e3a569bb2e51478d3e5487ba1ba416f1e6",
+  "blob": "6001cd84b84af61d03fcc09a5f8ef7a0cd84a699",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "features": {
+    "wasm": true,
+    "webgl2": true
+  },
+  "errors": []
+}
