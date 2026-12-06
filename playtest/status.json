@@ -1,11 +1,11 @@
 {
   "session": "47666530608-1",
   "state": "ready",
-  "ack": 4,
-  "frame": 5,
+  "ack": 5,
+  "frame": 6,
   "changed": true,
-  "hash": "112fd1d5bb23bc6c4abb5c2fefd7456db7a62709b4af4250e43ae02ddac9bbff",
-  "blob": "9719fc12c746b89b8137856c18d87b71372825a5",
+  "hash": "39391907e20bdb9432050e5f4fdcf246d8fb014b8752fd0316feeaf5c0639d9f",
+  "blob": "3502391e7297acf6674f5dfda83875906dde3be1",
   "viewport": {
     "width": 1280,
     "height": 720
@@ -18,7 +18,7 @@
   "actions": [
     {
       "type": "click",
-      "x": 714,
+      "x": 862,
       "y": 621
     },
     {
