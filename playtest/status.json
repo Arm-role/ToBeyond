@@ -1,9 +1,9 @@
 {
   "session": "47666530608-1",
-  "state": "ready",
-  "ack": 10,
-  "frame": 11,
-  "changed": true,
+  "state": "stopped",
+  "ack": 11,
+  "frame": 12,
+  "changed": false,
   "hash": "12b8834b4c137c3b1291354481b7e34ff20a485fab3177356d54436302ec9d12",
   "blob": "bd748cd626315e037bf3bbfff14727f353290cbe",
   "viewport": {
@@ -17,13 +17,7 @@
   "errors": [],
   "actions": [
     {
-      "type": "click",
-      "x": 1045,
-      "y": 381
-    },
-    {
-      "type": "wait",
-      "ms": 1000
+      "type": "stop"
     }
   ]
 }
