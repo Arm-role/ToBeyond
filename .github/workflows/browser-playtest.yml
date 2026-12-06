@@ -123,3 +123,5 @@ jobs:
           path: ${{ runner.temp }}/tb-probe/evidence
           if-no-files-found: warn
           retention-days: 3
+
+# Start visual playtest session 3.
