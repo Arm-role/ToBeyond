@@ -2,10 +2,11 @@ name: Autonomous visual playtest
 on:
   push:
     branches: [gpt-browser-playtest]
-    paths: ['.github/workflows/autonomous-playtest.yml', 'playtest/autonomous.cjs']
+    paths: ['.github/workflows/autonomous-playtest.yml', 'playtest/**']
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: autonomous-visual-playtest
   cancel-in-progress: false
@@ -24,6 +25,16 @@ jobs:
         run: |
           npm install --no-audit --no-fund playwright pngjs
           npx playwright install --with-deps chromium
+      - name: Download labelled regression screenshots
+        uses: actions/download-artifact@v4
+        with:
+          name: autonomous-visual-evidence
+          run-id: 47678846946
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/perception-fixtures
+      - name: Verify historical visual labels
+        working-directory: playtest
+        run: node regression.cjs "${{ runner.temp }}/perception-fixtures"
       - name: Run visual-only player
         working-directory: playtest
         run: node autonomous.cjs

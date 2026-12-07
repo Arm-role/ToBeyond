@@ -9,25 +9,15 @@ const url='https://arm-role.github.io/ToBeyond/';
 const tiles=Array.from({length:8},(_,i)=>Math.round(211+i*184*2/3));
 let stage=1, handSize=4, turns=0, frame=0, browser, page, result='incomplete', reason='', owned=0;
 let history=[], errors=[];
-const report=()=>({version:'visual-baseline-v0.1',url,stage,turns,owned,handSize,result,reason,history,errors});
+const report=()=>({version:'visual-template-v0.2',url,stage,turns,owned,handSize,result,reason,history,errors});
 const log=(type,data={})=>{const event={type,stage,turn:turns,...data};history.push(event);console.log('EVENT',JSON.stringify(event));};
 const px=(p,x,y)=>{const i=(Math.round(y)*p.width+Math.round(x))*4;return [p.data[i],p.data[i+1],p.data[i+2]]};
 const near=(p,x,y,rgb,t=10)=>px(p,x,y).every((v,i)=>Math.abs(v-rgb[i])<=t);
 const count=(p,x0,y0,x1,y1,fn,step=2)=>{let n=0;for(let y=y0;y<=y1;y+=step)for(let x=x0;x<=x1;x+=step)if(fn(...px(p,x,y)))n++;return n};
-const color=(p,x,y,w=25,h=30)=>{
-  const counts={red:0,blue:0,orange:0};
-  for(let yy=y-h;yy<=y+h;yy+=2)for(let xx=x-w;xx<=x+w;xx+=2){
-    const [r,g,b]=px(p,xx,yy);
-    if(r>105&&r>g*1.5&&r>b*1.4&&g<140)counts.red++;
-    else if(b>100&&b>r*1.5&&b>g*1.05)counts.blue++;
-    else if(r>145&&g>75&&r>g*1.12&&g>b*1.4)counts.orange++;
-  }
-  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
-  return sorted[0][1]>=45&&sorted[0][1]>=sorted[1][1]*1.3?sorted[0][0]:sorted[0][1]<20?'empty':'unknown';
-};
-const handX=()=>Array.from({length:handSize},(_,i)=>Math.round(640+(i-(handSize-1)/2)*221*2/3));
-const hand=p=>handX().map(x=>color(p,x,620));
-const board=p=>tiles.map(x=>color(p,x,445,20,24));
+const vision=require('./perception.cjs');
+const handX=()=>vision.handX(handSize);
+const hand=p=>vision.hand(p,handSize);
+const board=vision.board;
 const white=(p,x0,y0,x1,y1)=>count(p,x0,y0,x1,y1,(r,g,b)=>r>140&&g>140&&b>140&&Math.max(r,g,b)-Math.min(r,g,b)<55);
 const activeGo=p=>near(p,1070,640,[46,158,91],20);
 const activeDiscard=p=>near(p,1070,550,[201,130,43],20);
@@ -115,7 +105,7 @@ async function combat(p){
   await page.waitForTimeout(4500);
   const next=await stable('walk-result',30000);
   assert(next.hash!==placed.hash,'Walk did not change screenshot');
-  log('walk-result',{screen:mode(next),hp:health(next),image:next.file});
+  log('walk-result',{screen:mode(next),hp:overlay(next)?null:health(next),image:next.file});
   return next;
 }
 const shopCardX=[77,187,297,407];
@@ -168,7 +158,7 @@ async function main(){
   await click(80,36);await click(80,36);p=await stable('speed-three');
   let phase='combat',loops=0,deadline=Date.now()+12*60*1000;
   while(loops++<150&&turns<100&&Date.now()<deadline){
-    const m=mode(p);log('observe',{screen:m,phase,hp:health(p),image:p.file});
+    const m=mode(p);log('observe',{screen:m,phase,hp:overlay(p)?null:health(p),image:p.file});
     if(m==='terminal'){
       const h=health(p);
       if(h.hero<.005){result='loss';reason='Hero HP bar empty and restart visible';return;}
