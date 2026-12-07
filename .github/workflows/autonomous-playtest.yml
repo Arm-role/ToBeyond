@@ -35,6 +35,18 @@ jobs:
       - name: Verify historical visual labels
         working-directory: playtest
         run: node regression.cjs "${{ runner.temp }}/perception-fixtures"
+      - name: Download second run screenshots
+        uses: actions/download-artifact@v4
+        with:
+          name: autonomous-visual-evidence
+          run-id: 47799016098
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/numeric-fixtures
+      - name: Verify numeric and risk regression
+        working-directory: playtest
+        run: |
+          node numeric-regression.cjs "${{ runner.temp }}/perception-fixtures" "${{ runner.temp }}/numeric-fixtures"
+          node decision-test.cjs
       - name: Run visual-only player
         working-directory: playtest
         run: node autonomous.cjs

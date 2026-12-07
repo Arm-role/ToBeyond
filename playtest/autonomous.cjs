@@ -9,12 +9,14 @@ const url='https://arm-role.github.io/ToBeyond/';
 const tiles=Array.from({length:8},(_,i)=>Math.round(211+i*184*2/3));
 let stage=1, handSize=4, turns=0, frame=0, browser, page, result='incomplete', reason='', owned=0;
 let history=[], errors=[];
-const report=()=>({version:'visual-template-v0.2',url,stage,turns,owned,handSize,result,reason,history,errors});
+const report=()=>({version:'visual-risk-v0.3',url,stage,turns,owned,handSize,result,reason,history,errors});
 const log=(type,data={})=>{const event={type,stage,turn:turns,...data};history.push(event);console.log('EVENT',JSON.stringify(event));};
 const px=(p,x,y)=>{const i=(Math.round(y)*p.width+Math.round(x))*4;return [p.data[i],p.data[i+1],p.data[i+2]]};
 const near=(p,x,y,rgb,t=10)=>px(p,x,y).every((v,i)=>Math.abs(v-rgb[i])<=t);
 const count=(p,x0,y0,x1,y1,fn,step=2)=>{let n=0;for(let y=y0;y<=y1;y+=step)for(let x=x0;x<=x1;x+=step)if(fn(...px(p,x,y)))n++;return n};
 const vision=require('./perception.cjs');
+const numeric=require('./numeric.cjs');
+const decision=require('./decision.cjs');
 const handX=()=>vision.handX(handSize);
 const hand=p=>vision.hand(p,handSize);
 const board=vision.board;
@@ -80,20 +82,16 @@ async function combat(p){
   assert(mode(p)==='combat','Combat expected');
   let cards=hand(p), b=board(p);
   assert(!cards.includes('unknown')&&!b.includes('unknown'),'Gem classifier uncertain');
-  // Only use visible information. Re-draw excess coin or shield if short on attack.
-  for(let d=0;d<3&&cards.filter(c=>c==='red').length<2;d++){
-    let i=cards.indexOf('orange');
-    if(i<0&&cards.filter(c=>c==='blue').length>2)i=cards.lastIndexOf('blue');
-    if(i<0)break;
-    const v=await discard(i,p);p=v.p;cards=hand(p);if(!v.ok)break;
+  const observe=()=>{const v=numeric.read(p);assert(v.hero&&v.enemy&&v.damage!==null&&v.gold!==null&&v.discards!==null,'Numeric perception uncertain: '+JSON.stringify(v));return {...v,stage,flags:flag(p),mirror:numeric.mirrorVisible(p)};};
+  let s=observe(), prediction=decision.plan(s,cards,b);
+  for(let d=0;d<4;d++){
+    const i=decision.discardChoice(s,cards,b,prediction);if(i<0)break;
+    const v=await discard(i,p);p=v.p;if(!v.ok)break;
+    cards=hand(p);s=observe();prediction=decision.plan(s,cards,b);
   }
-  const flags=flag(p), hp=health(p), empty=b.map((c,i)=>c==='empty'?i:-1).filter(i=>i>=0);
-  const order=cards.map((c,i)=>({c,i})).filter(v=>v.c!=='empty');
-  // Prioritize shield before early strikes. Otherwise place coins before lethal damage.
-  const pri=flags.length&&flags[0]<=1?{blue:0,red:1,orange:2}:{blue:0,orange:1,red:2};
-  order.sort((a,z)=>pri[a.c]-pri[z.c]);
-  assert(order.length>0&&empty.length>0,'No placeable gems');
-  const plan=order.slice(0,empty.length).map((v,i)=>({...v,tile:empty[i]}));
+  assert(prediction&&prediction.actions.length,'No placeable gems');
+  const plan=prediction.actions, hp={hero:s.hero,enemy:s.enemy},flags=s.flags;
+  log('risk-assessment',{observed:s,prediction,image:p.file});
   for(const a of plan){await click(handX()[a.i],620);await click(tiles[a.tile],445);}
   const placed=await stable('placed');
   assert(mode(placed)==='combat','Placement left combat');
@@ -105,7 +103,7 @@ async function combat(p){
   await page.waitForTimeout(4500);
   const next=await stable('walk-result',30000);
   assert(next.hash!==placed.hash,'Walk did not change screenshot');
-  log('walk-result',{screen:mode(next),hp:overlay(next)?null:health(next),image:next.file});
+  log('walk-result',{screen:mode(next),hp:overlay(next)?null:health(next),numeric:overlay(next)?null:numeric.read(next),image:next.file});
   return next;
 }
 const shopCardX=[77,187,297,407];
