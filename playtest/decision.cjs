@@ -11,7 +11,7 @@ function scenarios(s){
  return fs.map(flags=>({flags,bulwark,drifter,twin:flags.length===2}));
 }
 function predict(s,b,sc){
- let hp=s.hero.hp,enemy=s.enemy.hp,shield=0,gold=0,reds=0,flags=[...sc.flags],moved=false;
+ let hp=s.hero.hp,enemy=s.enemy.hp,shield=s.shield??0,gold=0,reds=0,flags=[...sc.flags],moved=false;
  // Use displayed strike with a half-point guard for Godot's rounded label.
  const strike=(s.damage+.5)*(sc.twin?.6:1);
  const route=[0,1,2,3,4,5,6,7];if(s.mirror)route.push(7,6,5,4,3,2,1,0);
@@ -26,7 +26,7 @@ function predict(s,b,sc){
    if(hp<=0)break;
   }
  }
- return {hp:Math.max(0,hp),enemy,gold,shield};
+ return {hp:Math.max(0,hp),margin:hp,enemy,gold,shield};
 }
 function plan(s,cards,board){
  const available=board.map((c,i)=>c==='empty'?i:-1).filter(i=>i>=0);
@@ -40,7 +40,8 @@ function plan(s,cards,board){
    const hp=Math.min(...predictions.map(x=>x.hp)),enemy=Math.max(...predictions.map(x=>x.enemy)),gold=Math.min(...predictions.map(x=>x.gold));
    const survive=hp>0,kill=survive&&enemy===0;
    const damage=s.enemy.hp-enemy,loss=s.hero.hp-hp;
-   const score=(survive?10000:0)+(kill?5000:0)+hp*(survive?2:0)+damage*3-loss*(s.hero.hp<=s.damage*2?5:1.5)+gold*1.5;
+   const margin=Math.min(...predictions.map(x=>x.margin));
+   const score=(survive?10000:margin*100)+(kill?5000:0)+hp*(survive?2:0)+damage*3-loss*(s.hero.hp<=s.damage*2?5:1.5)+gold*1.5;
    if(!best||score>best.score)best={actions,score,hp,enemy,gold,survive,kill,scenarios:sc.length};
    return;
   }

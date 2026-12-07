@@ -82,7 +82,7 @@ async function combat(p){
   assert(mode(p)==='combat','Combat expected');
   let cards=hand(p), b=board(p);
   assert(!cards.includes('unknown')&&!b.includes('unknown'),'Gem classifier uncertain');
-  const observe=()=>{const v=numeric.read(p);assert(v.hero&&v.enemy&&v.damage!==null&&v.gold!==null&&v.discards!==null,'Numeric perception uncertain: '+JSON.stringify(v));return {...v,stage,flags:flag(p),mirror:numeric.mirrorVisible(p)};};
+  const observe=()=>{const v=numeric.read(p);assert(v.hero&&v.enemy&&v.damage!==null&&v.gold!==null&&v.discards!==null&&v.shield!==null,'Numeric perception uncertain: '+JSON.stringify(v));return {...v,stage,flags:flag(p),mirror:numeric.mirrorVisible(p)};};
   let s=observe(), prediction=decision.plan(s,cards,b);
   for(let d=0;d<4;d++){
     const i=decision.discardChoice(s,cards,b,prediction);if(i<0)break;

@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const d=require('./decision.cjs');
 const board=Array(8).fill('empty');
-const s={stage:3,hero:{hp:12,max:30},enemy:{hp:30,max:46},damage:11,discards:3,flags:[1],mirror:true};
+const s={stage:3,hero:{hp:12,max:30},enemy:{hp:30,max:46},damage:11,shield:3,discards:3,flags:[1],mirror:true};
 const bad=['red','red','red','blue'];
 const p=d.plan(s,bad,board);assert.equal(p.survive,false);assert.notEqual(d.discardChoice(s,bad,board,p),-1);
 const safe=d.plan(s,['red','red','blue','blue'],board);assert(safe.survive);assert(safe.actions[0].c==='blue'&&safe.actions[1].c==='blue');

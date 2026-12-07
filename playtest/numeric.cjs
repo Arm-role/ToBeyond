@@ -40,7 +40,10 @@ function read(p){
  const gs=glyphs(p,[1175,27,1241,53]).filter(g=>g.l>10&&g.bot-g.top>=15).map(g=>readGlyph(g)).join('');
  const d=glyphs(p,[1153,554,1196,585]).sort((a,b)=>Math.abs((a.l+a.r)/2-28)-Math.abs((b.l+b.r)/2-28))[0];
  const discard=d?readGlyph(d,discardRefs):'?';
- return {hero,enemy,damage:/^\d{1,2}$/.test(ds)?Number(ds):null,gold:/^\d{1,3}$/.test(gs)?Number(gs):null,discards:/^[0-4]$/.test(discard)?Number(discard):null};
+ const sg=glyphs(p,[225,78,315,120]).filter(g=>g.bot-g.top>=20);
+ const ss=sg.map(g=>readGlyph(g)).join('');
+ const shield=sg.length===0?0:/^\d{1,3}$/.test(ss)?Number(ss):null;
+ return {hero,enemy,shield,damage:/^\d{1,2}$/.test(ds)?Number(ds):null,gold:/^\d{1,3}$/.test(gs)?Number(gs):null,discards:/^[0-4]$/.test(discard)?Number(discard):null};
 }
 const mirror=Buffer.from('3a2f55a36d4abb9576cdb192be8f6b80584c3a2f55694a4ebf9b7fc2eafde3f6feddeef4b5896c684a528a5e4fcccfc8c5ebfdc6ecfdd6f1fed5ccbd7651498e6252cfe9f4cdeefdc9edfdc9edfdd6d4ca7b555178534fdad9d1d6f1fed2f0feceeffed5d2c8684a4e805850c4a58edef4fedaf3fed7f1fec69c7d5d434e483751a36d50bea28ee6dbcebe997c9462473b2f52','hex');
 function mirrorVisible(p){
