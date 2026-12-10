@@ -58,11 +58,34 @@ jobs:
         # reference not-yet-imported files; the export step below is the real check.
         run: godot --headless --import || true
 
+      - name: Validate VFX branch
+        if: github.ref_name == 'gpt-vfx'
+        run: bash tools/parity/build.sh --regress
+
       - name: Export Web Build
         run: |
           mkdir -p build/web
           godot --headless --export-release "Web" build/web/index.html
           test -f build/web/index.pck
+
+      - name: Verify VFX lab in Chromium
+        if: github.ref_name == 'gpt-vfx'
+        run: |
+          mkdir -p "$RUNNER_TEMP/vfx-check/evidence"
+          cp tools/parity/vfx_web_check.cjs "$RUNNER_TEMP/vfx-check/"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory build/web > /tmp/vfx-http.log 2>&1 &
+          cd "$RUNNER_TEMP/vfx-check"
+          npm install --no-audit --no-fund playwright pngjs
+          npx playwright install --with-deps chromium
+          node vfx_web_check.cjs
+
+      - name: Upload VFX evidence
+        if: always() && github.ref_name == 'gpt-vfx'
+        uses: actions/upload-artifact@v4
+        with:
+          name: vfx-web-evidence
+          path: ${{ runner.temp }}/vfx-check/evidence
+          if-no-files-found: warn
 
       - name: Deploy to gh-pages
         uses: peaceiris/actions-gh-pages@v4

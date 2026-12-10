@@ -117,6 +117,14 @@ func _tab_style(lit: bool) -> StyleBoxFlat:
 
 
 func _ready() -> void:
+	var lab_mode := "--vfx-lab" in OS.get_cmdline_user_args()
+	if OS.has_feature("web"):
+		lab_mode = lab_mode or bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('vfx') === '1'", true))
+	if lab_mode:
+		var lab := preload("res://scripts/vfx/vfx_lab.gd").new()
+		add_child(lab)
+		_add_version_stamp()
+		return
 	sfx = preload("res://scripts/sfx_manager.gd").new()
 	add_child(sfx)
 	sim.rng.randomize()
@@ -1125,6 +1133,13 @@ func _enemy_c() -> Vector2:
 	return ENEMY_HOME + Vector2(100, 95)
 
 
+## Only direct player attack uses the new V0–V1 beam. Other callers retain legacy.
+func _player_beam(a: Vector2, b: Vector2) -> void:
+	var fx := preload("res://scripts/vfx/laser_beam.gd").new()
+	fx.configure(a, b)
+	add_child(fx)
+
+
 ## Laser beam like the main game's: a line that grows from `a` to `b`, then fades.
 func _laser(a: Vector2, b: Vector2, col: Color, w: float = 15.0) -> void:
 	var l := Line2D.new()
@@ -1368,7 +1383,7 @@ func _play_walk(evs: Array) -> void:
 						if ev.src == "base":
 							var tb: Control = tile_btns[ev.tile]
 							await _charge_volley(tb.position + tb.size * 0.5, _hero_c(), roundi(ev.amount), Color("#ff3b3b"), Color("#ffc2a8"))   # gather one ball per attack point, fly to the hero, then the beam fires at the enemy
-						_laser(_hero_c(), _enemy_c(), Color.WHITE, 12.0)
+						_player_beam(_hero_c(), _enemy_c())
 						sfx.play("hit")
 						_shake(6.0)
 						_react(hero, HERO_HOME, 18.0, Color.WHITE)
