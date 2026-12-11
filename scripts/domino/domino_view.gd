@@ -11,6 +11,7 @@ const Reward := preload("res://scripts/domino/domino_reward.gd")
 const Shop := preload("res://scripts/domino/domino_shop.gd")
 const Chaos := preload("res://scripts/domino/domino_chaos.gd")
 const FlatHP := preload("res://scripts/visual/flat_hp_bar.gd")
+const FlatCharacter := preload("res://scripts/visual/flat_character.gd")
 const SLOTS := 5
 const MAX_STAGE := 10
 const ARCH_TH := {"route": "เส้นทาง", "guard": "ป้องกัน", "ember": "ถ่าน", "blaze": "เปลวไฟ"}
@@ -74,10 +75,10 @@ var reward_ui: Control
 
 # Characters: staged beside the row. Reactions always tween to/from these fixed
 # home positions (never relative), so rapid pops cannot make them drift.
-const HERO_HOME := Vector2(233.0, 186.0)
-const ENEMY_HOME := Vector2(1530.0, 235.0)
-var hero: Label
-var enemy: Label
+const HERO_HOME := Vector2(195.0, 244.0)
+const ENEMY_HOME := Vector2(1275.0, 240.0)
+var hero: FlatCharacter
+var enemy: FlatCharacter
 var badge: Label
 var _react_tw: Dictionary = {}
 
@@ -250,18 +251,15 @@ func _frame(r: Rect2, radius: int = 12, bw: int = 3, bg: Color = Color(0, 0, 0, 
 	return pn
 
 
-func _char(emoji: String, home: Vector2) -> Label:
-	var l := Label.new()
-	l.text = emoji
-	l.add_theme_font_size_override("font_size", 150)
-	l.position = home
-	l.size = Vector2(200, 190)
-	l.pivot_offset = Vector2(100, 95)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(l)
-	return l
-
+func _char(kind: String, home: Vector2) -> FlatCharacter:
+	var actor := FlatCharacter.new()
+	actor.name = "FlatHero" if kind == "hero" else "FlatEnemy"
+	actor.position = home
+	actor.size = Vector2(437, 302) if kind == "hero" else Vector2(454, 307)
+	actor.pivot_offset = actor.size * Vector2(0.5, 1.0)
+	actor.configure(kind)
+	add_child(actor)
+	return actor
 
 func _bar(pos: Vector2, side: String, w: float) -> FlatHP:
 	var bar := FlatHP.new()
@@ -296,12 +294,12 @@ func _build() -> void:
 	# Layout follows the wireframe (1672 px wide, scaled x1.148 to the 1920 canvas).
 	add_child(_flat_picture("stage.svg", Rect2(216, 21, 240, 67)))
 	stage_lbl = _card_label(self, 30, Vector2(298, 21), Vector2(130, 67), HORIZONTAL_ALIGNMENT_CENTER)
-	add_child(_flat_picture("intent.svg", Rect2(1440, 150, 355, 65)))
-	intent_lbl = _card_label(self, 24, Vector2(1517, 150), Vector2(250, 65), HORIZONTAL_ALIGNMENT_CENTER)
-	enemy_bar = _bar(Vector2(1446, 420), "enemy", 322.0)
-	enemy_lbl = _card_label(self, 26, Vector2(1446, 420), Vector2(322, 54), HORIZONTAL_ALIGNMENT_CENTER)
-	hp_bar = _bar(Vector2(168, 420), "hero", 311.0)
-	hp_lbl = _card_label(self, 26, Vector2(168, 420), Vector2(311, 54), HORIZONTAL_ALIGNMENT_CENTER)
+	add_child(_flat_picture("intent.svg", Rect2(1440, 93, 355, 65)))
+	intent_lbl = _card_label(self, 24, Vector2(1517, 93), Vector2(250, 65), HORIZONTAL_ALIGNMENT_CENTER)
+	enemy_bar = _bar(Vector2(1370, 192), "enemy", 322.0)
+	enemy_lbl = _card_label(self, 26, Vector2(1370, 192), Vector2(322, 54), HORIZONTAL_ALIGNMENT_CENTER)
+	hp_bar = _bar(Vector2(270, 192), "hero", 311.0)
+	hp_lbl = _card_label(self, 26, Vector2(270, 192), Vector2(311, 54), HORIZONTAL_ALIGNMENT_CENTER)
 	for l in [enemy_lbl, hp_lbl]:
 		l.add_theme_color_override("font_outline_color", Color.BLACK)
 		l.add_theme_constant_override("outline_size", 6)
@@ -348,6 +346,7 @@ func _build() -> void:
 		var tab := Panel.new()
 		tab.position = Vector2(b.position.x + (TILE - 78.0) * 0.5, ROW_Y - 73.0)
 		tab.size = Vector2(78, 74)
+		tab.z_index = 2
 		tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tab.add_theme_stylebox_override("panel", _tab_style(false))
 		add_child(tab)
@@ -379,13 +378,15 @@ func _build() -> void:
 		prev_frm.visible = false
 		b.add_child(prev_frm)
 		tile_prev.append(prev_frm)
-	hero = _char("🧙", HERO_HOME)
-	enemy = _char("👹", ENEMY_HOME)
-	badge = _label("", 52, HERO_HOME + Vector2(0, -75), 200.0)
+	hero = _char("hero", HERO_HOME)
+	enemy = _char("enemy", ENEMY_HOME)
+	badge = _label("", 42, HERO_HOME + Vector2(70, 8), 200.0)
+	badge.z_index = 8
 	badge.visible = false
 	badge.pivot_offset = Vector2(100, 40)
 	flag = _flat_picture("flag-threat.svg", Rect2(0, 0, 85, 91))
 	flag.pivot_offset = flag.size * 0.5
+	flag.z_index = 3
 	add_child(flag)
 	flag2 = flag.duplicate() as TextureRect
 	flag2.visible = false
@@ -406,7 +407,7 @@ func _build() -> void:
 	var speed_value := _card_label(speed_btn, 27, Vector2(78, 0), Vector2(65, 58), HORIZONTAL_ALIGNMENT_CENTER)
 	speed_btn.set_meta("flat_label", speed_value)
 	_speed_label()
-	boss_lbl = _label("", 20, Vector2(1440, 208), 480.0)
+	boss_lbl = _label("", 18, Vector2(1380, 154), 480.0)
 	fire = Label.new()
 	fire.text = "🔥"
 	fire.add_theme_font_size_override("font_size", 80)
@@ -894,6 +895,8 @@ func _sync() -> void:
 
 
 func _new_turn() -> void:
+	hero.stop_pose()
+	enemy.stop_pose()
 	_badge(sim.block())
 	hand = sim.deal_hand(hand)   # unplaced Gems of the last hand go to the discard pile
 	selected = -1
@@ -1185,13 +1188,9 @@ func _react(node: Control, home: Vector2, dx: float, tint: Color, s: float = 1.0
 
 ## The enemy leans back while the fireball is on its way to the flag tile.
 func _windup() -> void:
-	if _react_tw.has(enemy) and _react_tw[enemy].is_valid():
-		_react_tw[enemy].kill()
-	enemy.position = ENEMY_HOME
-	var tw := create_tween()
-	_react_tw[enemy] = tw
-	tw.tween_property(enemy, "scale", Vector2(1.12, 1.12), 0.06)
-	tw.parallel().tween_property(enemy, "rotation", deg_to_rad(8.0), 0.06)
+	# Repeated pass hints must not restart the actual rig's anticipation.
+	if enemy.pose_time <= 0.0:
+		enemy.prepare(0.46)
 	var ft := create_tween()
 	ft.tween_property(flag, "scale", Vector2(1.3, 1.3), 0.06)
 	ft.tween_property(flag, "scale", Vector2.ONE, 0.10)
@@ -1228,14 +1227,11 @@ func _badge_break() -> void:
 
 
 func _hero_c() -> Vector2:
-	return HERO_HOME + Vector2(100, 95)
-
+	return hero.body_position()
 
 func _enemy_c() -> Vector2:
-	return ENEMY_HOME + Vector2(100, 95)
+	return enemy.body_position()
 
-
-## Only direct player attack uses the new V0–V1 beam. Other callers retain legacy.
 func _player_beam(a: Vector2, b: Vector2) -> void:
 	var fx := preload("res://scripts/vfx/laser_beam.gd").new()
 	fx.configure(a, b)
@@ -1260,6 +1256,15 @@ func _laser(a: Vector2, b: Vector2, col: Color, w: float = 15.0) -> void:
 
 ## Charge: `count` small fireballs (= attack power) appear one by one in a ring around the
 ## source, pulsing and gathering, hold a beat, then all fly at the target together.
+func _volley_time(count: int) -> float:
+	var n := clampi(count, 1, 12)
+	var g0 := minf(0.12, 0.8 / n)
+	var duration := 0.10 + 0.16 + 0.22 + minf(0.015, 0.08 / n) * (n - 1)
+	for i in range(n - 1):
+		duration += g0 * lerpf(1.0, 0.5, float(i) / maxf(1.0, n - 1.0))
+	return duration
+
+
 func _charge_volley(from: Vector2, to: Vector2, count: int, fill: Color, rim: Color) -> void:
 	var n := clampi(count, 1, 12)
 	var g0 := minf(0.12, 0.8 / n)   # first beat between balls; the gaps shrink to half, so the charge builds up
@@ -1320,9 +1325,9 @@ func _strike_fx(_t: int, kind: String) -> void:
 	if kind == "riposte":
 		_laser(_hero_c(), _enemy_c(), Color("#ffd966"), 22.0)
 	elif kind == "blocked":
-		_laser(_enemy_c(), HERO_HOME + Vector2(100, 10), Color("#9fd0ff"), 15.0)
+		_laser(enemy.weapon_position(), badge.get_global_rect().get_center(), Color("#9fd0ff"), 15.0)
 	else:
-		_laser(_enemy_c(), _hero_c(), Color.WHITE, 15.0)
+		_laser(enemy.weapon_position(), _hero_c(), Color.WHITE, 15.0)
 
 
 func _pop(b: Control, s: float) -> void:
@@ -1484,17 +1489,23 @@ func _play_walk(evs: Array) -> void:
 					else:
 						if ev.src == "base":
 							var tb: Control = tile_btns[ev.tile]
-							await _charge_volley(tb.position + tb.size * 0.5, _hero_c(), roundi(ev.amount), Color("#ff3b3b"), Color("#ffc2a8"))   # gather one ball per attack point, fly to the hero, then the beam fires at the enemy
-						_player_beam(_hero_c(), _enemy_c())
+							hero.prepare(_volley_time(roundi(ev.amount)))
+							await _charge_volley(tb.position + tb.size * 0.5, hero.weapon_position(), roundi(ev.amount), Color("#ff3b3b"), Color("#ffc2a8"))
+						else:
+							hero.prepare(0.16)
+							await get_tree().create_timer(0.16).timeout
+						hero.release(HIT_HOLD)
+						_player_beam(hero.weapon_position(), _enemy_c())
 						sfx.play("hit")
 						_shake(6.0)
-						_react(hero, HERO_HOME, 18.0, Color.WHITE)
 						_react(enemy, ENEMY_HOME, 14.0, Color("#ff9a9a"))
 						_float_text("-%d" % roundi(ev.amount), ENEMY_HOME + Vector2(60, 0), COL["red"])
 						_tally_add(ev.src, roundi(ev.amount))
 				else:
 					if roundi(ev.amount) > 0:
-						await _charge_volley(_enemy_c(), _hero_c(), roundi(ev.amount), Color("#a24dff"), Color("#e0c2ff"))   # enemy gathers one ball per attack point, then fires
+						enemy.prepare(_volley_time(roundi(ev.amount)))
+						await _charge_volley(enemy.weapon_position(), _hero_c(), roundi(ev.amount), Color("#a24dff"), Color("#e0c2ff"))
+					enemy.release(HIT_HOLD)
 					v_hp = ev.hp_after
 					sfx.play("hurt")
 					_shake(14.0)
@@ -1515,7 +1526,8 @@ func _play_walk(evs: Array) -> void:
 				_badge(ev.total)
 				_float_text("🛡+%d" % ev.amount, tile_btns[ev.tile].position + Vector2(40, 0), Color("#7fb8ff"))
 			"strike":
-				_react(enemy, ENEMY_HOME, 0.0, Color.WHITE)   # end of the windup lean
+				if ev.redirect == "enemy" or ev.dealt <= 0.0:
+					enemy.release(HIT_HOLD)
 				if ev.redirect == "" and ev.dealt <= 0.0:
 					sfx.play("chime", 1.5)
 					_strike_fx(ev.tile, "blocked")

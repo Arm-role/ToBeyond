@@ -1,0 +1,207 @@
+{
+  "schema": 1,
+  "source": "Approved V7/V8 master SVGs; groups extracted without geometry changes",
+  "characters": {
+    "hero": {
+      "source": "assets/flat-vector/hero.svg",
+      "git_blob_sha": "5fe93da8dfd1ffe4ab3381b0961ca2575c76dc74",
+      "parts": [
+        {
+          "name": "cape",
+          "id": "cape",
+          "pivot": [
+            485,
+            350
+          ],
+          "path": "res://assets/flat-vector-derived/characters/hero/cape.svg"
+        },
+        {
+          "name": "left-leg",
+          "id": "left-leg",
+          "pivot": [
+            620,
+            595
+          ],
+          "path": "res://assets/flat-vector-derived/characters/hero/left-leg.svg"
+        },
+        {
+          "name": "right-leg",
+          "id": "right-leg",
+          "pivot": [
+            478,
+            594
+          ],
+          "path": "res://assets/flat-vector-derived/characters/hero/right-leg.svg"
+        },
+        {
+          "name": "staff",
+          "id": "staff",
+          "pivot": [
+            779,
+            437
+          ],
+          "path": "res://assets/flat-vector-derived/characters/hero/staff.svg"
+        },
+        {
+          "name": "body",
+          "id": "body",
+          "pivot": [
+            565,
+            506
+          ],
+          "path": "res://assets/flat-vector-derived/characters/hero/body.svg"
+        },
+        {
+          "name": "right-arm",
+          "id": "right-arm",
+          "pivot": [
+            472,
+            389
+          ],
+          "path": "res://assets/flat-vector-derived/characters/hero/right-arm.svg"
+        },
+        {
+          "name": "left-arm",
+          "id": "left-arm",
+          "pivot": [
+            638,
+            390
+          ],
+          "path": "res://assets/flat-vector-derived/characters/hero/left-arm.svg"
+        },
+        {
+          "name": "head",
+          "id": "head",
+          "pivot": [
+            568,
+            326
+          ],
+          "path": "res://assets/flat-vector-derived/characters/hero/head.svg"
+        },
+        {
+          "name": "main-hair",
+          "id": "main-hair",
+          "pivot": [
+            568,
+            326
+          ],
+          "path": "res://assets/flat-vector-derived/characters/hero/main-hair.svg"
+        },
+        {
+          "name": "scarf",
+          "id": "scarf",
+          "pivot": [
+            560,
+            355
+          ],
+          "path": "res://assets/flat-vector-derived/characters/hero/scarf.svg"
+        },
+        {
+          "name": "magic-orbit",
+          "id": "magic-orbit",
+          "pivot": [
+            961,
+            201
+          ],
+          "path": "res://assets/flat-vector-derived/characters/hero/magic-orbit.svg"
+        }
+      ]
+    },
+    "enemy": {
+      "source": "assets/flat-vector/enemy.svg",
+      "git_blob_sha": "4fec0f3e36a20957de094b142a8b7b3902b01e03",
+      "parts": [
+        {
+          "name": "right-arm",
+          "id": "right-arm",
+          "pivot": [
+            540,
+            410
+          ],
+          "path": "res://assets/flat-vector-derived/characters/enemy/right-arm.svg"
+        },
+        {
+          "name": "right-leg",
+          "id": "right-leg",
+          "pivot": [
+            614,
+            626
+          ],
+          "path": "res://assets/flat-vector-derived/characters/enemy/right-leg.svg"
+        },
+        {
+          "name": "left-leg",
+          "id": "left-leg",
+          "pivot": [
+            871,
+            643
+          ],
+          "path": "res://assets/flat-vector-derived/characters/enemy/left-leg.svg"
+        },
+        {
+          "name": "body",
+          "id": "body",
+          "pivot": [
+            751,
+            540
+          ],
+          "path": "res://assets/flat-vector-derived/characters/enemy/body.svg"
+        },
+        {
+          "name": "main-hair",
+          "id": "main-hair",
+          "pivot": [
+            633,
+            215
+          ],
+          "path": "res://assets/flat-vector-derived/characters/enemy/main-hair.svg"
+        },
+        {
+          "name": "right-horn",
+          "id": "right-horn",
+          "pivot": [
+            463,
+            231
+          ],
+          "path": "res://assets/flat-vector-derived/characters/enemy/right-horn.svg"
+        },
+        {
+          "name": "head",
+          "id": "head",
+          "pivot": [
+            609,
+            310
+          ],
+          "path": "res://assets/flat-vector-derived/characters/enemy/head.svg"
+        },
+        {
+          "name": "left-horn",
+          "id": "left-horn",
+          "pivot": [
+            608,
+            212
+          ],
+          "path": "res://assets/flat-vector-derived/characters/enemy/left-horn.svg"
+        },
+        {
+          "name": "left-arm",
+          "id": "left-arm",
+          "pivot": [
+            907,
+            321
+          ],
+          "path": "res://assets/flat-vector-derived/characters/enemy/left-arm.svg"
+        },
+        {
+          "name": "mace",
+          "id": "mace",
+          "pivot": [
+            445,
+            596
+          ],
+          "path": "res://assets/flat-vector-derived/characters/enemy/mace.svg"
+        }
+      ]
+    }
+  }
+}
