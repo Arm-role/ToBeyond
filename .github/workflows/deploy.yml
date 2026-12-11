@@ -55,7 +55,9 @@ jobs:
 
       - name: Verify approved SVG bytes
         if: github.ref_name == 'gpt-vfx'
-        run: python3 tools/parity/check_flat_vector.py
+        run: |
+          python3 tools/parity/check_flat_vector.py
+          python3 tools/parity/check_flat_hp.py
 
       - name: Import assets
         # The first import of new assets logs errors for resources that
@@ -74,6 +76,10 @@ jobs:
         if: github.ref_name == 'gpt-vfx'
         run: godot --headless --path . --script res://tools/parity/check_flat_board.gd
 
+      - name: Verify dynamic HUD and artifacts
+        if: github.ref_name == 'gpt-vfx'
+        run: godot --headless --path . --script res://tools/parity/check_flat_hud.gd
+
       - name: Export Web Build
         run: |
           mkdir -p build/web
@@ -84,7 +90,7 @@ jobs:
         if: github.ref_name == 'gpt-vfx'
         run: |
           mkdir -p "$RUNNER_TEMP/vfx-check/evidence"
-          cp tools/parity/vfx_web_check.cjs tools/parity/asset_web_check.cjs tools/parity/board_web_check.cjs "$RUNNER_TEMP/vfx-check/"
+          cp tools/parity/vfx_web_check.cjs tools/parity/asset_web_check.cjs tools/parity/board_web_check.cjs tools/parity/hud_web_check.cjs "$RUNNER_TEMP/vfx-check/"
           python3 -m http.server 8765 --bind 127.0.0.1 --directory build/web > /tmp/vfx-http.log 2>&1 &
           cd "$RUNNER_TEMP/vfx-check"
           npm install --no-audit --no-fund playwright pngjs
@@ -92,6 +98,7 @@ jobs:
           node vfx_web_check.cjs
           node asset_web_check.cjs
           node board_web_check.cjs
+          node hud_web_check.cjs
 
       - name: Upload VFX evidence
         if: always() && github.ref_name == 'gpt-vfx'

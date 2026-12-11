@@ -10,6 +10,7 @@ const Catalog := preload("res://scripts/domino/domino_catalog.gd")
 const Reward := preload("res://scripts/domino/domino_reward.gd")
 const Shop := preload("res://scripts/domino/domino_shop.gd")
 const Chaos := preload("res://scripts/domino/domino_chaos.gd")
+const FlatHP := preload("res://scripts/visual/flat_hp_bar.gd")
 const SLOTS := 5
 const MAX_STAGE := 10
 const ARCH_TH := {"route": "เส้นทาง", "guard": "ป้องกัน", "ember": "ถ่าน", "blaze": "เปลวไฟ"}
@@ -61,7 +62,7 @@ const RARITY_COL := {"common": "#8aa0b8", "uncommon": "#6fd08c", "rare": "#ffcf5
 const CARD_W := 96.0           # artifact cards: portrait, centred in the preview
 const CARD_H := 133.0
 const CARD_GAP := 28.0
-const CARD_Y := 25.0
+const CARD_Y := 82.0
 const CARD_X0 := 664.0
 const FIRE_HOLD := 0.35        # pause per artifact trigger so the order can be followed
 const FIRE_HOLD_MAX := 6.0     # total pause per walk
@@ -97,10 +98,10 @@ var gold_lbl: Label
 var boss_lbl: Label
 var stage_lbl: Label
 var enemy_lbl: Label
-var enemy_bar: ProgressBar
+var enemy_bar: FlatHP
 var intent_lbl: Label
 var hp_lbl: Label
-var hp_bar: ProgressBar
+var hp_bar: FlatHP
 var msg: Label
 var go_btn: Button
 
@@ -199,7 +200,7 @@ func _ready() -> void:
 
 ## Bottom-right version stamp (same as the main game): project version + build commit.
 func _speed_label() -> void:
-	speed_btn.text = "⏩ ×%d" % roundi(Engine.time_scale)
+	_flat_text(speed_btn, "×%d" % roundi(Engine.time_scale))
 
 
 func _add_version_stamp() -> void:
@@ -262,17 +263,13 @@ func _char(emoji: String, home: Vector2) -> Label:
 	return l
 
 
-func _bar(pos: Vector2, col: Color, w: float = 600.0) -> ProgressBar:
-	var b := ProgressBar.new()
-	b.position = pos
-	b.size = Vector2(w, 26)
-	b.show_percentage = false
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = col
-	b.add_theme_stylebox_override("fill", fill)
-	add_child(b)
-	return b
-
+func _bar(pos: Vector2, side: String, w: float) -> FlatHP:
+	var bar := FlatHP.new()
+	bar.position = pos
+	bar.size = Vector2(w, 54)
+	bar.configure(side)
+	add_child(bar)
+	return bar
 
 func _build() -> void:
 	var bg := ColorRect.new()
@@ -297,14 +294,14 @@ func _build() -> void:
 	arena.name = "FlatArena"
 	add_child(arena)
 	# Layout follows the wireframe (1672 px wide, scaled x1.148 to the 1920 canvas).
-	_frame(Rect2(216, 25, 146, 58))
-	stage_lbl = _label("", 30, Vector2(216, 33), 146.0)
-	_frame(Rect2(1481, 155, 310, 49))
-	intent_lbl = _label("", 28, Vector2(1481, 161), 310.0)
-	enemy_bar = _bar(Vector2(1446, 425), Color("#c0392b"), 322.0)
-	enemy_lbl = _label("", 26, Vector2(1307, 420), 600.0)
-	hp_bar = _bar(Vector2(168, 425), Color("#2fa866"), 311.0)
-	hp_lbl = _label("", 26, Vector2(23.5, 420), 600.0)
+	add_child(_flat_picture("stage.svg", Rect2(216, 21, 240, 67)))
+	stage_lbl = _card_label(self, 30, Vector2(298, 21), Vector2(130, 67), HORIZONTAL_ALIGNMENT_CENTER)
+	add_child(_flat_picture("intent.svg", Rect2(1440, 150, 355, 65)))
+	intent_lbl = _card_label(self, 24, Vector2(1517, 150), Vector2(250, 65), HORIZONTAL_ALIGNMENT_CENTER)
+	enemy_bar = _bar(Vector2(1446, 420), "enemy", 322.0)
+	enemy_lbl = _card_label(self, 26, Vector2(1446, 420), Vector2(322, 54), HORIZONTAL_ALIGNMENT_CENTER)
+	hp_bar = _bar(Vector2(168, 420), "hero", 311.0)
+	hp_lbl = _card_label(self, 26, Vector2(168, 420), Vector2(311, 54), HORIZONTAL_ALIGNMENT_CENTER)
 	for l in [enemy_lbl, hp_lbl]:
 		l.add_theme_color_override("font_outline_color", Color.BLACK)
 		l.add_theme_constant_override("outline_size", 6)
@@ -393,8 +390,8 @@ func _build() -> void:
 	flag2 = flag.duplicate() as TextureRect
 	flag2.visible = false
 	add_child(flag2)
-	_frame(Rect2(1730, 29, 150, 59), 29)
-	gold_lbl = _label("", 34, Vector2(1730, 36), 150.0)
+	add_child(_flat_picture("gold.svg", Rect2(1720, 23, 160, 63)))
+	gold_lbl = _card_label(self, 30, Vector2(1784, 23), Vector2(76, 63), HORIZONTAL_ALIGNMENT_CENTER)
 	speed_btn = Button.new()   # walk speed: x1 -> x2 -> x3 (Engine.time_scale scales the timers and tweens of the replay)
 	speed_btn.position = Vector2(40, 25)
 	speed_btn.size = Vector2(158, 58)
@@ -404,6 +401,10 @@ func _build() -> void:
 		Engine.time_scale = {1.0: 2.0, 2.0: 3.0}.get(Engine.time_scale, 1.0)
 		_speed_label())
 	add_child(speed_btn)
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		speed_btn.add_theme_stylebox_override(state, _flat_style("speed.svg"))
+	var speed_value := _card_label(speed_btn, 27, Vector2(78, 0), Vector2(65, 58), HORIZONTAL_ALIGNMENT_CENTER)
+	speed_btn.set_meta("flat_label", speed_value)
 	_speed_label()
 	boss_lbl = _label("", 20, Vector2(1440, 208), 480.0)
 	fire = Label.new()
@@ -488,10 +489,8 @@ func _build() -> void:
 	deck_ui.z_index = 3000
 	deck_ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(deck_ui)
-	_frame(Rect2(651, 11, 619, 164), 26, 5, Color(0.02, 0.02, 0.05, 0.55), Color(0.05, 0.04, 0.1, 0.9))   # artifact tray, a dark inset like the Joker area in Balatro
-	cards_lbl = _label("", 22, Vector2(960, 178), 310.0)   # "n/5" under the tray, right-aligned
-	cards_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	cards_lbl.modulate.a = 0.75
+	add_child(_flat_picture("artifact-frame.svg", Rect2(600, 0, 720, 231)))
+	cards_lbl = _card_label(self, 24, Vector2(805, 23), Vector2(300, 58), HORIZONTAL_ALIGNMENT_CENTER)
 	for i in SLOTS:
 		slot_arr.append(null)
 		var ab := Button.new()
@@ -503,6 +502,17 @@ func _build() -> void:
 		slot_btns.append(ab)
 		var card := {}
 		card["icon"] = _card_label(ab, 44, Vector2(0, 8), Vector2(CARD_W, 52), HORIZONTAL_ALIGNMENT_CENTER)
+		var icon_pic := _flat_picture("icon-echo.svg", Rect2(12, 4, CARD_W - 24, 62))
+		icon_pic.hide()
+		ab.add_child(icon_pic)
+		card["icon_pic"] = icon_pic
+		for state in ["selected", "triggered"]:
+			var overlay := _flat_picture("state-" + state + ".svg", Rect2(Vector2.ZERO, ab.size))
+			overlay.stretch_mode = TextureRect.STRETCH_SCALE
+			overlay.hide()
+			overlay.z_index = 2 if state == "triggered" else 1
+			ab.add_child(overlay)
+			card[state] = overlay
 		card["name"] = _card_label(ab, 16, Vector2(4, 62), Vector2(CARD_W - 8, 44), HORIZONTAL_ALIGNMENT_CENTER)
 		card["name"].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		card["name"].clip_text = false
@@ -526,6 +536,10 @@ func _build() -> void:
 	art_pop.add_theme_stylebox_override("panel", aps)
 	add_child(art_pop)
 	art_pop_l["icon"] = _panel_label(art_pop, "", 72, Vector2(20, 15), Vector2(100, 100), HORIZONTAL_ALIGNMENT_CENTER)
+	var detail_icon := _flat_picture("icon-echo.svg", Rect2(20, 15, 100, 100))
+	detail_icon.hide()
+	art_pop.add_child(detail_icon)
+	art_pop_l["icon_pic"] = detail_icon
 	art_pop_l["title"] = _panel_label(art_pop, "", 36, Vector2(130, 15), Vector2(470, 60), HORIZONTAL_ALIGNMENT_LEFT)
 	art_pop_l["sub"] = _panel_label(art_pop, "", 24, Vector2(130, 75), Vector2(470, 40), HORIZONTAL_ALIGNMENT_LEFT)
 	art_pop_l["body"] = _panel_label(art_pop, "", 28, Vector2(24, 125), Vector2(571, 115), HORIZONTAL_ALIGNMENT_LEFT)
@@ -534,7 +548,20 @@ func _build() -> void:
 
 
 ## Card frame used by the shop, rewards and blinds: kind "art" (rarity border), "chaos" (indigo + gold), "enemy" (red), "util" (teal).
-func _card_style(kind: String, rarity: String, state: String, st: String) -> StyleBoxFlat:
+func _artifact_icon(id: String) -> Texture2D:
+	if id in ["coal", "echo", "mirror", "ring", "riposte"]:
+		return _tex("res://assets/flat-vector/icon-" + id + ".svg")
+	return null
+
+
+func _artifact_style(rarity: String) -> StyleBoxTexture:
+	var key := rarity if rarity in ["common", "uncommon", "rare"] else "common"
+	return _flat_style("card-" + key + ".svg")
+
+
+func _card_style(kind: String, rarity: String, state: String, st: String) -> StyleBox:
+	if kind == "art":
+		return _flat_style("artifact-empty.svg") if state == "empty" else _artifact_style(rarity)
 	var bg: String = {"art": "#3a2f55", "chaos": "#1d1630", "enemy": "#3a1f24", "util": "#1f3a40"}.get(kind, "#3a2f55")
 	var border := Color("#c9a227") if kind == "chaos" else (Color("#d9534f") if kind == "enemy" else (Color("#5ac8c8") if kind == "util" else Color(RARITY_COL.get(rarity, "#8aa0b8"))))
 	var sb := StyleBoxFlat.new()
@@ -576,6 +603,17 @@ func _make_card(parent: Control, pos: Vector2, sz: Vector2, data: Dictionary) ->
 	var c := {"btn": b}
 	c["icon"] = _card_label(b, roundi(h * 0.32), Vector2(0, h * 0.10), Vector2(w, h * 0.52), HORIZONTAL_ALIGNMENT_CENTER)
 	c["icon"].text = data.get("icon", "")
+	var icon_texture := _artifact_icon(String(data.get("id", "")))
+	if icon_texture != null:
+		var icon_pic := _flat_picture("icon-" + String(data.id) + ".svg", Rect2(0, h * 0.10, w, h * 0.52))
+		b.add_child(icon_pic)
+		c["icon"].hide()
+	var selected_overlay := _flat_picture("state-selected.svg", Rect2(Vector2.ZERO, sz))
+	selected_overlay.stretch_mode = TextureRect.STRETCH_SCALE
+	selected_overlay.visible = state == "owned" and data.get("kind", "art") == "art"
+	selected_overlay.z_index = 1
+	b.add_child(selected_overlay)
+	c["selected"] = selected_overlay
 	var foot := _card_label(b, 24, Vector2(0, h * 0.74), Vector2(w, h * 0.2), HORIZONTAL_ALIGNMENT_CENTER)
 	foot.add_theme_color_override("font_color", Color("#ffd966"))
 	foot.text = data.get("foot", "")
@@ -588,7 +626,7 @@ const CARD_SZ := Vector2(150, 215)
 
 ## info = card data + title, sub, body (shown in the panel) + act (action button text, "" = none), ok, cb (Callable).
 func _art_info(d: Resource, foot: String, act: String, ok: bool, cb: Callable) -> Dictionary:
-	return {"icon": d.icon, "title": d.name_th, "sub": "%s · %s" % [ARCH_TH.get(d.archetype, ""), RARITY_TH.get(d.rarity, "")], "body": d.text_th,
+	return {"id": d.id, "icon": d.icon, "title": d.name_th, "sub": "%s · %s" % [ARCH_TH.get(d.archetype, ""), RARITY_TH.get(d.rarity, "")], "body": d.text_th,
 		"foot": foot, "kind": "art", "rarity": d.rarity, "state": "" if ok else "disabled", "act": act, "ok": ok, "cb": cb}
 
 
@@ -629,7 +667,7 @@ func _panel_label(pn: Control, text: String, fs: int, pos: Vector2, sz: Vector2,
 ## Add one tappable card to `cards`; tapping shows it in `panel`.
 func _add_card(parent: Control, cards: Array, panel: Control, pos: Vector2, info: Dictionary) -> void:
 	var c := _make_card(parent, pos, CARD_SZ, info)
-	cards.append({"btn": c.btn, "info": info})
+	cards.append({"btn": c.btn, "info": info, "selected": c.selected})
 	var idx := cards.size() - 1
 	c.btn.pressed.connect(func(): _detail_show(panel, cards, idx))
 
@@ -638,6 +676,7 @@ func _detail_show(panel: Control, cards: Array, idx: int) -> void:
 	for i in cards.size():
 		var inf: Dictionary = cards[i].info
 		var state := "owned" if i == idx else String(inf.get("state", ""))
+		cards[i].selected.visible = state == "owned" and inf.get("kind", "") == "art"
 		for st in ["normal", "hover", "pressed", "disabled"]:
 			cards[i].btn.add_theme_stylebox_override(st, _card_style(inf.get("kind", "art"), inf.get("rarity", ""), state, st))
 	for ch in panel.get_children():
@@ -645,7 +684,11 @@ func _detail_show(panel: Control, cards: Array, idx: int) -> void:
 	var info: Dictionary = cards[idx].info
 	var w := panel.size.x
 	var h := panel.size.y
-	_panel_label(panel, info.get("icon", ""), 90, Vector2(20, 20), Vector2(130, 130), HORIZONTAL_ALIGNMENT_CENTER)
+	var icon_texture := _artifact_icon(String(info.get("id", "")))
+	if icon_texture == null:
+		_panel_label(panel, info.get("icon", ""), 90, Vector2(20, 20), Vector2(130, 130), HORIZONTAL_ALIGNMENT_CENTER)
+	else:
+		panel.add_child(_flat_picture("icon-" + String(info.id) + ".svg", Rect2(20, 20, 130, 130)))
 	_panel_label(panel, info.get("title", ""), 40, Vector2(170, 20), Vector2(w - 190, 70), HORIZONTAL_ALIGNMENT_LEFT)
 	var sub := _panel_label(panel, info.get("sub", ""), 26, Vector2(170, 90), Vector2(w - 190, 50), HORIZONTAL_ALIGNMENT_LEFT)
 	sub.modulate.a = 0.7
@@ -700,6 +743,9 @@ func _on_slot(i: int) -> void:
 
 func _slot_tip(d: Resource) -> void:
 	art_pop_l.icon.text = d.icon
+	art_pop_l.icon_pic.texture = _artifact_icon(String(d.id))
+	art_pop_l.icon_pic.visible = art_pop_l.icon_pic.texture != null
+	art_pop_l.icon.visible = not art_pop_l.icon_pic.visible
 	art_pop_l.title.text = d.name_th
 	art_pop_l.sub.text = "%s · %s" % [ARCH_TH.get(d.archetype, ""), RARITY_TH.get(d.rarity, "")]
 	art_pop_l.body.text = d.text_th
@@ -721,20 +767,20 @@ func _refresh_slots() -> void:
 		b.text = ""
 		b.tooltip_text = d.text_th if d != null else ""
 		b.disabled = busy
-		b.position.y = CARD_Y - (14.0 if i == slot_sel and d != null else 0.0)   # the picked card lifts out of the tray
+		b.position.y = CARD_Y - (14.0 if i == slot_sel and d != null else 0.0)
 		c.icon.text = d.icon if d != null else ""
+		c.icon_pic.texture = _artifact_icon(String(d.id)) if d != null else null
+		c.icon_pic.visible = c.icon_pic.texture != null
+		c.icon.visible = d != null and not c.icon_pic.visible
 		c.name.text = d.name_th if d != null else ""
 		c.name.modulate = Color.WHITE
 		c.sub.text = ("%d · %s" % [i + 1, ARCH_TH.get(d.archetype, "")]) if d != null else ""
-		c.icon.modulate = Color.WHITE if d != null else Color(1, 1, 1, 0.45)
-		var sb := StyleBoxFlat.new()
-		var rc := Color(RARITY_COL.get(d.rarity, "#8aa0b8")) if d != null else Color(0, 0, 0, 0)
-		sb.bg_color = Color("#3a2f55") if d != null else Color(0, 0, 0, 0)   # empty slot: nothing drawn, the tray shows through
-		sb.set_corner_radius_all(14)
-		sb.set_border_width_all(6 if i == slot_sel else 3)
-		sb.border_color = Color("#ffd966") if i == slot_sel else rc
+		c.selected.visible = i == slot_sel and d != null and not busy
+		var sb := _artifact_style(String(d.rarity)) if d != null else _flat_style("artifact-empty.svg")
 		for st in ["normal", "hover", "pressed", "disabled"]:
 			b.add_theme_stylebox_override(st, sb)
+		var orders: Array = card_orders.get(String(d.id), []) if d != null else []
+		_show_art_orders(c, orders)
 	var owned := 0
 	for o in slot_arr:
 		if o != null:
@@ -743,7 +789,25 @@ func _refresh_slots() -> void:
 	art_pop.visible = slot_sel >= 0 and slot_arr[slot_sel] != null and not busy
 
 
-## Walk start: forget last walk's trigger order on the cards.
+func _show_art_orders(c: Dictionary, orders: Array) -> void:
+	var badge: Label = c.badge
+	c.triggered.visible = not orders.is_empty()
+	badge.visible = not orders.is_empty()
+	if orders.is_empty():
+		badge.text = ""
+		return
+	var shown: Array = orders.slice(maxi(orders.size() - 3, 0))
+	badge.text = ("…" if orders.size() > 3 else "") + "›".join(shown.map(func(n): return str(n)))
+	if orders.size() == 1:
+		badge.add_theme_color_override("font_color", Color.WHITE)
+		badge.add_theme_stylebox_override("normal", _flat_style("order-badge.svg"))
+	else:
+		var bs := StyleBoxFlat.new()
+		bs.bg_color = Color("#ffd966")
+		bs.set_corner_radius_all(15)
+		badge.add_theme_color_override("font_color", Color("#1a1428"))
+		badge.add_theme_stylebox_override("normal", bs)
+
 func _cards_reset() -> void:
 	card_orders.clear()
 	fire_hold_used = 0.0
@@ -753,7 +817,7 @@ func _cards_reset() -> void:
 	if tally_lbl != null:
 		tally_lbl.visible = false
 	for c in slot_cards:
-		c.badge.visible = false
+		_show_art_orders(c, [])
 
 
 ## An artifact rule fired: pulse its card and show the order it fired in (1, 2, 3 ...).
@@ -779,15 +843,7 @@ func _card_fire(art: String, order: int) -> void:
 		var list: Array = card_orders.get(art, [])
 		list.append(order)
 		card_orders[art] = list
-		var badge: Label = slot_cards[i].badge
-		var shown: Array = list.slice(maxi(list.size() - 3, 0))
-		badge.text = ("…" if list.size() > 3 else "") + "›".join(shown.map(func(n): return str(n)))
-		var bs := StyleBoxFlat.new()
-		bs.bg_color = Color("#ffd966")
-		bs.set_corner_radius_all(15)
-		badge.add_theme_color_override("font_color", Color("#1a1428"))
-		badge.add_theme_stylebox_override("normal", bs)
-		badge.visible = true
+		_show_art_orders(slot_cards[i], list)
 		var b := slot_btns[i]
 		if _react_tw.has(b) and _react_tw[b].is_valid():
 			_react_tw[b].kill()
@@ -951,13 +1007,13 @@ func _smoke() -> bool:
 func _refresh() -> void:
 	stage_lbl.text = "ด่าน %d" % stage
 	boss_lbl.text = ("%s %s\n%s" % [v_boss.icon, v_boss.name_th, v_boss.text_th]) if v_boss != null else ""
-	gold_lbl.text = "🪙 %d" % v_gold
-	enemy_lbl.text = "👹 HP %d / %d" % [maxi(v_enemy_hp, 0), v_enemy_max]
+	gold_lbl.text = str(v_gold)
+	enemy_lbl.text = "HP %d / %d" % [maxi(v_enemy_hp, 0), v_enemy_max]
 	enemy_bar.max_value = v_enemy_max
 	enemy_bar.value = maxi(v_enemy_hp, 0)
 	var hidden := _smoke() and not flag_seen
 	var where := "?" if hidden else ("%d, %d" % [v_flag + 1, v_flag2 + 1] if v_flag2 >= 0 else "%d" % (v_flag + 1))
-	intent_lbl.text = "⚔ ตีแรง %d ที่ช่อง %s" % [roundi(v_strike), where]
+	intent_lbl.text = "ตีแรง %d ที่ช่อง %s" % [roundi(v_strike), where]
 	hp_lbl.text = "HP %d / %d" % [roundi(maxf(v_hp, 0.0)), roundi(v_max_hp)]
 	hp_bar.max_value = v_max_hp
 	hp_bar.value = maxf(v_hp, 0.0)
@@ -1904,6 +1960,7 @@ func _shop_test_tab() -> void:
 		_add_card(reward_ui, cards, panel, Vector2(40 + (i % 8) * 165.0, 110 + (i / 8) * 230.0), info)
 		if idx >= 0:
 			cards[cards.size() - 1].btn.add_theme_stylebox_override("normal", _card_style("art", d.rarity, "owned", "normal"))
+			cards[cards.size() - 1].selected.visible = true
 	for i in Chaos.CARDS.size():
 		var cc: Dictionary = Chaos.CARDS[i]
 		var used: bool = cc.id == "ashes" and sim.ashes
