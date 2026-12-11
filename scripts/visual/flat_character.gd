@@ -51,6 +51,7 @@ func prepare(seconds: float) -> void:
 	stop_pose()
 	pose_tween = create_tween()
 	pose_tween.tween_property(self, "pose_time", release_time(), maxf(seconds, 0.01))
+	pose_tween.tween_callback(func(): seek(release_time()))
 
 func release(seconds: float = 0.4) -> void:
 	if pose_tween != null and pose_tween.is_valid():

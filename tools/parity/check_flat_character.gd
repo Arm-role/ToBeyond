@@ -33,11 +33,11 @@ func _verify() -> void:
 		if actor.pose_time != 0.0 or actor.weapon_position().distance_to(home) > 0.001:
 			failures.append("reset")
 		actor.prepare(0.05)
-		await create_timer(0.09).timeout
+		await actor.pose_tween.finished
 		if absf(actor.pose_time - actor.release_time()) > 0.001:
-			failures.append("prepare tween")
+			failures.append("prepare tween %s %.6f expected %.6f" % [actor.side, actor.pose_time, actor.release_time()])
 		actor.release(0.05)
-		await create_timer(0.09).timeout
+		await actor.pose_tween.finished
 		if actor.pose_time != 0.0:
 			failures.append("release reset")
 	if failures.is_empty():
