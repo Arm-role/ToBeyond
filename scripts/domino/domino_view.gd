@@ -12,6 +12,9 @@ const Shop := preload("res://scripts/domino/domino_shop.gd")
 const Chaos := preload("res://scripts/domino/domino_chaos.gd")
 const FlatHP := preload("res://scripts/visual/flat_hp_bar.gd")
 const FlatCharacter := preload("res://scripts/visual/flat_character.gd")
+const CombatFX := preload("res://scripts/vfx/combat_effect.gd")
+const ChargeOrb := preload("res://scripts/vfx/charge_orb.gd")
+const BeamFX := preload("res://scripts/vfx/laser_beam.gd")
 const SLOTS := 5
 const MAX_STAGE := 10
 const ARCH_TH := {"route": "เส้นทาง", "guard": "ป้องกัน", "ember": "ถ่าน", "blaze": "เปลวไฟ"}
@@ -157,6 +160,13 @@ func _flat_text(b: Button, value: String) -> void:
 
 
 func _ready() -> void:
+	var combat_fx_mode := "--combat-fx-lab" in OS.get_cmdline_user_args()
+	if OS.has_feature("web"):
+		combat_fx_mode = combat_fx_mode or bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('combatfx') === '1'", true))
+	if combat_fx_mode:
+		add_child(preload("res://scripts/vfx/combat_fx_lab.gd").new())
+		_add_version_stamp()
+		return
 	var asset_mode := "--asset-lab" in OS.get_cmdline_user_args()
 	if OS.has_feature("web"):
 		asset_mode = asset_mode or bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('assets') === '1'", true))
@@ -1227,13 +1237,35 @@ func _badge_break() -> void:
 
 
 func _hero_c() -> Vector2:
-	return hero.body_position()
+	return _fx_local(hero.body_position())
 
 func _enemy_c() -> Vector2:
-	return enemy.body_position()
+	return _fx_local(enemy.body_position())
+
+func _fx_local(point: Vector2) -> Vector2:
+	return get_global_transform().affine_inverse() * point
+
+
+func _effect(kind: String, a: Vector2, b: Vector2, tint: Color) -> CombatFX:
+	var fx := CombatFX.new()
+	fx.configure(kind, a, b, tint)
+	add_child(fx)
+	return fx
+
+
+func _weapon_charge(actor: Control, seconds: float, tint: Color) -> void:
+	var fx := CombatFX.new()
+	fx.configure("charge", Vector2.ZERO, Vector2.ZERO, tint)
+	fx.follow_weapon(actor, self, seconds)
+	add_child(fx)
+
+
+func _impact(at: Vector2, tint: Color, shield: bool = false) -> void:
+	_effect("shield" if shield else "impact", at, at, tint)
+
 
 func _player_beam(a: Vector2, b: Vector2) -> void:
-	var fx := preload("res://scripts/vfx/laser_beam.gd").new()
+	var fx := BeamFX.new()
 	fx.configure(a, b)
 	add_child(fx)
 
@@ -1272,13 +1304,9 @@ func _charge_volley(from: Vector2, to: Vector2, count: int, fill: Color, rim: Co
 	var balls: Array = []
 	var pops: Array = []
 	for i in n:
-		var ball := Panel.new()
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = fill
-		sb.set_corner_radius_all(13)
-		sb.border_color = rim
-		sb.set_border_width_all(4)
-		ball.add_theme_stylebox_override("panel", sb)
+		var ball := ChargeOrb.new()
+		ball.fill = fill
+		ball.rim = rim
 		ball.size = Vector2(26, 26)
 		ball.pivot_offset = Vector2(13, 13)
 		var ang := TAU * i / n - PI * 0.5
@@ -1298,7 +1326,7 @@ func _charge_volley(from: Vector2, to: Vector2, count: int, fill: Color, rim: Co
 	# hold: one pulse and the ring coils in, then release
 	for i in n:
 		pops[i].kill()
-		var ball: Panel = balls[i]
+		var ball: Control = balls[i]
 		var ang := TAU * i / n - PI * 0.5
 		var pt := create_tween().set_parallel(true)
 		pt.tween_property(ball, "scale", Vector2(1.3, 1.3), 0.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -1309,7 +1337,7 @@ func _charge_volley(from: Vector2, to: Vector2, count: int, fill: Color, rim: Co
 		sfx.play("whoosh", 1.0, -8.0)
 	var last: Tween = null
 	for i in n:
-		var ball: Panel = balls[i]
+		var ball: Control = balls[i]
 		var spread := Vector2(0, (i - (n - 1) * 0.5) * 5.0)
 		var tw := create_tween()
 		tw.tween_interval(minf(0.015, 0.08 / n) * i)
@@ -1321,13 +1349,16 @@ func _charge_volley(from: Vector2, to: Vector2, count: int, fill: Color, rim: Co
 
 ## The strike lands: the enemy fires a laser at the hero (hit / blocked, the beam
 ## stops at the shield badge) or the hero returns it, gold, at the enemy (riposte).
-func _strike_fx(_t: int, kind: String) -> void:
+func _strike_fx(_t: int, kind: String) -> Vector2:
 	if kind == "riposte":
-		_laser(_hero_c(), _enemy_c(), Color("#ffd966"), 22.0)
-	elif kind == "blocked":
-		_laser(enemy.weapon_position(), badge.get_global_rect().get_center(), Color("#9fd0ff"), 15.0)
-	else:
-		_laser(enemy.weapon_position(), _hero_c(), Color.WHITE, 15.0)
+		var target := _enemy_c()
+		_laser(_hero_c(), target, Color("#ffd966"), 22.0)
+		return target
+	var target := _hero_c()
+	if kind == "blocked":
+		target += Vector2(45, 0)
+	_effect("shockwave", _fx_local(enemy.weapon_position()), target, Color("#c697ff"))
+	return target
 
 
 func _pop(b: Control, s: float) -> void:
@@ -1421,6 +1452,7 @@ func _play_walk(evs: Array) -> void:
 	var seen := 0
 	var prev_tile := -1
 	var result := ""
+	var shield_hold_used := 0.0
 	for j in evs.size():
 		var ev: Dictionary = evs[j]
 		match ev.k:
@@ -1477,25 +1509,35 @@ func _play_walk(evs: Array) -> void:
 				if ev.get("nullified", false):
 					_float_text("0", ENEMY_HOME + Vector2(60, 0), Color("#9a9aa6"))
 			"hit":
+				var travel := BeamFX.RELEASE
 				if ev.target == "enemy":
-					v_enemy_hp = roundi(ev.hp_after)
 					if ev.via == "reflect":
+						var target := _strike_fx(ev.tile, "riposte")
+						await get_tree().create_timer(travel).timeout
+						v_enemy_hp = roundi(ev.hp_after)
+						_impact(target, Color("#ffd966"))
 						sfx.play("hit")
 						_shake(10.0)
-						_strike_fx(ev.tile, "riposte")
 						_react(enemy, ENEMY_HOME, 24.0, Color("#ffe08a"), 1.1)
 						_float_text("↩ -%d" % roundi(ev.amount), ENEMY_HOME + Vector2(40, 0), Color("#ffd966"))
 						_tally_add(ev.src, roundi(ev.amount))
 					else:
 						if ev.src == "base":
 							var tb: Control = tile_btns[ev.tile]
-							hero.prepare(_volley_time(roundi(ev.amount)))
-							await _charge_volley(tb.position + tb.size * 0.5, hero.weapon_position_at(hero.release_time()), roundi(ev.amount), Color("#ff3b3b"), Color("#ffc2a8"))
+							var charge_time := _volley_time(roundi(ev.amount))
+							hero.prepare(charge_time)
+							_weapon_charge(hero, charge_time, Color("#ff9d65"))
+							await _charge_volley(tb.position + tb.size * 0.5, _fx_local(hero.weapon_position_at(hero.release_time())), roundi(ev.amount), Color("#ff3b3b"), Color("#ffc2a8"))
 						else:
 							hero.prepare(0.16)
+							_weapon_charge(hero, 0.16, Color("#ff9d65"))
 							await get_tree().create_timer(0.16).timeout
 						hero.release(HIT_HOLD)
-						_player_beam(hero.weapon_position(), _enemy_c())
+						var target := _enemy_c()
+						_player_beam(_fx_local(hero.weapon_position()), target)
+						await get_tree().create_timer(travel).timeout
+						v_enemy_hp = roundi(ev.hp_after)
+						_impact(target, Color("#ff9360"))
 						sfx.play("hit")
 						_shake(6.0)
 						_react(enemy, ENEMY_HOME, 14.0, Color("#ff9a9a"))
@@ -1503,17 +1545,22 @@ func _play_walk(evs: Array) -> void:
 						_tally_add(ev.src, roundi(ev.amount))
 				else:
 					if roundi(ev.amount) > 0:
-						enemy.prepare(_volley_time(roundi(ev.amount)))
-						await _charge_volley(enemy.weapon_position(), _hero_c(), roundi(ev.amount), Color("#a24dff"), Color("#e0c2ff"))
+						var charge_time := _volley_time(roundi(ev.amount))
+						enemy.prepare(charge_time)
+						_weapon_charge(enemy, charge_time, Color("#b648f0"))
+						await _charge_volley(_enemy_c(), _fx_local(enemy.weapon_position_at(enemy.release_time())), roundi(ev.amount), Color("#a24dff"), Color("#e0c2ff"))
 					enemy.release(HIT_HOLD)
+					var target := _strike_fx(ev.tile, "hit")
+					travel = CombatFX.TRAVEL
+					await get_tree().create_timer(travel).timeout
 					v_hp = ev.hp_after
+					_impact(target, Color("#c697ff"))
 					sfx.play("hurt")
 					_shake(14.0)
-					_strike_fx(ev.tile, "hit")
 					_react(hero, HERO_HOME, -14.0, Color("#ff6b6b"))
 					_float_text("-%d" % roundi(ev.amount), HERO_HOME + Vector2(60, 0), Color("#ff4d5e"))
 				_refresh()
-				await get_tree().create_timer(HIT_HOLD).timeout   # fireball waits for the attack beat
+				await get_tree().create_timer(HIT_HOLD - travel).timeout
 			"heal":
 				v_hp = ev.hp_after
 				_float_text("+%d" % roundi(ev.amount), HERO_HOME + Vector2(60, 0), Color("#7be0a0"))
@@ -1524,13 +1571,17 @@ func _play_walk(evs: Array) -> void:
 					var sb: Control = tile_btns[st]
 					await _charge_volley(sb.position + sb.size * 0.5, _hero_c(), roundi(ev.amount), Color("#3b8cff"), Color("#bfe0ff"))   # blue balls gather, then fly to the hero
 				_badge(ev.total)
+				_impact(_hero_c() + Vector2(45, 0), Color("#7fb8ff"), true)
 				_float_text("🛡+%d" % ev.amount, tile_btns[ev.tile].position + Vector2(40, 0), Color("#7fb8ff"))
 			"strike":
 				if ev.redirect == "enemy" or ev.dealt <= 0.0:
 					enemy.release(HIT_HOLD)
 				if ev.redirect == "" and ev.dealt <= 0.0:
+					var target := _strike_fx(ev.tile, "blocked")
+					await get_tree().create_timer(CombatFX.TRAVEL).timeout
+					shield_hold_used = CombatFX.TRAVEL
+					_impact(target, Color("#7fb8ff"), true)
 					sfx.play("chime", 1.5)
-					_strike_fx(ev.tile, "blocked")
 					_float_text("กันได้!", HERO_HOME + Vector2(20, 0), Color("#7fb8ff"))
 			"shield_break":
 				if int(ev.get("left", 0)) > 0:
@@ -1538,7 +1589,8 @@ func _play_walk(evs: Array) -> void:
 				else:
 					_badge_break()
 				_refresh()
-				await get_tree().create_timer(0.3).timeout
+				await get_tree().create_timer(maxf(0.01, 0.3 - shield_hold_used)).timeout
+				shield_hold_used = 0.0
 			"flag_move":
 				if v_flag == ev.from:
 					v_flag = ev.to
