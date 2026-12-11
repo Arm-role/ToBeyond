@@ -91,8 +91,8 @@ var discard_btn: Button
 var deck_btn: Button
 var deck_ui: Control
 var fire: Label
-var flag: Label
-var flag2: Label
+var flag: TextureRect
+var flag2: TextureRect
 var gold_lbl: Label
 var boss_lbl: Label
 var stage_lbl: Label
@@ -106,14 +106,52 @@ var go_btn: Button
 
 
 ## Tab frame over a tile. `lit` = the enemy's flag stands here.
-func _tab_style(lit: bool) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.55, 0.1, 0.1, 0.30) if lit else Color(1, 1, 1, 0.05)
-	sb.border_color = Color("#E0584F") if lit else Color(1, 1, 1, 0.22)
-	sb.set_border_width_all(4 if lit else 2)
-	sb.corner_radius_top_left = 14
-	sb.corner_radius_top_right = 14
-	return sb
+func _tab_style(_lit: bool) -> StyleBoxTexture:
+	return _flat_style("flag-normal.svg")
+
+
+func _flat_style(file: String) -> StyleBoxTexture:
+	var key := "flat_style_" + file
+	if not _tex_cache.has(key):
+		var sb := StyleBoxTexture.new()
+		sb.texture = _tex("res://assets/flat-vector/" + file)
+		for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			sb.set_content_margin(side, 0.0)
+		_tex_cache[key] = sb
+	return _tex_cache[key] as StyleBoxTexture
+
+
+func _flat_picture(file: String, box: Rect2) -> TextureRect:
+	var pic := TextureRect.new()
+	pic.texture = _tex("res://assets/flat-vector/" + file)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.position = box.position
+	pic.size = box.size
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return pic
+
+
+func _flat_control(b: Button, prefix: String, area: Rect2, fs: int, tint: Color) -> void:
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		b.add_theme_stylebox_override(state, _flat_style(prefix + "-" + state + ".svg"))
+	var label := Label.new()
+	label.position = area.position
+	label.size = area.size
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", fs)
+	label.add_theme_color_override("font_color", tint)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(label)
+	b.set_meta("flat_label", label)
+	b.text = ""
+
+
+func _flat_text(b: Button, value: String) -> void:
+	var label: Label = b.get_meta("flat_label")
+	label.text = value
+	b.tooltip_text = value
 
 
 func _ready() -> void:
@@ -253,6 +291,11 @@ func _build() -> void:
 	pv.add_theme_stylebox_override("panel", pvs)
 	pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(pv)
+	# Approved environment is a static underlay. HUD and character logic stay legacy.
+	pv.hide()
+	var arena := _flat_picture("environment.svg", Rect2(0, 0, 1920, 1080))
+	arena.name = "FlatArena"
+	add_child(arena)
 	# Layout follows the wireframe (1672 px wide, scaled x1.148 to the 1920 canvas).
 	_frame(Rect2(216, 25, 146, 58))
 	stage_lbl = _label("", 30, Vector2(216, 33), 146.0)
@@ -266,6 +309,11 @@ func _build() -> void:
 		l.add_theme_color_override("font_outline_color", Color.BLACK)
 		l.add_theme_constant_override("outline_size", 6)
 	var x0 := (1920.0 - (N * TILE + (N - 1) * GAP)) * 0.5
+	# Frame surrounds the existing hitboxes; all tile/fireball coordinates unchanged.
+	var board_frame := _flat_picture("board-frame.svg", Rect2(x0 - 49, ROW_Y - 61, N * TILE + (N - 1) * GAP + 98, 294))
+	board_frame.name = "FlatBoardFrame"
+	board_frame.stretch_mode = TextureRect.STRETCH_SCALE
+	add_child(board_frame)
 	for i in N:
 		var b := Button.new()
 		b.position = Vector2(x0 + i * (TILE + GAP), ROW_Y)
@@ -301,8 +349,8 @@ func _build() -> void:
 		b.add_child(gl)
 		b.set_meta("gem_lbl", gl)
 		var tab := Panel.new()
-		tab.position = Vector2(b.position.x, ROW_Y - TAB_H - 10.0)
-		tab.size = Vector2(TILE, TAB_H)
+		tab.position = Vector2(b.position.x + (TILE - 78.0) * 0.5, ROW_Y - 73.0)
+		tab.size = Vector2(78, 74)
 		tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tab.add_theme_stylebox_override("panel", _tab_style(false))
 		add_child(tab)
@@ -339,15 +387,10 @@ func _build() -> void:
 	badge = _label("", 52, HERO_HOME + Vector2(0, -75), 200.0)
 	badge.visible = false
 	badge.pivot_offset = Vector2(100, 40)
-	flag = Label.new()
-	flag.text = "⚔"
-	flag.add_theme_font_size_override("font_size", 40)
-	flag.size = Vector2(TILE, TAB_H)
+	flag = _flat_picture("flag-threat.svg", Rect2(0, 0, 85, 91))
 	flag.pivot_offset = flag.size * 0.5
-	flag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	flag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	add_child(flag)
-	flag2 = flag.duplicate()
+	flag2 = flag.duplicate() as TextureRect
 	flag2.visible = false
 	add_child(flag2)
 	_frame(Rect2(1730, 29, 150, 59), 29)
@@ -416,12 +459,15 @@ func _build() -> void:
 	go_btn.add_theme_stylebox_override("disabled", gsd)
 	go_btn.pressed.connect(_on_go)
 	add_child(go_btn)
+	_flat_control(go_btn, "walk", Rect2(43, 0, 150, 125), 42, Color("#462508"))
+	_flat_text(go_btn, "เดิน")
 	deck_btn = Button.new()
 	deck_btn.position = Vector2(52, 886)
 	deck_btn.size = Vector2(298, 122)
 	deck_btn.add_theme_font_size_override("font_size", 30)
 	deck_btn.pressed.connect(_open_deck)
 	add_child(deck_btn)
+	_flat_control(deck_btn, "deck", Rect2(135, 10, 146, 103), 27, Color("#fff1d9"))
 	discard_btn = Button.new()
 	discard_btn.position = Vector2(1578, 798)   # same size and weight as the go button: the two turn actions
 	discard_btn.size = Vector2(293, 112)
@@ -436,6 +482,7 @@ func _build() -> void:
 	discard_btn.add_theme_stylebox_override("disabled", dsd)
 	discard_btn.pressed.connect(_on_discard)
 	add_child(discard_btn)
+	_flat_control(discard_btn, "discard", Rect2(112, 0, 154, 112), 30, Color("#fff1d9"))
 	deck_ui = Control.new()
 	deck_ui.visible = false
 	deck_ui.z_index = 3000
@@ -812,6 +859,8 @@ func _gem_text(c: String) -> String:
 
 ## Gem sprite (assets/gems): red / blue / coin, Lv2 red / blue. Crit Gems use the red sprite.
 func _gem_tex(c: String) -> Texture2D:
+	if c == "red" or c == "blue":
+		return _tex("res://assets/flat-vector/gem-" + c + ".svg")
 	var n := "coin" if c == "orange" else c.replace("crit", "")
 	return _tex("res://assets/gems/gem_%s.png" % n) if c != "" else null
 
@@ -824,23 +873,11 @@ func _tex(path: String) -> Texture2D:
 
 ## Tile art from the old SVG set: empty slot art, or the placed-gem art of that slot.
 func _style_tile(i: int, c: String, kept: bool) -> void:
-	var key := "sb_%d_%s" % [i, c]
-	if not _tex_cache.has(key):
-		var art := c.replace("crit", "").trim_suffix("2")   # Lv2 and crit Gems have no placed art of their own: use the Lv1 tile art
-		var t := _tex("res://assets/tiles/tile_empty_%d.svg" % i) if c == "" else _tex("res://assets/tiles/placed/tile_%d_%s_N.svg" % [i, art])
-		var sbt: StyleBoxTexture = null
-		if t != null:
-			sbt = StyleBoxTexture.new()
-			sbt.texture = t
-			sbt.content_margin_top = 0.0   # emblem is gone: text centred
-			sbt.content_margin_bottom = 0.0
-		_tex_cache[key] = sbt
-	var sb = _tex_cache[key]
-	if sb == null:
-		_style(tile_btns[i], c)
-	else:
-		for s in ["normal", "hover", "pressed", "disabled"]:
-			tile_btns[i].add_theme_stylebox_override(s, sb)
+	var hidden := _smoke() and not flag_seen
+	var threatened := not hidden and (i == v_flag or i == v_flag2)
+	var sb := _flat_style("slot-threat.svg" if threatened else "slot-normal.svg")
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		tile_btns[i].add_theme_stylebox_override(state, sb)
 	var gtex := _gem_tex(c)
 	var gs: TextureRect = tile_btns[i].get_meta("gem")
 	gs.texture = gtex
@@ -941,21 +978,23 @@ func _refresh() -> void:
 			continue
 		hand_btns[i].position.x = hx + i * 221.0
 		var c: String = hand[i]
-		hand_btns[i].text = ""   # the score is shown under the tile once placed, not on the hand card
+		# Keep special Gem identity visible while their legacy sprites remain.
+		hand_btns[i].text = ("⚡" if c.begins_with("redcrit") else "") + (" Lv.2" if c.ends_with("2") else "")
+		hand_btns[i].tooltip_text = _hand_text(c) if c != "" else ""
 		hand_btns[i].disabled = c == "" or busy
 		_style_diamond(hand_btns[i], c, i == selected)
 	for i in tile_tabs.size():
 		var lit := not hidden and (i == v_flag or i == v_flag2)
-		tile_tabs[i].add_theme_stylebox_override("panel", _tab_style(lit))
-	flag.position = Vector2(tile_btns[v_flag].position.x, ROW_Y - TAB_H - 10.0)
+		tile_tabs[i].visible = not lit
+	flag.position = Vector2(tile_btns[v_flag].position.x + (TILE - 85.0) * 0.5, ROW_Y - 90.0)
 	flag.visible = not hidden
 	flag2.visible = v_flag2 >= 0 and not hidden
 	if v_flag2 >= 0:
-		flag2.position = Vector2(tile_btns[v_flag2].position.x, ROW_Y - TAB_H - 10.0)
+		flag2.position = Vector2(tile_btns[v_flag2].position.x + (TILE - 85.0) * 0.5, ROW_Y - 90.0)
 	go_btn.disabled = busy or over or sim.board.is_empty()
-	discard_btn.text = "🗑 ทิ้ง (%d)" % sim.discards_left
+	_flat_text(discard_btn, "ทิ้ง (%d)" % sim.discards_left)
 	discard_btn.disabled = busy or over or selected < 0 or sim.discards_left <= 0
-	deck_btn.text = "สำรับ\n%d / %d" % [sim.deck.size(), _deck_total()]
+	_flat_text(deck_btn, "สำรับ\n%d / %d" % [sim.deck.size(), _deck_total()])
 	deck_btn.disabled = busy or over
 	_refresh_slots()
 
