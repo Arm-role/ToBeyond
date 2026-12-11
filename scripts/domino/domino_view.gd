@@ -1490,7 +1490,7 @@ func _play_walk(evs: Array) -> void:
 						if ev.src == "base":
 							var tb: Control = tile_btns[ev.tile]
 							hero.prepare(_volley_time(roundi(ev.amount)))
-							await _charge_volley(tb.position + tb.size * 0.5, hero.weapon_position(), roundi(ev.amount), Color("#ff3b3b"), Color("#ffc2a8"))
+							await _charge_volley(tb.position + tb.size * 0.5, hero.weapon_position_at(hero.release_time()), roundi(ev.amount), Color("#ff3b3b"), Color("#ffc2a8"))
 						else:
 							hero.prepare(0.16)
 							await get_tree().create_timer(0.16).timeout

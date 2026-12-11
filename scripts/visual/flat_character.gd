@@ -111,9 +111,12 @@ func _native_to_local() -> Transform2D:
 	return Transform2D(Vector2(factor, 0), Vector2(0, factor), offset)
 
 func weapon_position() -> Vector2:
+	return weapon_position_at(pose_time)
+
+func weapon_position_at(t: float) -> Vector2:
 	var id := "staff" if side == "hero" else "mace"
 	var point := Vector2(961, 201) if side == "hero" else Vector2(275, 620)
-	return get_global_transform() * (_native_to_local() * (part_transform(id, pose_time) * point))
+	return get_global_transform() * (_native_to_local() * (part_transform(id, t) * point))
 
 func body_position() -> Vector2:
 	var point := Vector2(565, 455) if side == "hero" else Vector2(751, 440)

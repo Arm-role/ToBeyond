@@ -12,7 +12,7 @@ const assert = require('node:assert/strict');
   const click=async(x,y)=>{await page.mouse.click(x,y);await page.mouse.move(5,710);await page.waitForTimeout(500);};
   await load('?arts=echo,mirror,coal,ring,riposte');
   const opening=await snap('17-hud-artifacts');
-  let red=0;for(let y=280;y<316;y++)for(let x=115;x<319;x++){const k=(y*1280+x)*4;const [r,g,b]=opening.data.subarray(k,k+3);if(r>160&&g<90&&b<115)red++;}
+  let red=0;for(let y=128;y<164;y++)for(let x=180;x<387;x++){const k=(y*1280+x)*4;const [r,g,b]=opening.data.subarray(k,k+3);if(r>160&&g<90&&b<115)red++;}
   assert(red>500,'HP fill not rendered');
   await click(475,99);const selected=await snap('18-artifact-selected');
   assert(diff(opening,selected,440,45,75,115)>400,'Selection missing');
