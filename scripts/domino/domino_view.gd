@@ -117,6 +117,13 @@ func _tab_style(lit: bool) -> StyleBoxFlat:
 
 
 func _ready() -> void:
+	var asset_mode := "--asset-lab" in OS.get_cmdline_user_args()
+	if OS.has_feature("web"):
+		asset_mode = asset_mode or bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('assets') === '1'", true))
+	if asset_mode:
+		add_child(preload("res://scripts/visual/asset_lab.gd").new())
+		_add_version_stamp()
+		return
 	var lab_mode := "--vfx-lab" in OS.get_cmdline_user_args()
 	if OS.has_feature("web"):
 		lab_mode = lab_mode or bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('vfx') === '1'", true))

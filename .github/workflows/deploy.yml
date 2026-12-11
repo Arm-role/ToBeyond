@@ -53,6 +53,10 @@ jobs:
       - name: Stamp build
         run: echo "$(git rev-parse --short HEAD)" > build_info.txt
 
+      - name: Verify approved SVG bytes
+        if: github.ref_name == 'gpt-vfx'
+        run: python3 tools/parity/check_flat_vector.py
+
       - name: Import assets
         # The first import of new assets logs errors for resources that
         # reference not-yet-imported files; the export step below is the real check.
@@ -61,6 +65,10 @@ jobs:
       - name: Validate VFX branch
         if: github.ref_name == 'gpt-vfx'
         run: bash tools/parity/build.sh --regress
+
+      - name: Verify flat vector imports in Godot
+        if: github.ref_name == 'gpt-vfx'
+        run: godot --headless --path . --script res://tools/parity/check_flat_vector.gd
 
       - name: Export Web Build
         run: |
@@ -72,12 +80,13 @@ jobs:
         if: github.ref_name == 'gpt-vfx'
         run: |
           mkdir -p "$RUNNER_TEMP/vfx-check/evidence"
-          cp tools/parity/vfx_web_check.cjs "$RUNNER_TEMP/vfx-check/"
+          cp tools/parity/vfx_web_check.cjs tools/parity/asset_web_check.cjs "$RUNNER_TEMP/vfx-check/"
           python3 -m http.server 8765 --bind 127.0.0.1 --directory build/web > /tmp/vfx-http.log 2>&1 &
           cd "$RUNNER_TEMP/vfx-check"
           npm install --no-audit --no-fund playwright pngjs
           npx playwright install --with-deps chromium
           node vfx_web_check.cjs
+          node asset_web_check.cjs
 
       - name: Upload VFX evidence
         if: always() && github.ref_name == 'gpt-vfx'
