@@ -89,6 +89,10 @@ jobs:
         if: github.ref_name == 'gpt-vfx'
         run: godot --headless --path . --script res://tools/parity/check_combat_fx.gd
 
+      - name: Verify run progression and restart
+        if: github.ref_name == 'gpt-vfx'
+        run: timeout 120 godot --headless --path . --script res://tools/parity/check_full_run.gd
+
       - name: Export Web Build
         run: |
           mkdir -p build/web
@@ -99,7 +103,7 @@ jobs:
         if: github.ref_name == 'gpt-vfx'
         run: |
           mkdir -p "$RUNNER_TEMP/vfx-check/evidence"
-          cp tools/parity/vfx_web_check.cjs tools/parity/asset_web_check.cjs tools/parity/board_web_check.cjs tools/parity/hud_web_check.cjs tools/parity/character_web_check.cjs tools/parity/combat_fx_web_check.cjs "$RUNNER_TEMP/vfx-check/"
+          cp tools/parity/vfx_web_check.cjs tools/parity/asset_web_check.cjs tools/parity/board_web_check.cjs tools/parity/hud_web_check.cjs tools/parity/character_web_check.cjs tools/parity/combat_fx_web_check.cjs tools/parity/full_run_web_check.cjs "$RUNNER_TEMP/vfx-check/"
           python3 -m http.server 8765 --bind 127.0.0.1 --directory build/web > /tmp/vfx-http.log 2>&1 &
           cd "$RUNNER_TEMP/vfx-check"
           npm install --no-audit --no-fund playwright pngjs
@@ -110,6 +114,7 @@ jobs:
           node hud_web_check.cjs
           node character_web_check.cjs
           node combat_fx_web_check.cjs
+          node full_run_web_check.cjs
 
       - name: Upload VFX evidence
         if: always() && github.ref_name == 'gpt-vfx'

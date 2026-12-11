@@ -197,6 +197,7 @@ func _ready() -> void:
 		v_gold = 30
 		_refresh()
 		await _shop()
+		_refresh() # debug shop returns to the current fight, not a new stage
 	if "--domino-smoke" in OS.get_cmdline_user_args():
 		# Headless check (build.sh --check): catalog loads, a walk with every artifact runs.
 		var t := Sim.new()
@@ -1893,6 +1894,14 @@ func _reward_pick(d: Resource, offers: Array) -> void:
 ## Shop after a boss or on the shop door. Cards are small (same size as the game slots) and show only the icon and price;
 ## tap one to read it in the panel on the right and press its action button: 4 artifacts + 3 Chaos cards, 4 upgrades,
 ## the owned cards (sell for half price). Tab "Test" lists every card for free.
+func _shop_debug_enabled() -> bool:
+	if "--shop-debug" in OS.get_cmdline_user_args():
+		return true
+	if OS.has_feature("web"):
+		return bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('shop') === '1'", true))
+	return false
+
+
 func _shop() -> void:
 	reward_ui = Control.new()
 	reward_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1905,7 +1914,7 @@ func _shop() -> void:
 	while not done:
 		_apply_slots()
 		_rw_clear("ร้านค้า   🪙 %d" % sim.gold)
-		for ti in 2:
+		for ti in (2 if _shop_debug_enabled() else 1):
 			var tb := _rw_button(["ร้านค้า", "Test"][ti], Vector2(40 + ti * 190.0, 20), Vector2(180, 60), 30)
 			tb.disabled = int(st.tab) == ti
 			tb.pressed.connect(func():
