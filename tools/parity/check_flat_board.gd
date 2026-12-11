@@ -36,8 +36,22 @@ func _verify() -> void:
 	if game._gem_tex("blue").resource_path != "res://assets/flat-vector/gem-blue.svg":
 		failures.append("blue texture")
 	for c in ["orange", "redcrit", "red2", "redcrit2", "blue2"]:
-		if game._gem_tex(c) == null:
-			failures.append("missing fallback " + c)
+		var texture: Texture2D = game._gem_tex(c)
+		if texture == null or texture.resource_path != "res://assets/flat-vector-derived/gems/gem-" + c + ".svg":
+			failures.append("missing variant " + c)
+		else:
+			var dims := Vector2i(texture.get_width(), texture.get_height())
+			if dims != (Vector2i(180, 178) if c == "blue2" else Vector2i(176, 178)):
+				failures.append("variant size " + c)
+			game.hand[0] = c
+			game._refresh()
+			if game.hand_btns[0].get_meta("spr").texture != texture:
+				failures.append("hand variant " + c)
+			game._on_hand(0)
+			game._on_tile(0)
+			if game.tile_btns[0].get_meta("gem").texture != texture:
+				failures.append("board variant " + c)
+			game._on_tile(0)
 	var previous: int = game.v_flag
 	game.v_flag = (previous + 1) % 8
 	game.v_flag2 = (previous + 2) % 8

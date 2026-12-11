@@ -1,0 +1,51 @@
+{
+  "status": "candidate_pending_art_approval",
+  "source": "approved V2 gem-red.svg and gem-blue.svg",
+  "skill": "SVG-POWER v0.1.1 principles adapted to original design variants; no raster tracing required",
+  "files": [
+    {
+      "color": "orange",
+      "git_blob_sha": "cb852db9e2105dff069921044ec46db6d602b80d",
+      "source": "red",
+      "silhouette_iou": 1,
+      "markers": []
+    },
+    {
+      "color": "redcrit",
+      "git_blob_sha": "f284b7e97b5079e74229adb595eeab60b718db3f",
+      "source": "red",
+      "silhouette_iou": 1,
+      "markers": [
+        "critical-mark"
+      ]
+    },
+    {
+      "color": "red2",
+      "git_blob_sha": "e482e183bf8c188f707c95458ea0c3e5e3beb5ad",
+      "source": "red",
+      "silhouette_iou": 1,
+      "markers": [
+        "level-mark"
+      ]
+    },
+    {
+      "color": "redcrit2",
+      "git_blob_sha": "e2579bb74f705e16ef7601e7556210b45b87602f",
+      "source": "red",
+      "silhouette_iou": 1,
+      "markers": [
+        "critical-mark",
+        "level-mark"
+      ]
+    },
+    {
+      "color": "blue2",
+      "git_blob_sha": "86b5d37d650d84bcf17d5d35a0756374c8e4e692",
+      "source": "blue",
+      "silhouette_iou": 1,
+      "markers": [
+        "level-mark"
+      ]
+    }
+  ]
+}

@@ -927,12 +927,13 @@ func _gem_text(c: String) -> String:
 	return ("⚔ %d%s" % [Sim.RED_DMG * lv, star]) if c.begins_with("red") else ("🛡 %d%s" % [Sim.BLUE_BLOCK * lv, star])
 
 
-## Gem sprite (assets/gems): red / blue / coin, Lv2 red / blue. Crit Gems use the red sprite.
+## Approved bases and V11.1 candidate variants.
 func _gem_tex(c: String) -> Texture2D:
 	if c == "red" or c == "blue":
 		return _tex("res://assets/flat-vector/gem-" + c + ".svg")
-	var n := "coin" if c == "orange" else c.replace("crit", "")
-	return _tex("res://assets/gems/gem_%s.png" % n) if c != "" else null
+	if c in ["orange", "redcrit", "red2", "redcrit2", "blue2"]:
+		return _tex("res://assets/flat-vector-derived/gems/gem-" + c + ".svg")
+	return null
 
 
 func _tex(path: String) -> Texture2D:
@@ -1048,8 +1049,8 @@ func _refresh() -> void:
 			continue
 		hand_btns[i].position.x = hx + i * 221.0
 		var c: String = hand[i]
-		# Keep special Gem identity visible while their legacy sprites remain.
-		hand_btns[i].text = ("⚡" if c.begins_with("redcrit") else "") + (" Lv.2" if c.ends_with("2") else "")
+		# Critical and level markers are now part of the candidate SVG.
+		hand_btns[i].text = ""
 		hand_btns[i].tooltip_text = _hand_text(c) if c != "" else ""
 		hand_btns[i].disabled = c == "" or busy
 		_style_diamond(hand_btns[i], c, i == selected)
@@ -1120,13 +1121,10 @@ func _open_deck() -> void:
 		lbl.size = Vector2(1520, 50)
 		deck_ui.add_child(lbl)
 		for i in total:
-			var t := Panel.new()
-			var sb := StyleBoxFlat.new()
-			sb.bg_color = COL[c]
-			sb.set_corner_radius_all(10)
-			sb.set_border_width_all(2)
-			sb.border_color = Color(1, 1, 1, 0.5)
-			t.add_theme_stylebox_override("panel", sb)
+			var t := TextureRect.new()
+			t.texture = _gem_tex(c)
+			t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			t.position = Vector2(200 + i * step, y + 60)
 			t.size = Vector2(step * 0.87, minf(90.0, row_step - 70.0))
 			t.modulate.a = 1.0 if i < rem else 0.2

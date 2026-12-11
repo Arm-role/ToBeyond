@@ -59,6 +59,7 @@ jobs:
           python3 tools/parity/check_flat_vector.py
           python3 tools/parity/check_flat_hp.py
           python3 tools/parity/check_flat_character.py
+          python3 tools/parity/check_gem_variants.py
 
       - name: Import assets
         # The first import of new assets logs errors for resources that
