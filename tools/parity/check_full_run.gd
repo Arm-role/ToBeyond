@@ -102,14 +102,17 @@ func _verify() -> void:
 	game.hand.clear()
 	# Choose a seed whose first map roll produces an elite. This is a fixture,
 	# not a change to the elite probability or the combat simulation.
-	var rng := RandomNumberGenerator.new()
 	var seed_value := 1
 	while true:
-		rng.seed = seed_value
-		if rng.randf() < game.sim.ELITE_CHANCE:
+		game.sim.map_rng.seed = seed_value
+		game.sim._plan.erase(2)
+		var plan: Dictionary = game.sim.plan(2)
+		if plan.kind == "elite":
 			break
 		seed_value += 1
-	game.sim.map_rng.seed = seed_value
+		if not _need(seed_value < 1000, "elite plan fixture"):
+			return
+	print("TB_FULL_RUN_PLAN_FIXTURE seed=", seed_value, " kind=", game.sim.plan(2).kind)
 	if not _need(not game._shop_debug_enabled(), "normal shop debug disabled"):
 		return
 	if not _deal_fixture("red", 8):
@@ -143,6 +146,7 @@ func _verify() -> void:
 		return
 	if not await _wait_until(func(): return not game.busy and game.stage == 2, "stage 2 new turn"):
 		return
+	print("TB_FULL_RUN_ELITE_ENTRY stage=", game.stage, " sim_stage=", game.sim.stage, " kind=", game.sim.kind, " hp=", game.sim.hp, "/", game.sim.max_hp, " shown_gold=", game.v_gold, " gold=", game.sim.gold)
 	if not _need(game.sim.kind == "elite" and game.sim.hp == game.sim.max_hp and game.v_gold == game.sim.gold, "elite start, full heal and gold sync"):
 		return
 	if not _deal_fixture("red", 12):
@@ -188,10 +192,10 @@ func _verify() -> void:
 		return
 	if not _need(game.over and game.sim.hp <= 0.0 and game.v_hp <= 0.0, "loss branch"):
 		return
-	var old := game
+	var old_id := game.get_instance_id()
 	if not _press(_button("เริ่มใหม่", game), "restart"):
 		return
-	if not await _wait_until(func(): return is_instance_valid(current_scene) and current_scene != old, "restart scene"):
+	if not await _wait_until(func(): return is_instance_valid(current_scene) and current_scene.get_instance_id() != old_id, "restart scene"):
 		return
 	game = current_scene
 	if not _need(game.stage == 1 and not game.over and game.sim.hp == game.sim.max_hp and game.sim.gold == 0, "restart resets run"):
