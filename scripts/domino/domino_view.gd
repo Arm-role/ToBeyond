@@ -12,6 +12,7 @@ const Shop := preload("res://scripts/domino/domino_shop.gd")
 const Chaos := preload("res://scripts/domino/domino_chaos.gd")
 const FlatHP := preload("res://scripts/visual/flat_hp_bar.gd")
 const FlatCharacter := preload("res://scripts/visual/flat_character.gd")
+const ArenaLayout := preload("res://scripts/visual/arena_layout.gd")
 const CombatFX := preload("res://scripts/vfx/combat_effect.gd")
 const ChargeOrb := preload("res://scripts/vfx/charge_orb.gd")
 const BeamFX := preload("res://scripts/vfx/laser_beam.gd")
@@ -78,8 +79,8 @@ var reward_ui: Control
 
 # Characters: staged beside the row. Reactions always tween to/from these fixed
 # home positions (never relative), so rapid pops cannot make them drift.
-const HERO_HOME := Vector2(195.0, 244.0)
-const ENEMY_HOME := Vector2(1275.0, 240.0)
+const HERO_HOME := ArenaLayout.HERO_RECT.position
+const ENEMY_HOME := ArenaLayout.ENEMY_RECT.position
 var hero: FlatCharacter
 var enemy: FlatCharacter
 var badge: Label
@@ -266,7 +267,7 @@ func _char(kind: String, home: Vector2) -> FlatCharacter:
 	var actor := FlatCharacter.new()
 	actor.name = "FlatHero" if kind == "hero" else "FlatEnemy"
 	actor.position = home
-	actor.size = Vector2(437, 302) if kind == "hero" else Vector2(454, 307)
+	actor.size = ArenaLayout.HERO_RECT.size if kind == "hero" else ArenaLayout.ENEMY_RECT.size
 	actor.pivot_offset = actor.size * Vector2(0.5, 1.0)
 	actor.configure(kind)
 	add_child(actor)
@@ -309,8 +310,8 @@ func _build() -> void:
 	intent_lbl = _card_label(self, 24, Vector2(1517, 93), Vector2(250, 65), HORIZONTAL_ALIGNMENT_CENTER)
 	enemy_bar = _bar(Vector2(1370, 192), "enemy", 322.0)
 	enemy_lbl = _card_label(self, 26, Vector2(1370, 192), Vector2(322, 54), HORIZONTAL_ALIGNMENT_CENTER)
-	hp_bar = _bar(Vector2(270, 192), "hero", 311.0)
-	hp_lbl = _card_label(self, 26, Vector2(270, 192), Vector2(311, 54), HORIZONTAL_ALIGNMENT_CENTER)
+	hp_bar = _bar(ArenaLayout.HERO_HP_RECT.position, "hero", ArenaLayout.HERO_HP_RECT.size.x)
+	hp_lbl = _card_label(self, 26, ArenaLayout.HERO_HP_RECT.position, ArenaLayout.HERO_HP_RECT.size, HORIZONTAL_ALIGNMENT_CENTER)
 	for l in [enemy_lbl, hp_lbl]:
 		l.add_theme_color_override("font_outline_color", Color.BLACK)
 		l.add_theme_constant_override("outline_size", 6)
@@ -1965,7 +1966,7 @@ func _shop() -> void:
 					2: bought = Shop.buy_discard(sim)
 				if bought:
 					pending = action
-					pending["target"] = Vector2(360,185) if i==0 else Vector2(197,990)
+					pending["target"] = ArenaLayout.HERO_HP_RECT.get_center() if i==0 else Vector2(197,990)
 			"reroll":
 				var cost := Shop.reroll_cost(rerolls)
 				if sim.gold>=cost:

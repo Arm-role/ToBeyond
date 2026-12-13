@@ -86,11 +86,18 @@ func pose(id: String, t: float, trade: float = TRADE_TIME) -> Transform2D:
 		"potion": return upper*_rot(11.0*sway-4.0*lift+9.0*bounce,PIVOTS[id])
 	return upper
 
+func _projection() -> Transform2D:
+	var factor := minf(size.x,size.y)/624.0
+	return Transform2D(Vector2(factor,0),Vector2(0,factor),(size-Vector2.ONE*624.0*factor)*0.5)
+
+## Coordinates in the parent shop, not screen pixels.
+func trade_anchor() -> Vector2:
+	return get_transform() * (_projection() * (pose("left-pouch",idle_time,trade_time) * Vector2(371,435)))
+
 func _draw() -> void:
 	if master == null:
 		return
-	var factor := minf(size.x,size.y)/624.0
-	var p := Transform2D(Vector2(factor,0),Vector2(0,factor),(size-Vector2.ONE*624.0*factor)*0.5)
+	var p := _projection()
 	var rect := Rect2(Vector2.ZERO,Vector2(624,624))
 	for id in PARTS:
 		var tex: Texture2D = textures.get(id)

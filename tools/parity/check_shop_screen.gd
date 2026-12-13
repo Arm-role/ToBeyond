@@ -1,5 +1,6 @@
 extends SceneTree
 const Shop := preload("res://scripts/domino/domino_shop.gd")
+const Arena := preload("res://scripts/visual/arena_layout.gd")
 func _initialize() -> void:
 	call_deferred("_verify")
 func _verify() -> void:
@@ -7,10 +8,35 @@ func _verify() -> void:
 	root.add_child(game)
 	await process_frame
 	game.sim.gold=30
+	game.sim.hp=game.sim.max_hp*0.5
 	game._shop()
 	await process_frame
 	var screen = game.reward_ui
 	var merchant = screen.merchant
+	var hero: Control = screen.get_node("ShopHero")
+	var hp = screen.get_node("ShopHeroHP")
+	if hero.get_rect()!=game.hero.get_rect() or hero.get_rect()!=Rect2(195,244,437,302) or game.enemy.get_rect()!=Rect2(1275,240,454,307):
+		printerr("arena hero/combat rect mismatch")
+		quit(1)
+		return
+	if hp.get_rect()!=game.hp_bar.get_rect() or not is_equal_approx(hp.ratio(),0.5):
+		printerr("shop HP alignment/ratio")
+		quit(1)
+		return
+	var opponent := Arena.project(game.enemy.get_rect(),Arena.ENEMY_NATIVE,Arena.ENEMY_FOOT)
+	var foot := Arena.project(merchant.get_rect(),Arena.MERCHANT_NATIVE,Arena.MERCHANT_FOOT)
+	if opponent.distance_to(foot)>0.01 or merchant.size!=Vector2(306,306) or screen.get_node("ShopShelf").position.y<foot.y+10.0:
+		printerr("merchant anchor/scale/shelf mismatch")
+		quit(1)
+		return
+	for i in range(49):
+		for j in [0.0,0.525,1.05]:
+			for id in ["right-leg","left-leg"]:
+				if merchant.pose(id,i*0.1,j)!=Transform2D.IDENTITY:
+					printerr("foot drift")
+					quit(1)
+					return
+	print("TB_ARENA_ALIGNMENT_OK hero=",Arena.hero_anchor()," opponent=",opponent," merchant=",foot)
 	if merchant.textures.size()!=19 or merchant.textures.values().has(null):
 		printerr("merchant textures")
 		quit(1)
@@ -28,6 +54,10 @@ func _verify() -> void:
 	var owned = game.slot_arr[0]
 	if owned==null or game.sim.gold!=before-Shop.price(owned) or not is_instance_valid(screen.fx):
 		printerr("purchase")
+		quit(1)
+		return
+	if not screen.tokens.any(func(t): return t.get("follow_b",false)):
+		printerr("trade anchor not bound")
 		quit(1)
 		return
 	var owned_button: Button = screen.get_node("Owned0")

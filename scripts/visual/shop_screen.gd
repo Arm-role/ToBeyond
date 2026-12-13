@@ -6,6 +6,9 @@ const Shop := preload("res://scripts/domino/domino_shop.gd")
 const Chaos := preload("res://scripts/domino/domino_chaos.gd")
 const Sim := preload("res://scripts/domino/domino_sim.gd")
 const Merchant := preload("res://scripts/visual/merchant_rig.gd")
+const ArenaLayout := preload("res://scripts/visual/arena_layout.gd")
+const FlatCharacter := preload("res://scripts/visual/flat_character.gd")
+const FlatHP := preload("res://scripts/visual/flat_hp_bar.gd")
 const GOLD := Color("#e6bb70")
 const NAVY := Color("#20233e")
 var game
@@ -147,18 +150,33 @@ func render(stock: Array, chaos: Array, rerolls: int) -> void:
 			_picture(self,"artifact-empty.svg",r)
 		else:
 			_card(_art(d,"sell",i,Shop.sell_value(d),true),r,true)
-	_picture(self,"hero.svg",Rect2(150,210,430,285))
-	_picture(self,"hero-hp.svg",Rect2(221,161,277,49)).stretch_mode = TextureRect.STRETCH_SCALE
-	_text(self,"HP %d/%d"%[roundi(game.sim.hp),roundi(game.sim.max_hp)],Rect2(221,161,277,49),24)
+	var hero := FlatCharacter.new()
+	hero.name = "ShopHero"
+	hero.position = ArenaLayout.HERO_RECT.position
+	hero.size = ArenaLayout.HERO_RECT.size
+	hero.configure("hero")
+	add_child(hero)
+	var hp := FlatHP.new()
+	hp.name = "ShopHeroHP"
+	hp.position = ArenaLayout.HERO_HP_RECT.position
+	hp.size = ArenaLayout.HERO_HP_RECT.size
+	hp.configure("hero")
+	hp.max_value = game.sim.max_hp
+	hp.value = game.sim.hp
+	add_child(hp)
+	_text(self,"HP %d / %d"%[roundi(game.sim.hp),roundi(game.sim.max_hp)],ArenaLayout.HERO_HP_RECT,26)
 	merchant = Merchant.new()
-	merchant.position = Vector2(1432,193)
-	merchant.size = Vector2(306,306)
+	merchant.name = "ShopMerchant"
+	var merchant_box := ArenaLayout.merchant_rect()
+	merchant.position = merchant_box.position
+	merchant.size = merchant_box.size
 	merchant.idle_time = idle_clock
 	add_child(merchant)
-	_panel(self,Rect2(54,525,1812,372))
-	_text(self,"ARTIFACT",Rect2(239,516,740,42),25)
-	_text(self,"CHAOS",Rect2(990,516,554,42),25)
-	_text(self,"UPGRADE",Rect2(1560,516,280,42),25)
+	var shelf := _panel(self,Rect2(54,554,1812,343))
+	shelf.name = "ShopShelf"
+	_text(self,"ARTIFACT",Rect2(239,548,740,42),25)
+	_text(self,"CHAOS",Rect2(990,548,554,42),25)
+	_text(self,"UPGRADE",Rect2(1560,548,280,42),25)
 	var rc := Shop.reroll_cost(rerolls)
 	var rb := _button(self,"สุ่มใหม่\n◆ %d"%rc,Rect2(78,631,150,112),25)
 	rb.name = "Reroll"
@@ -167,7 +185,7 @@ func render(stock: Array, chaos: Array, rerolls: int) -> void:
 	var free: int = game.slot_arr.find(null)
 	for i in range(stock.size()):
 		var d = stock[i]
-		var r := Rect2(244+i*185,570,174,292)
+		var r := Rect2(244+i*185,596,174,266)
 		if d == null:
 			_panel(self,r,Color("#55536d"))
 			_text(self,"ขายแล้ว",r,22)
@@ -176,7 +194,7 @@ func render(stock: Array, chaos: Array, rerolls: int) -> void:
 			_card(_art(d,"buy",i,cost,free>=0 and game.sim.gold>=cost),r)
 	for i in range(chaos.size()):
 		var cc = chaos[i]
-		var r := Rect2(988+i*185,570,174,292)
+		var r := Rect2(988+i*185,596,174,266)
 		if cc == null:
 			_panel(self,r,Color("#55536d"))
 			_text(self,"ใช้แล้ว",r,22)
@@ -190,7 +208,7 @@ func render(stock: Array, chaos: Array, rerolls: int) -> void:
 	var bodies := ["เพิ่ม HP สูงสุดและฟื้น HP เท่ากัน","เพิ่มจำนวน Gem ในมือ 1 ช่อง","เพิ่มจำนวนครั้งที่ทิ้งได้ต่อรอบ 1 ครั้ง"]
 	var allowed := [true,game.sim.hand_size<Sim.MAX_HAND,game.sim.discard_per_turn<Sim.MAX_DISCARDS]
 	for i in range(3):
-		var b := _button(self,"%s  ◆ %d"%[titles[i],costs[i]],Rect2(1560,570+i*100,280,87),23)
+		var b := _button(self,"%s  ◆ %d"%[titles[i],costs[i]],Rect2(1560,596+i*93,280,81),23)
 		b.name = "Upgrade%d"%i
 		var data := {"kind":"util","title":titles[i],"sub":"อัปเกรด","body":bodies[i],"act":"ซื้อ %d"%costs[i],"ok":allowed[i] and game.sim.gold>=costs[i],"action":"upgrade","index":i,"cost":costs[i],"icon":"+"}
 		b.pressed.connect(_tooltip.bind(data,b))
@@ -270,7 +288,8 @@ func trade(data: Dictionary) -> void:
 	add_child(fx)
 	elapsed = 0.0
 	var start: Vector2 = data.get("from",Vector2(960,715))
-	var end: Vector2 = Vector2(1510,360) if selling else data.get("target",Vector2(360,185))
+	var merchant_point: Vector2 = merchant.trade_anchor()
+	var end: Vector2 = merchant_point if selling else data.get("target",ArenaLayout.HERO_HP_RECT.get_center())
 	var token := _panel(fx,Rect2(0,0,100,125),_rarity(data))
 	var tex: Texture2D = game._artifact_icon(String(data.get("id","")))
 	if tex != null:
@@ -283,12 +302,12 @@ func trade(data: Dictionary) -> void:
 		token.add_child(icon)
 	else:
 		_text(token,String(data.get("icon","◆")),Rect2(0,0,100,125),48)
-	tokens.append({"node":token,"a":start,"b":end,"delay":0.04,"travel":0.53,"arc":85.0,"card":true})
-	var a := Vector2(1785,62) if not selling else Vector2(1510,360)
-	var b := Vector2(1510,360) if not selling else Vector2(1785,62)
+	tokens.append({"node":token,"a":start,"b":end,"delay":0.04,"travel":0.53,"arc":85.0,"card":true,"follow_b":selling})
+	var a := Vector2(1785,62) if not selling else merchant_point
+	var b := merchant_point if not selling else Vector2(1785,62)
 	for i in mini(int(data.cost),6):
 		var coin := _text(fx,"◆",Rect2(0,0,44,44),36,Color("#ffd681"))
-		tokens.append({"node":coin,"a":a,"b":b,"delay":0.1+i*0.045,"travel":0.37,"arc":55.0+i*7.0,"card":false})
+		tokens.append({"node":coin,"a":a,"b":b,"delay":0.1+i*0.045,"travel":0.37,"arc":55.0+i*7.0,"card":false,"follow_b":not selling})
 	var delta := _text(fx,("%s%d Gold"%["+" if selling else "−",data.cost]),Rect2(1650,105,260,55),28,Color("#ffd681"))
 	tokens.append({"node":delta,"a":Vector2(1780,142),"b":Vector2(1780,126),"delay":0.0,"travel":0.75,"arc":0.0,"card":false,"delta":true})
 	_process(0.0)
@@ -301,7 +320,8 @@ func _process(delta: float) -> void:
 		var n: Control = token.node
 		var t := clampf((elapsed-float(token.delay))/float(token.travel),0.0,1.0)
 		var k := t*t*(3.0-2.0*t)
-		n.position = Vector2(token.a).lerp(token.b,k)-Vector2(0,float(token.arc)*4.0*k*(1.0-k))-n.size*0.5
+		var dest: Vector2 = merchant.trade_anchor() if token.get("follow_b",false) else token.b
+		n.position = Vector2(token.a).lerp(dest,k)-Vector2(0,float(token.arc)*4.0*k*(1.0-k))-n.size*0.5
 		n.pivot_offset = n.size*0.5
 		n.scale = Vector2.ONE*(1.0-0.58*k) if token.card else Vector2.ONE
 		n.modulate.a = 0.0 if elapsed<token.delay else (1.0-clampf((elapsed-0.65)/0.4,0.0,1.0) if token.get("delta",false) else 1.0-clampf((t-0.84)/0.16,0.0,1.0))
