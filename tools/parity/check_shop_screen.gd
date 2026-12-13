@@ -25,8 +25,20 @@ func _verify() -> void:
 		return
 	var opponent := Arena.project(game.enemy.get_rect(),Arena.ENEMY_NATIVE,Arena.ENEMY_FOOT)
 	var foot := Arena.project(merchant.get_rect(),Arena.MERCHANT_NATIVE,Arena.MERCHANT_FOOT)
-	if opponent.distance_to(foot)>0.01 or merchant.size!=Vector2(306,306) or screen.get_node("ShopShelf").position.y<foot.y+10.0:
-		printerr("merchant anchor/scale/shelf mismatch")
+	var error := opponent.distance_to(foot)
+	var shelf_y: float = screen.get_node("ShopShelf").position.y
+	print("TB_ARENA_RUNTIME opponent=",opponent," merchant=",foot," error=",error," merchant_rect=",merchant.get_rect()," shelf_y=",shelf_y)
+	# User-approved gate is <= 1 canvas pixel, including Godot's Control pixel snapping.
+	if error>1.0:
+		printerr("merchant foot anchor exceeds 1px: ",error)
+		quit(1)
+		return
+	if merchant.size!=Vector2(306,306):
+		printerr("merchant size mismatch: ",merchant.size)
+		quit(1)
+		return
+	if shelf_y<foot.y+10.0:
+		printerr("shelf clearance: ",shelf_y-foot.y)
 		quit(1)
 		return
 	for i in range(49):
