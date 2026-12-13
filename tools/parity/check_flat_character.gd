@@ -79,8 +79,45 @@ func _verify() -> void:
 	if hero.attack_active or hero.pose_time!=0.0:
 		failures.append("idle not resumed")
 	print("TB_HERO_IDLE_METRICS samples=65 staff_travel_canvas_px=",max_travel)
+	# Enemy idle uses the same attack-state handoff, but five angles rather
+	# than the Hero's six. Test live geometry, not a second mock rig.
+	var enemy: FlatCharacter = game.enemy
+	enemy.enable_idle(true)
+	var enemy_rest: Vector2 = enemy.idle_transform("mace",0.0)*Vector2(275,620)
+	var enemy_travel: float = 0.0
+	for i in range(65):
+		var t: float = FlatCharacter.ENEMY_IDLE_PERIOD*float(i)/64.0
+		var grip := Vector2(445,596)
+		var a: Transform2D = enemy.idle_transform("right-arm",t)
+		var b: Transform2D = enemy.idle_transform("mace",t)
+		if (a*grip).distance_to(b*grip)>0.001:
+			failures.append("enemy idle grip separation")
+		for leg in ["left-leg","right-leg"]:
+			if enemy.idle_transform(leg,t)!=Transform2D.IDENTITY:
+				failures.append("enemy idle feet moved")
+		var tip: Vector2 = b*Vector2(275,620)
+		enemy_travel = maxf(enemy_travel,tip.distance_to(enemy_rest)*307.0/840.0)
+	for id in enemy.names:
+		if not enemy.idle_transform(id,0.0).is_equal_approx(enemy.idle_transform(id,FlatCharacter.ENEMY_IDLE_PERIOD)):
+			failures.append("enemy idle loop seam "+id)
+	if enemy_travel<8.0:
+		failures.append("enemy idle movement too small")
+	enemy.idle_time = 2.1
+	enemy.idle_weight = 1.0
+	var enemy_before: Vector2 = enemy.weapon_position()
+	enemy.prepare(0.10)
+	if enemy.weapon_position().distance_to(enemy_before)>0.01:
+		failures.append("enemy idle attack entry jump")
+	await enemy.pose_tween.finished
+	if enemy.weapon_position().distance_to(enemy.weapon_position_at(enemy.release_time()))>0.001:
+		failures.append("enemy idle affected release anchor")
+	enemy.release(0.10)
+	await enemy.pose_tween.finished
+	if enemy.attack_active or enemy.pose_time!=0.0:
+		failures.append("enemy idle not resumed")
+	print("TB_ENEMY_IDLE_METRICS samples=65 mace_travel_canvas_px=",enemy_travel)
 	if failures.is_empty():
-		print("TB_FLAT_CHARACTER_OK 21 parts; 82 sampled poses; grip/feet/reset/tween")
+		print("TB_FLAT_CHARACTER_OK 21 parts; 82 attack poses; 130 idle poses; grip/feet/reset/tween")
 		quit(0)
 	else:
 		printerr("TB_FLAT_CHARACTER_FAIL ", failures)

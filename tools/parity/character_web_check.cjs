@@ -11,9 +11,18 @@ const assert = require('node:assert/strict');
   const snap=async n=>PNG.sync.read(await page.screenshot(n?{path:'evidence/'+n+'.png'}:{}));
   const delta=(a,b,x,y,w,h)=>{let n=0;for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){const k=(j*a.width+i)*4;if(Math.abs(a.data[k]-b.data[k])+Math.abs(a.data[k+1]-b.data[k+1])+Math.abs(a.data[k+2]-b.data[k+2])>40)n++;}return n;};
   const ready=await snap('23-character-opening');
-  let idleDelta=0;
-  for(let i=0;i<8;i++){await page.waitForTimeout(210);const frame=await snap();const d=delta(ready,frame,140,169,270,164);if(d>idleDelta){idleDelta=d;require('node:fs').writeFileSync('evidence/37-hero-idle-pose.png',PNG.sync.write(frame));}}
+  let idleDelta=0,enemyIdleDelta=0;
+  // Cover a complete slower enemy cycle as well as the Hero cycle.
+  for(let i=0;i<20;i++){
+    await page.waitForTimeout(210);
+    const frame=await snap();
+    const d=delta(ready,frame,140,169,270,164);
+    const e=delta(ready,frame,855,169,270,164);
+    if(d>idleDelta){idleDelta=d;require('node:fs').writeFileSync('evidence/37-hero-idle-pose.png',PNG.sync.write(frame));}
+    if(e>enemyIdleDelta){enemyIdleDelta=e;require('node:fs').writeFileSync('evidence/38-enemy-idle-pose.png',PNG.sync.write(frame));}
+  }
   assert(idleDelta>120,'Hero idle not visible: '+idleDelta);
+  assert(enemyIdleDelta>120,'Enemy idle not visible: '+enemyIdleDelta);
   // Keep prior attack-motion regression isolated from idle motion.
   await page.goto('http://127.0.0.1:8765/?idle=0',{waitUntil:'domcontentloaded',timeout:60000});
   await page.waitForFunction(()=>!document.querySelector('#status')||document.querySelector('#status-notice')?.textContent?.trim(),null,{timeout:120000});
@@ -28,6 +37,6 @@ const assert = require('node:assert/strict');
   await snap('27-character-end');
   assert(maxHero>500 || maxEnemy>500,'No combat motion captured');
   assert.equal(errors.length,0,JSON.stringify(errors));
-  console.log('TB_FLAT_CHARACTER_CHROMIUM_OK',JSON.stringify({idleDelta,maxHero,maxEnemy,errors,notes:'Random hand; exact pose and grip checked separately in native test'}));
+  console.log('TB_FLAT_CHARACTER_CHROMIUM_OK',JSON.stringify({idleDelta,enemyIdleDelta,maxHero,maxEnemy,errors,notes:'Random hand; exact pose and grip checked separately in native test'}));
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

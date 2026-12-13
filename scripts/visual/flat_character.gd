@@ -21,8 +21,9 @@ var pose_time: float = 0.0:
 		pose_time = v
 		queue_redraw()
 var pose_tween: Tween
-# Idle is opt-in for live Hero instances only; existing pose labs remain exact.
+# Idle is opt-in for live combat/shop actors; existing pose labs remain exact.
 const IDLE_PERIOD := 3.2
+const ENEMY_IDLE_PERIOD := 4.2
 const IDLE_BLEND := 0.24
 var idle_enabled := false
 var idle_time := 0.0
@@ -39,15 +40,18 @@ static func live_idle_allowed() -> bool:
 	return true
 
 func enable_idle(enabled: bool = true) -> void:
-	idle_enabled = enabled and side == "hero"
+	idle_enabled = enabled and side in ["hero","enemy"]
 	idle_weight = 1.0
 	queue_redraw()
+
+func idle_period() -> float:
+	return IDLE_PERIOD if side == "hero" else ENEMY_IDLE_PERIOD
 
 func _process(delta: float) -> void:
 	if not idle_enabled:
 		return
 	var dt := delta / maxf(Engine.time_scale,0.001)
-	idle_time = fposmod(idle_time + dt, IDLE_PERIOD)
+	idle_time = fposmod(idle_time + dt, idle_period())
 	if not attack_active:
 		idle_weight = minf(1.0,idle_weight + dt / IDLE_BLEND)
 		queue_redraw()
@@ -56,9 +60,14 @@ func _process(delta: float) -> void:
 # A calm weight shift, visible staff rock, delayed cloth follow-through.
 # All terms vanish at the loop seam and preserve the original grip.
 func idle_angles(t: float) -> Array:
-	var phase := TAU * fposmod(t,IDLE_PERIOD) / IDLE_PERIOD
+	var period := idle_period()
+	var phase := TAU * fposmod(t,period) / period
 	var breath := (1.0-cos(phase))*0.5
 	var sway := sin(phase)*breath
+	# Enemy uses a slower, heavier forward weight shift. Head/horns/hair
+	# remain a unit, and the club wrist rotates about its existing grip.
+	if side == "enemy":
+		return [-3.2*breath+1.4*sway, 8.0*breath+2.0*sway, 7.0*breath-2.0*sway, 3.5*breath-1.6*sway, -4.5*breath+1.8*sway]
 	var cloth := sin(phase-0.65)*breath
 	return [2.8*breath+1.6*sway, -6.5*breath+2.8*sway, 12.0*breath-3.5*sway, -3.8*breath+1.2*sway, 6.5*cloth+3.5*breath, -9.0*cloth-3.0*breath]
 
@@ -69,20 +78,20 @@ func _weighted_idle() -> Array:
 	return angles
 
 func idle_transform(id: String,t: float) -> Transform2D:
-	return _hero_transform(id,idle_angles(t))
+	return _actor_transform(id,idle_angles(t))
 
 func current_transform(id: String) -> Transform2D:
-	if side!="hero" or not idle_enabled:
+	if not idle_enabled:
 		return part_transform(id,pose_time)
 	if not attack_active and is_zero_approx(pose_time):
-		return _hero_transform(id,_weighted_idle())
+		return _actor_transform(id,_weighted_idle())
 	if entering_attack:
 		var a := sample(pose_time)
 		var w := 1.0-clampf(pose_time/0.20,0.0,1.0)
 		w = w*w*(3.0-2.0*w)
 		for i in a.size():
 			a[i] = float(a[i])+float(entry_angles[i])*w
-		return _hero_transform(id,a)
+		return _actor_transform(id,a)
 	return part_transform(id,pose_time)
 
 func configure(kind: String) -> void:
@@ -114,7 +123,7 @@ func stop_pose() -> void:
 	seek(0.0)
 
 func prepare(seconds: float) -> void:
-	var from := _weighted_idle() if idle_enabled and not attack_active and is_zero_approx(pose_time) else [0.0,0.0,0.0,0.0,0.0,0.0]
+	var from := _weighted_idle() if idle_enabled and not attack_active and is_zero_approx(pose_time) else sample(0.0)
 	stop_pose()
 	entry_angles = from
 	attack_active = true
@@ -172,9 +181,11 @@ func _hero_transform(id: String, a: Array) -> Transform2D:
 	return upper
 
 func part_transform(id: String, t: float) -> Transform2D:
+	return _actor_transform(id,sample(t))
+
+func _actor_transform(id: String,a: Array) -> Transform2D:
 	if id.ends_with("-leg"):
 		return Transform2D.IDENTITY
-	var a := sample(t)
 	if side == "hero":
 		return _hero_transform(id,a)
 	var upper := _rot(a[0], Vector2(751, 540))
