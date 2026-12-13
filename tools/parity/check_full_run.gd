@@ -129,7 +129,7 @@ func _verify() -> void:
 	var gold: int = game.sim.gold
 	var max_hp: float = game.sim.max_hp
 	var cost: int = SHOP.hp_up_cost(game.sim)
-	if not _press(_at(Vector2(40, 350), game.reward_ui), "HP upgrade card"):
+	if not _press(game.reward_ui.get_node_or_null("Upgrade0"), "HP upgrade card"):
 		return
 	await process_frame
 	if not _press(_button("ซื้อ ", game.reward_ui), "HP purchase"):

@@ -1,0 +1,139 @@
+{
+  "source": "S5.1 approved merchant-master.svg",
+  "sha256": "153828152bb72a62eb3102ca94eecc3e99c51ca566cd74edb8625ca6c9b7086c",
+  "parts": [
+    {
+      "id": "shadow",
+      "pivot": [
+        304,
+        584
+      ]
+    },
+    {
+      "id": "right-leg",
+      "pivot": [
+        236,
+        515
+      ]
+    },
+    {
+      "id": "left-leg",
+      "pivot": [
+        366,
+        515
+      ]
+    },
+    {
+      "id": "body",
+      "pivot": [
+        286,
+        392
+      ]
+    },
+    {
+      "id": "right-arm",
+      "pivot": [
+        221,
+        302
+      ]
+    },
+    {
+      "id": "right-shoulder",
+      "pivot": [
+        230,
+        294
+      ]
+    },
+    {
+      "id": "left-arm",
+      "pivot": [
+        383,
+        305
+      ]
+    },
+    {
+      "id": "left-shoulder",
+      "pivot": [
+        365,
+        295
+      ]
+    },
+    {
+      "id": "belt",
+      "pivot": [
+        279,
+        410
+      ]
+    },
+    {
+      "id": "right-pouch",
+      "pivot": [
+        202,
+        403
+      ]
+    },
+    {
+      "id": "pouch-scroll",
+      "pivot": [
+        206,
+        404
+      ]
+    },
+    {
+      "id": "left-pouch",
+      "pivot": [
+        371,
+        421
+      ]
+    },
+    {
+      "id": "potion",
+      "pivot": [
+        324,
+        418
+      ]
+    },
+    {
+      "id": "hat",
+      "pivot": [
+        306,
+        187
+      ]
+    },
+    {
+      "id": "hat-accessories",
+      "pivot": [
+        402,
+        133
+      ]
+    },
+    {
+      "id": "head",
+      "pivot": [
+        295,
+        256
+      ]
+    },
+    {
+      "id": "face-expression",
+      "pivot": [
+        299,
+        215
+      ]
+    },
+    {
+      "id": "beard",
+      "pivot": [
+        282,
+        260
+      ]
+    },
+    {
+      "id": "mustache",
+      "pivot": [
+        277,
+        239
+      ]
+    }
+  ]
+}

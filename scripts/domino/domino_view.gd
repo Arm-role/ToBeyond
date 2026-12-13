@@ -192,7 +192,7 @@ func _ready() -> void:
 	sim.start_fight(1)
 	_sync()
 	_new_turn()
-	if OS.has_feature("web") and "shop=1" in str(JavaScriptBridge.eval("location.search", true)):
+	if OS.has_feature("web") and bool(JavaScriptBridge.eval("['1','legacy'].includes(new URLSearchParams(location.search).get('shop'))", true)):
 		sim.gold = 30   # debug: ?shop=1 opens the shop at once with 30 coins
 		v_gold = 30
 		_refresh()
@@ -1896,11 +1896,92 @@ func _shop_debug_enabled() -> bool:
 	if "--shop-debug" in OS.get_cmdline_user_args():
 		return true
 	if OS.has_feature("web"):
-		return bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('shop') === '1'", true))
+		return bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('shop') === 'legacy'", true))
 	return false
 
 
 func _shop() -> void:
+	# Legacy debug tools remain available explicitly, never in normal gameplay.
+	var legacy := "--shop-debug" in OS.get_cmdline_user_args()
+	if OS.has_feature("web"):
+		legacy = legacy or bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('shop') === 'legacy'", true))
+	if legacy:
+		await _shop_legacy()
+		return
+	var screen = preload("res://scripts/visual/shop_screen.gd").new()
+	reward_ui = screen
+	screen.game = self
+	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	screen.z_index = 100
+	add_child(screen)
+	var stock: Array = Shop.stock(sim)
+	var chaos_stock: Array = Chaos.stock(sim)
+	var rerolls := 0
+	var pending: Dictionary = {}
+	while true:
+		_apply_slots()
+		v_gold = sim.gold
+		v_hp = sim.hp
+		v_max_hp = sim.max_hp
+		_refresh()
+		screen.render(stock,chaos_stock,rerolls)
+		if not pending.is_empty():
+			screen.trade(pending)
+			pending = {}
+		var action: Dictionary = await screen.chosen
+		var i: int = action.get("index",-1)
+		match String(action.action):
+			"next":
+				break
+			"buy":
+				var free := slot_arr.find(null)
+				if free>=0 and i>=0 and i<stock.size() and stock[i]!=null:
+					var cost := Shop.price(stock[i])
+					if sim.gold>=cost:
+						sim.gold -= cost
+						slot_arr[free] = stock[i]
+						stock[i] = null
+						pending = action
+						pending["target"] = Vector2(762+free*99,119)
+			"sell":
+				if i>=0 and i<SLOTS and slot_arr[i]!=null:
+					sim.gold += Shop.sell_value(slot_arr[i])
+					slot_arr[i] = null
+					pending = action
+			"chaos":
+				if i>=0 and i<chaos_stock.size() and chaos_stock[i]!=null:
+					var cc: Dictionary = chaos_stock[i]
+					screen.clear()
+					var picks: Array = [] if cc.kind=="global" else await _chaos_pick(cc)
+					if (cc.kind=="global" or not picks.is_empty()) and Chaos.buy(sim,cc,picks):
+						chaos_stock[i] = null
+						pending = action
+						pending["target"] = Vector2(197,990)
+			"upgrade":
+				var bought := false
+				match i:
+					0: bought = Shop.buy_hp(sim)
+					1: bought = Shop.buy_hand(sim)
+					2: bought = Shop.buy_discard(sim)
+				if bought:
+					pending = action
+					pending["target"] = Vector2(360,185) if i==0 else Vector2(197,990)
+			"reroll":
+				var cost := Shop.reroll_cost(rerolls)
+				if sim.gold>=cost:
+					sim.gold -= cost
+					rerolls += 1
+					stock.assign(Shop.stock(sim))
+		if not pending.is_empty():
+			sfx.play("place",1.3,-8.0)
+	screen.queue_free()
+	slot_sel = -1
+	_apply_slots()
+	_refresh_slots()
+	v_gold = sim.gold
+
+
+func _shop_legacy() -> void:
 	reward_ui = Control.new()
 	reward_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
 	reward_ui.z_index = 100

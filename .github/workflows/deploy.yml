@@ -60,6 +60,7 @@ jobs:
           python3 tools/parity/check_flat_hp.py
           python3 tools/parity/check_flat_character.py
           python3 tools/parity/check_gem_variants.py
+          python3 tools/parity/check_merchant_parts.py
 
       - name: Import assets
         # The first import of new assets logs errors for resources that
@@ -89,6 +90,10 @@ jobs:
       - name: Verify combat FX bindings
         if: github.ref_name == 'gpt-vfx'
         run: godot --headless --path . --script res://tools/parity/check_combat_fx.gd
+
+      - name: Verify integrated shop
+        if: github.ref_name == 'gpt-vfx'
+        run: timeout 60 godot --headless --path . --script res://tools/parity/check_shop_screen.gd
 
       - name: Verify run progression and restart
         if: github.ref_name == 'gpt-vfx'
