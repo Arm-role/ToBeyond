@@ -33,8 +33,13 @@ func _verify() -> void:
 		printerr("merchant foot anchor exceeds 1px: ",error)
 		quit(1)
 		return
-	if merchant.size!=Vector2(306,306):
-		printerr("merchant size mismatch: ",merchant.size)
+	# Control geometry is floating point. Check each component against the
+	# shared size rather than requiring bitwise Vector2 equality.
+	var actual_size: Vector2 = merchant.size
+	var size_error: Vector2 = (actual_size-Arena.MERCHANT_SIZE).abs()
+	print("TB_ARENA_SIZE actual=(%.9f, %.9f) error=(%.9f, %.9f)" % [actual_size.x, actual_size.y, size_error.x, size_error.y])
+	if not actual_size.is_finite() or size_error.x>0.001 or size_error.y>0.001:
+		printerr("merchant size mismatch: ",actual_size," delta=",size_error)
 		quit(1)
 		return
 	if shelf_y<foot.y+10.0:
