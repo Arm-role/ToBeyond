@@ -60,7 +60,7 @@ func idle_angles(t: float) -> Array:
 	var breath := (1.0-cos(phase))*0.5
 	var sway := sin(phase)*breath
 	var cloth := sin(phase-0.65)*breath
-	return [2.8*breath+1.6*sway, -6.5*breath+2.8*sway, 4.5*breath-3.5*sway, -3.8*breath+1.2*sway, 6.5*cloth+3.5*breath, -9.0*cloth-3.0*breath]
+	return [2.8*breath+1.6*sway, -6.5*breath+2.8*sway, 12.0*breath-3.5*sway, -3.8*breath+1.2*sway, 6.5*cloth+3.5*breath, -9.0*cloth-3.0*breath]
 
 func _weighted_idle() -> Array:
 	var angles := idle_angles(idle_time)
