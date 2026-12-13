@@ -1,4 +1,5 @@
 extends SceneTree
+const FlatCharacter := preload("res://scripts/visual/flat_character.gd")
 
 func _initialize() -> void:
 	call_deferred("_verify")
@@ -43,12 +44,12 @@ func _verify() -> void:
 			failures.append("release reset")
 	# Live idle on the real Hero: loop, grip, fixed soles, visible movement,
 	# attack handoff and return. No sim state or animation timing edits.
-	var hero = game.hero
+	var hero: FlatCharacter = game.hero
 	hero.enable_idle(true)
 	var rest: Vector2 = hero.idle_transform("staff",0.0)*Vector2(961,201)
 	var max_travel := 0.0
 	for i in range(65):
-		var t := hero.IDLE_PERIOD*float(i)/64.0
+		var t: float = FlatCharacter.IDLE_PERIOD * float(i) / 64.0
 		var grip := Vector2(779,437)
 		var a: Transform2D = hero.idle_transform("left-arm",t)
 		var b: Transform2D = hero.idle_transform("staff",t)
@@ -60,7 +61,7 @@ func _verify() -> void:
 		var tip: Vector2 = b*Vector2(961,201)
 		max_travel = maxf(max_travel,tip.distance_to(rest)*302.0/825.0)
 	for id in hero.names:
-		if not hero.idle_transform(id,0.0).is_equal_approx(hero.idle_transform(id,hero.IDLE_PERIOD)):
+		if not hero.idle_transform(id,0.0).is_equal_approx(hero.idle_transform(id,FlatCharacter.IDLE_PERIOD)):
 			failures.append("idle loop seam "+id)
 	if max_travel<8.0:
 		failures.append("idle movement too small")

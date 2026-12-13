@@ -1,6 +1,7 @@
 extends SceneTree
 const Shop := preload("res://scripts/domino/domino_shop.gd")
 const Arena := preload("res://scripts/visual/arena_layout.gd")
+const FlatCharacter := preload("res://scripts/visual/flat_character.gd")
 func _initialize() -> void:
 	call_deferred("_verify")
 func _verify() -> void:
@@ -13,9 +14,11 @@ func _verify() -> void:
 	await process_frame
 	var screen = game.reward_ui
 	var merchant = screen.merchant
-	var hero: Control = screen.get_node("ShopHero")
+	var hero: FlatCharacter = screen.get_node("ShopHero")
 	var hp = screen.get_node("ShopHeroHP")
-	if not hero.idle_enabled or absf(hero.idle_time-game.hero.idle_time)>0.15:
+	# Compare cyclic time, including when one clock crosses the loop seam.
+	var phase_error: float = absf(wrapf(hero.idle_time-float(game.hero.idle_time),-FlatCharacter.IDLE_PERIOD*0.5,FlatCharacter.IDLE_PERIOD*0.5))
+	if not hero.idle_enabled or phase_error>0.15:
 		printerr("shop hero idle not synced")
 		quit(1)
 		return
