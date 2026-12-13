@@ -155,6 +155,9 @@ func render(stock: Array, chaos: Array, rerolls: int) -> void:
 	hero.position = ArenaLayout.HERO_RECT.position
 	hero.size = ArenaLayout.HERO_RECT.size
 	hero.configure("hero")
+	hero.enable_idle(game.hero.idle_enabled)
+	hero.idle_time = game.hero.idle_time
+	hero.idle_weight = game.hero.idle_weight
 	add_child(hero)
 	var hp := FlatHP.new()
 	hp.name = "ShopHeroHP"

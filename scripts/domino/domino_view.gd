@@ -270,6 +270,7 @@ func _char(kind: String, home: Vector2) -> FlatCharacter:
 	actor.size = ArenaLayout.HERO_RECT.size if kind == "hero" else ArenaLayout.ENEMY_RECT.size
 	actor.pivot_offset = actor.size * Vector2(0.5, 1.0)
 	actor.configure(kind)
+	actor.enable_idle(FlatCharacter.live_idle_allowed())
 	add_child(actor)
 	return actor
 

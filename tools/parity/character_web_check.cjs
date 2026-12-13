@@ -11,6 +11,13 @@ const assert = require('node:assert/strict');
   const snap=async n=>PNG.sync.read(await page.screenshot(n?{path:'evidence/'+n+'.png'}:{}));
   const delta=(a,b,x,y,w,h)=>{let n=0;for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){const k=(j*a.width+i)*4;if(Math.abs(a.data[k]-b.data[k])+Math.abs(a.data[k+1]-b.data[k+1])+Math.abs(a.data[k+2]-b.data[k+2])>40)n++;}return n;};
   const ready=await snap('23-character-opening');
+  let idleDelta=0;
+  for(let i=0;i<8;i++){await page.waitForTimeout(210);const frame=await snap();const d=delta(ready,frame,140,169,270,164);if(d>idleDelta){idleDelta=d;require('node:fs').writeFileSync('evidence/37-hero-idle-pose.png',PNG.sync.write(frame));}}
+  assert(idleDelta>120,'Hero idle not visible: '+idleDelta);
+  // Keep prior attack-motion regression isolated from idle motion.
+  await page.goto('http://127.0.0.1:8765/?idle=0',{waitUntil:'domcontentloaded',timeout:60000});
+  await page.waitForFunction(()=>!document.querySelector('#status')||document.querySelector('#status-notice')?.textContent?.trim(),null,{timeout:120000});
+  assert.equal(await page.locator('#status').count(),0);await page.waitForTimeout(750);
   // Actual UI: play all four random dealt Gems. Record the resulting fight.
   for(let i=0;i<4;i++){await page.mouse.click(418+i*148,621);await page.waitForTimeout(130);await page.mouse.click(210+i*123,445);await page.waitForTimeout(130);}
   const pre=await snap('24-character-before-walk');
@@ -21,6 +28,6 @@ const assert = require('node:assert/strict');
   await snap('27-character-end');
   assert(maxHero>500 || maxEnemy>500,'No combat motion captured');
   assert.equal(errors.length,0,JSON.stringify(errors));
-  console.log('TB_FLAT_CHARACTER_CHROMIUM_OK',JSON.stringify({maxHero,maxEnemy,errors,notes:'Random hand; exact pose and grip checked separately in native test'}));
+  console.log('TB_FLAT_CHARACTER_CHROMIUM_OK',JSON.stringify({idleDelta,maxHero,maxEnemy,errors,notes:'Random hand; exact pose and grip checked separately in native test'}));
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

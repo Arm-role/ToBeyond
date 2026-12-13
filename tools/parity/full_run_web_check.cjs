@@ -10,7 +10,7 @@ const assert=require('node:assert/strict');
   const snap=async n=>PNG.sync.read(await page.screenshot({path:'evidence/'+n+'.png'}));
   const delta=(a,b,x,y,w,h)=>{let n=0;for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){let k=(j*a.width+i)*4;if(Math.abs(a.data[k]-b.data[k])+Math.abs(a.data[k+1]-b.data[k+1])+Math.abs(a.data[k+2]-b.data[k+2])>40)n++;}return n;};
   const click=async(x,y)=>{await page.mouse.click(x,y);await page.mouse.move(5,710);await page.waitForTimeout(650);};
-  await load('?shop=1');
+  await load('?shop=1&idle=0'); // exact static alignment test, not the idle test
   const shop=await snap('32-full-shop');
   await click(1133,406);
   const detail=await snap('33-full-shop-hp-detail');

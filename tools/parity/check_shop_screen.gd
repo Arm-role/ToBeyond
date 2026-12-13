@@ -15,6 +15,10 @@ func _verify() -> void:
 	var merchant = screen.merchant
 	var hero: Control = screen.get_node("ShopHero")
 	var hp = screen.get_node("ShopHeroHP")
+	if not hero.idle_enabled or absf(hero.idle_time-game.hero.idle_time)>0.15:
+		printerr("shop hero idle not synced")
+		quit(1)
+		return
 	if hero.get_rect()!=game.hero.get_rect() or hero.get_rect()!=Rect2(195,244,437,302) or game.enemy.get_rect()!=Rect2(1275,240,454,307):
 		printerr("arena hero/combat rect mismatch")
 		quit(1)
