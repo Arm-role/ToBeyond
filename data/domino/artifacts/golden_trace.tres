@@ -1,0 +1,15 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/domino/domino_artifact.gd" id="1_a"]
+
+[resource]
+script = ExtResource("1_a")
+id = "golden_trace"
+name_th = "ตราแห่งความมั่งคั่ง"
+icon = "🪙"
+text_th = "ปลดล็อกรอยของ Gem เหรียญ วางซ้ำช่องเดิมต่อเนื่องเพื่อสะสมรอยสูงสุด +4 และรับเงินเพิ่มตามรอยเดิม"
+archetype = "ember"
+rarity = "rare"
+price = 8
+catalog_order = 19
+gold_trace_cap = 4

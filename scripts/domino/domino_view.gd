@@ -46,6 +46,7 @@ var v_flag2: int = -1               # second flag (twin-flag boss), -1 = none
 var v_gold: int = 0
 var v_boss: Resource = null
 var v_trace_power: Dictionary = {} # previous walk trace power
+var trace_qa: String = "" # explicit web QA fixture only
 var flag_seen: bool = false         # smoke boss: a flag is revealed once the fireball is within 2 tiles
 var v_board: Dictionary = {}        # tile -> {color, kept, ...}
 var hand: Array[String] = []        # "" = slot already placed
@@ -191,6 +192,20 @@ func _ready() -> void:
 	_add_version_stamp()
 	_start_arts()
 	sim.start_fight(1)
+	if OS.has_feature("web"):
+		trace_qa = str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('traceqa') || ''", true))
+		if trace_qa == "gold":
+			# Test-only deck composition and HP; actual rules and inputs.
+			sim.deck = ["blue", "blue", "blue", "blue"]
+			for i in 20:
+				sim.deck.append("orange")
+			sim.max_hp = 100.0
+			sim.hp = 100.0
+			Engine.time_scale = 3.0
+			_speed_label()
+		if trace_qa in ["gold", "shop"]:
+			var qa_label := _card_label(self, 22, Vector2(20, 90), Vector2(320, 38), HORIZONTAL_ALIGNMENT_LEFT)
+			qa_label.text = "QA FIXTURE: " + trace_qa.to_upper()
 	_sync()
 	_new_turn()
 	if OS.has_feature("web") and bool(JavaScriptBridge.eval("['1','legacy'].includes(new URLSearchParams(location.search).get('shop'))", true)):
@@ -391,6 +406,18 @@ func _build() -> void:
 		prev_frm.visible = false
 		b.add_child(prev_frm)
 		tile_prev.append(prev_frm)
+		var trace_label := Label.new()
+		trace_label.position = Vector2(0, TILE - 51.0)
+		trace_label.size = Vector2(TILE, 44)
+		trace_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		trace_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		trace_label.add_theme_font_size_override("font_size", 36)
+		trace_label.add_theme_color_override("font_outline_color", Color("#171222"))
+		trace_label.add_theme_constant_override("outline_size", 7)
+		trace_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		trace_label.hide()
+		b.add_child(trace_label)
+		b.set_meta("trace_label", trace_label)
 	hero = _char("hero", HERO_HOME)
 	enemy = _char("enemy", ENEMY_HOME)
 	badge = _label("", 42, HERO_HOME + Vector2(70, 8), 200.0)
@@ -570,6 +597,8 @@ func _build() -> void:
 
 ## Card frame used by the shop, rewards and blinds: kind "art" (rarity border), "chaos" (indigo + gold), "enemy" (red), "util" (teal).
 func _artifact_icon(id: String) -> Texture2D:
+	if id == "golden_trace":
+		return _tex("res://assets/flat-vector-derived/artifacts/icon-golden_trace.svg")
 	if id in ["coal", "echo", "mirror", "ring", "riposte"]:
 		return _tex("res://assets/flat-vector/icon-" + id + ".svg")
 	return null
@@ -627,6 +656,7 @@ func _make_card(parent: Control, pos: Vector2, sz: Vector2, data: Dictionary) ->
 	var icon_texture := _artifact_icon(String(data.get("id", "")))
 	if icon_texture != null:
 		var icon_pic := _flat_picture("icon-" + String(data.id) + ".svg", Rect2(0, h * 0.10, w, h * 0.52))
+		icon_pic.texture = icon_texture
 		b.add_child(icon_pic)
 		c["icon"].hide()
 	var selected_overlay := _flat_picture("state-selected.svg", Rect2(Vector2.ZERO, sz))
@@ -709,7 +739,9 @@ func _detail_show(panel: Control, cards: Array, idx: int) -> void:
 	if icon_texture == null:
 		_panel_label(panel, info.get("icon", ""), 90, Vector2(20, 20), Vector2(130, 130), HORIZONTAL_ALIGNMENT_CENTER)
 	else:
-		panel.add_child(_flat_picture("icon-" + String(info.id) + ".svg", Rect2(20, 20, 130, 130)))
+		var pic := _flat_picture("icon-" + String(info.id) + ".svg", Rect2(20, 20, 130, 130))
+		pic.texture = icon_texture
+		panel.add_child(pic)
 	_panel_label(panel, info.get("title", ""), 40, Vector2(170, 20), Vector2(w - 190, 70), HORIZONTAL_ALIGNMENT_LEFT)
 	var sub := _panel_label(panel, info.get("sub", ""), 26, Vector2(170, 90), Vector2(w - 190, 50), HORIZONTAL_ALIGNMENT_LEFT)
 	sub.modulate.a = 0.7
@@ -913,7 +945,9 @@ func _sync() -> void:
 	v_prev = sim.last_tiles().duplicate()
 	v_trace_power.clear()
 	for tile in v_prev:
-		v_trace_power[tile] = sim.last_trace_power(tile)
+		var power: int = sim.last_trace_power(tile)
+		if power > 0:
+			v_trace_power[tile] = power
 
 
 func _new_turn() -> void:
@@ -926,6 +960,9 @@ func _new_turn() -> void:
 	msg.text = ""
 	_sync()
 	_refresh()
+	if trace_qa == "gold" and OS.has_feature("web"):
+		var state := {"walk": sim.walk_no, "gold": v_gold, "trace": int(v_trace_power.get(0, 0)), "label": tile_btns[0].text, "frame": tile_prev[0].visible, "hand": hand, "owned": sim.gold_trace_cap() > 0}
+		JavaScriptBridge.eval("document.documentElement.dataset.tbTrace = " + JSON.stringify(JSON.stringify(state)), true)
 
 
 func _gem_text(c: String) -> String:
@@ -975,8 +1012,16 @@ func _style_tile(i: int, c: String, kept: bool) -> void:
 	else:
 		tile_btns[i].add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	tile_kept[i].visible = kept
-	tile_prev[i].visible = v_prev.has(i)
-	if v_prev.has(i):
+	var trace_label: Label = tile_btns[i].get_meta("trace_label")
+	var power: int = v_trace_power.get(i, 0)
+	trace_label.visible = c == "" and power > 0
+	if trace_label.visible:
+		trace_label.text = "+%d" % power
+		trace_label.add_theme_color_override("font_color", COL[String(v_prev[i]).trim_suffix(Chaos.TRACE_SUFFIX)].lightened(0.35))
+		tile_btns[i].add_theme_color_override("font_color", Color.TRANSPARENT)
+		tile_btns[i].add_theme_color_override("font_outline_color", Color.TRANSPARENT)
+	tile_prev[i].visible = power > 0
+	if power > 0:
 		var psb := StyleBoxFlat.new()
 		var pc: Color = COL[String(v_prev[i]).trim_suffix(Chaos.TRACE_SUFFIX)]
 		psb.bg_color = Color(pc.r, pc.g, pc.b, 0.14)
@@ -988,7 +1033,7 @@ func _style_tile(i: int, c: String, kept: bool) -> void:
 
 func _hand_text(c: String) -> String:
 	if c.ends_with(Chaos.TRACE_SUFFIX):
-		return _hand_text(c.trim_suffix(Chaos.TRACE_SUFFIX)) + " · รอย +2"
+		return _hand_text(c.trim_suffix(Chaos.TRACE_SUFFIX)) + (" · รอย +2" if sim.trace_enabled(c) else " · รอยล็อก (ต้องมีตราแห่งความมั่งคั่ง)")
 	if c == "orange":
 		return "🪙 +%d" % Sim.COIN_GEM
 	var lv := 2 if c.ends_with("2") else 1
@@ -1013,7 +1058,7 @@ func _style_diamond(b: Button, c: String, picked: bool) -> void:
 	spr.texture = tex
 	spr.visible = tex != null
 	var mark: Label = b.get_meta("trace_mark")
-	mark.text = "รอย +2"
+	mark.text = "รอย +2" if sim.trace_enabled(c) else "รอยล็อก"
 	mark.visible = c.ends_with(Chaos.TRACE_SUFFIX)
 	dia.visible = false   # no slot frame behind the hand card; only the picked outline shows
 	rim.visible = picked and tex != null
@@ -1944,6 +1989,11 @@ func _shop() -> void:
 	screen.z_index = 100
 	add_child(screen)
 	var stock: Array = Shop.stock(sim)
+	if trace_qa == "shop":
+		var golden: Resource = Catalog.get_def("golden_trace")
+		stock.erase(golden)
+		stock.push_front(golden)
+		stock.resize(Shop.STOCK)
 	var chaos_stock: Array = Chaos.stock(sim)
 	var rerolls := 0
 	var pending: Dictionary = {}
@@ -2160,7 +2210,7 @@ signal _chaos_step(act: String)
 
 func _trace_gem_name(c: String, names: Dictionary) -> String:
 	var base := c.trim_suffix(Chaos.TRACE_SUFFIX)
-	return String(names[base]) + (" · รอย +2" if c != base else "")
+	return String(names[base]) + ((" · รอย +2" if sim.trace_enabled(c) else " · รอยล็อก") if c != base else "")
 
 
 

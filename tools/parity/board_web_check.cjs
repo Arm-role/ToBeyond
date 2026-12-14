@@ -36,26 +36,42 @@ const assert = require('node:assert/strict');
   await page.waitForTimeout(18000);
   const afterWalk=await snap('16-board-after-walk');
   assert(diff(beforeWalk,afterWalk,350,550,570,140)>500,'New hand not visible after walk');
-  // Visual-only trace scenario. Identify real gems in the rendered hand rather than
-  // using internal game state or debug fixtures. A missing/ambiguous color fails closed.
-  const colorCount=(p,x,y,color)=>{let n=0;for(let j=y-18;j<=y+18;j++)for(let i=x-18;i<=x+18;i++){const k=(j*p.width+i)*4;const [r,g,b]=p.data.subarray(k,k+3);if(color==='red'?r>120&&r>g*1.6&&r>b*1.4:b>140&&b>r*1.5&&b>g*1.12)n++;}return n;};
-  const choose=(p,color)=>{const hits=[418,567,714,862].map(x=>({x,n:colorCount(p,x,615,color)})).filter(v=>v.n>=500);assert(hits.length,'Trace scenario: no visually identified '+color+' gem');return hits[0].x;};
-  assert(colorCount(beforeWalk,210,445,'red')>=500,'Initial trace gem must be red');
-  const secondRed=choose(afterWalk,'red');
-  await click(secondRed,621);await click(210,445);
-  const repeatPlaced=await snap('39-trace-repeat-placed');
-  assert(colorCount(repeatPlaced,210,445,'red')>=500,'Repeat red not rendered on same tile');
-  await click(1145,660);await page.waitForTimeout(18000);
-  const repeatResult=await snap('40-trace-repeat-after-walk');
-  assert(diff(afterWalk,repeatResult,190,430,42,35)>8,'Trace label pixels did not change after repeat');
-  const blue=choose(repeatResult,'blue');
-  await click(blue,621);await click(210,445);
-  const switchPlaced=await snap('41-trace-switch-placed');
-  assert(colorCount(switchPlaced,210,445,'blue')>=500,'Switch blue not rendered on same tile');
-  await click(1145,660);await page.waitForTimeout(18000);
-  const switchResult=await snap('42-trace-switch-after-walk');
-  assert(diff(repeatResult,switchResult,190,430,42,35)>8,'Trace label pixels did not change after color switch');
-  console.log('TB_TRACE_CHROMIUM_EVIDENCE',JSON.stringify({screenshots:['39-trace-repeat-placed','40-trace-repeat-after-walk','41-trace-switch-placed','42-trace-switch-after-walk'],fixture:'ordinary combat, screenshot-derived colors; numeric cap and reset verified by check_trace_port.gd'}));
+  // Deterministic QA fixture, actual game input and replay.
+  const load=async query=>{await page.goto('http://127.0.0.1:8765/'+query,{waitUntil:'domcontentloaded',timeout:60000});await page.waitForFunction(()=>!document.querySelector('#status')||document.querySelector('#status-notice')?.textContent?.trim(),null,{timeout:120000});assert.equal(await page.locator('#status').count(),0);await page.waitForTimeout(700);};
+  const state=()=>page.evaluate(()=>JSON.parse(document.documentElement.dataset.tbTrace));
+  const results=[];
+  for(const owned of [false,true]){
+    await load('?traceqa=gold'+(owned?'&arts=golden_trace':''));
+    await page.waitForFunction(()=>!!document.documentElement.dataset.tbTrace);
+    const tag=owned?'with-artifact':'default';
+    assert.equal((await state()).owned,owned);
+    await snap('gold-'+tag+'-start');
+    let prior=0;
+    for(let i=1;i<= (owned?6:2);i++){
+      const expectedColor=i===6?'blue':'orange';
+      assert.equal((await state()).hand[0],expectedColor);
+      await click(418,621);await click(210,445);
+      await snap('gold-'+tag+'-turn-'+i+'-placed');
+      await click(1145,660);
+      await page.waitForFunction(n=>JSON.parse(document.documentElement.dataset.tbTrace||'{}').walk===n,i,{timeout:30000});
+      const actual=await state();
+      const trace=i===6?1:owned?Math.min(i,4):0;
+      const gain=i===6?0:owned?1+Math.min(i-1,4):1;
+      assert.equal(actual.gold-prior,gain,'gold payout '+tag+' '+i);
+      assert.equal(actual.trace,trace,'trace '+tag+' '+i);
+      assert.equal(actual.frame,trace>0,'trace frame '+tag+' '+i);
+      assert.equal(actual.label,trace>0?'✦ +'+trace:'','trace text '+tag+' '+i);
+      results.push({tag,turn:i,expectedColor,expected:{gain,trace},actual});
+      prior=actual.gold;
+      await snap('gold-'+tag+'-turn-'+i+'-result');
+    }
+  }
+  await load('?traceqa=shop&shop=1&idle=0');
+  await snap('gold-artifact-shop');
+  await click(220,460);
+  await snap('gold-artifact-shop-detail');
+  require('node:fs').writeFileSync('evidence/gold-trace-runtime.json',JSON.stringify(results,null,2));
+  console.log('TB_GOLD_TRACE_CHROMIUM_OK',JSON.stringify(results));
   assert.equal(errors.length,0,JSON.stringify(errors));
   console.log('TB_FLAT_BOARD_CHROMIUM_OK',JSON.stringify({interaction:['select','place','take','discard','deck','walk'],errors}));
  }finally{await browser.close();}

@@ -11,5 +11,6 @@ extends Resource
 @export var price: int = 6
 @export var catalog_order: int = 0
 @export var attack_trace_bonus: int = 0  # adds to the mark left by an attack Gem
-@export var trace_cap: int = 0    # enables accumulation up to this power
+@export var trace_cap: int = 0    # red/blue accumulation only
+@export var gold_trace_cap: int = 0 # unlocks gold trace and its independent cap
 @export var rules: Array[Resource] = []

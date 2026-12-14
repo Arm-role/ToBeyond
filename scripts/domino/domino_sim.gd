@@ -301,8 +301,19 @@ func last_tiles() -> Dictionary:
 	return _next_prev
 
 
+func gold_trace_cap() -> int:
+	var cap := 0
+	for artifact in slots:
+		cap = maxi(cap, artifact.gold_trace_cap)
+	return cap
+
+
+func trace_enabled(color: String) -> bool:
+	return gem_color(color) != "orange" or gold_trace_cap() > 0
+
+
 func last_trace_power(tile: int) -> int:
-	return _trace_power.get(tile, 0)
+	return int(_trace_power.get(tile, 0)) if trace_enabled(_next_prev.get(tile, "")) else 0
 
 
 static func gem_color(c: String) -> String:
@@ -356,15 +367,19 @@ func run_walk() -> Array:
 	for artifact in slots:
 		attack_trace_bonus += artifact.attack_trace_bonus
 		stack_cap = maxi(stack_cap, artifact.trace_cap)
+	var gold_cap := gold_trace_cap()
 	for t in board:
 		var color: String = board[t].color
-		_next_prev[t] = color
+		_next_prev[t] = color # placement history remains available to Furnace
 		var kind_now := gem_color(color)
+		if kind_now == "orange" and gold_cap <= 0:
+			continue # default Gold Gems leave no trace, even when Chaos-marked
 		var power := UPGRADED_TRACE_POWER if color.ends_with(Chaos.TRACE_SUFFIX) else 1
 		if kind_now == "red":
 			power += attack_trace_bonus
-		if stack_cap > 0 and gem_color(_prev_tiles.get(t, "")) == kind_now:
-			power = mini(stack_cap, power + int(_prev_trace_power.get(t, 0)))
+		var cap := gold_cap if kind_now == "orange" else stack_cap
+		if cap > 0 and gem_color(_prev_tiles.get(t, "")) == kind_now:
+			power = mini(cap, power + int(_prev_trace_power.get(t, 0)))
 		_trace_power[t] = power
 	events = []
 	walk_no += 1
@@ -519,7 +534,7 @@ func _do_pop(tile: int, cause: String) -> void:
 	_fire(ev, true)   # modifiers (convert) first, then the Gem's own effect, then the reactions
 	var boost := roundi(float(ev.get("boost", 0.0)))   # "boost" rules add to this Gem's power, whatever its colour
 	var kind_now := gem_color(g.color)
-	var trace_bonus := int(_prev_trace_power.get(tile, 0)) if gem_color(_prev_tiles.get(tile, "")) == kind_now else 0
+	var trace_bonus := int(_prev_trace_power.get(tile, 0)) if trace_enabled(g.color) and gem_color(_prev_tiles.get(tile, "")) == kind_now else 0
 	if not (base == 0 and red):
 		boost += trace_bonus
 	if coin:

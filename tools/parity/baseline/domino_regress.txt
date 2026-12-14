@@ -4585,7 +4585,7 @@ depth=0 dir=1 i=16 k=shield_break lap=0 left=0 src=base step=7 tile=6
 depth=0 dir=1 i=17 k=pass lap=0 src=base step=8 tile=7
 depth=0 dir=1 i=18 k=reach_end lap=0 src=base step=8 tile=7
 depth=0 dir=1 i=19 k=walk_end kept_tiles=[] lap=0 src=base step=8 tile=7
-trace powers after marked walk: [2, 2, 2]
+trace powers after marked walk: [2, 2, 0]
 == Chaos trace boosts matching Gems walk 1: 20 events, hp 32.0, enemy 85, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=2
 depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
@@ -4596,7 +4596,7 @@ base=3 cause=pass color=blue depth=0 dir=1 i=5 k=pop kept=false lap=0 nth=2 src=
 amount=5 depth=0 dir=1 i=6 k=shield lap=0 src=base step=2 tile=1 total=5
 depth=0 dir=1 i=7 k=pass lap=0 src=base step=3 tile=2
 base=0 cause=pass color=orange depth=0 dir=1 i=8 k=pop kept=false lap=0 nth=3 src=base step=3 temp=false tile=2 tile_pops=1
-amount=3 depth=0 dir=1 i=9 k=gold lap=0 src=base step=3 tile=2 total=4
+amount=1 depth=0 dir=1 i=9 k=gold lap=0 src=base step=3 tile=2 total=2
 depth=0 dir=1 i=10 k=pass lap=0 src=base step=4 tile=3
 depth=0 dir=1 i=11 k=pass lap=0 src=base step=5 tile=4
 depth=0 dir=1 i=12 k=pass lap=0 src=base step=6 tile=5
@@ -4607,7 +4607,7 @@ depth=0 dir=1 i=16 k=shield_break lap=0 left=0 src=base step=7 tile=6
 depth=0 dir=1 i=17 k=pass lap=0 src=base step=8 tile=7
 depth=0 dir=1 i=18 k=reach_end lap=0 src=base step=8 tile=7
 depth=0 dir=1 i=19 k=walk_end kept_tiles=[] lap=0 src=base step=8 tile=7
-stacked trace powers: [4, 3, 3]
+stacked trace powers: [4, 3, 0]
 == Deep Mark with Chaos [trace_power] walk 1: 20 events, hp 35.0, enemy 91, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
@@ -4629,7 +4629,7 @@ depth=0 dir=1 i=16 k=shield_break lap=0 left=0 src=base step=7 tile=6
 depth=0 dir=1 i=17 k=pass lap=0 src=base step=8 tile=7
 depth=0 dir=1 i=18 k=reach_end lap=0 src=base step=8 tile=7
 depth=0 dir=1 i=19 k=walk_end kept_tiles=[] lap=0 src=base step=8 tile=7
-first marks: [3, 2, 2]
+first marks: [3, 2, 0]
 == Deep Mark repeats in place [trace_power] walk 1: 16 events, hp 27.0, enemy 69, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=2
 depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
@@ -4669,7 +4669,7 @@ depth=0 dir=1 i=16 k=shield_break lap=0 left=0 src=base step=7 tile=6
 depth=0 dir=1 i=17 k=pass lap=0 src=base step=8 tile=7
 depth=0 dir=1 i=18 k=reach_end lap=0 src=base step=8 tile=7
 depth=0 dir=1 i=19 k=walk_end kept_tiles=[] lap=0 src=base step=8 tile=7
-first marks: [3, 2, 2]
+first marks: [3, 2, 0]
 == Deep Mark repeats in place [trace_power,trace_stack] walk 1: 16 events, hp 27.0, enemy 69, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=2
 depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
@@ -5274,7 +5274,7 @@ art=coal cause_i=29 depth=0 dir=1 i=30 k=fire lap=0 order=1 src=coal step=8 tile
 block=3 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=2
 depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
 base=0 cause=pass color=orange depth=0 dir=1 i=2 k=pop kept=true lap=0 nth=1 src=base step=1 temp=false tile=0 tile_pops=1
-amount=2 depth=0 dir=1 i=3 k=gold lap=0 src=base step=1 tile=0 total=7
+amount=1 depth=0 dir=1 i=3 k=gold lap=0 src=base step=1 tile=0 total=6
 depth=0 dir=1 i=4 k=pass lap=0 src=base step=2 tile=1
 depth=0 dir=1 i=5 k=pass lap=0 src=base step=3 tile=2
 depth=0 dir=1 i=6 k=pass lap=0 src=base step=4 tile=3
