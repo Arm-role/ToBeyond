@@ -134,6 +134,14 @@ jobs:
           path: ${{ runner.temp }}/vfx-check/evidence
           if-no-files-found: warn
 
+      - name: Upload adventure map evidence only
+        if: always() && github.ref_name == 'gpt-vfx'
+        uses: actions/upload-artifact@v4
+        with:
+          name: adventure-map-evidence
+          path: ${{ runner.temp }}/vfx-check/evidence/map-*.png
+          if-no-files-found: warn
+
       - name: Deploy to gh-pages
         uses: peaceiris/actions-gh-pages@v4
         with:

@@ -213,7 +213,16 @@ func _ready() -> void:
 		v_gold = 30
 		_refresh()
 		await _shop()
-		_refresh() # debug shop returns to the current fight, not a new stage
+		if bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('mapqa') === '1'", true)):
+			# Explicit QA entry: bypass stage 1 combat only; real shop, map and stage 2 entry.
+			stage = 2
+			var next_plan := sim.plan(stage)
+			await _blinds(stage)
+			hand = []
+			sim.start_fight(stage, next_plan.boss, next_plan.kind)
+			_new_turn()
+		else:
+			_refresh() # existing shop debug returns to the current fight
 	if "--domino-smoke" in OS.get_cmdline_user_args():
 		# Headless check (build.sh --check): catalog loads, a walk with every artifact runs.
 		var t := Sim.new()
@@ -1767,14 +1776,14 @@ func _win() -> void:
 	await _shop()   # a shop visit after every fight
 	stage += 1
 	var next_plan := sim.plan(stage)
-	await _blinds(stage)   # the enemy to fight and the next two, like a blind select
+	await _blinds(stage)   # adventure map; preview and confirm the next fixed encounter
 	hand = []   # the new fight has a fresh deck: nothing left over to discard
 	sim.start_fight(stage, next_plan.boss, next_plan.kind)   # heals fully and clears the board
 	_new_turn()
 
 
-## Blind select (after the shop): the enemy of `first` and the next two, shown as cards.
-## Only the first can be fought; the others are a preview.
+## Encounter preview data, shared with the post-shop adventure map.
+## Only the next encounter can be entered in M1-M2.
 signal _blind_done
 
 func _blind_text(s: int) -> String:
@@ -1815,22 +1824,15 @@ func _blind_data(s: int) -> Dictionary:
 
 
 func _blinds(first: int) -> void:
-	reward_ui = Control.new()
-	reward_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
-	reward_ui.z_index = 100
-	add_child(reward_ui)
-	_rw_clear("ศัตรูที่ต้องสู้")
-	var n := mini(3, MAX_STAGE - first + 1)
-	var panel := _detail_panel(Rect2(460, 450, 1000, 400))
-	var cards: Array = []
-	var x0 := (1920.0 - (n * 165.0 - 15.0)) * 0.5
-	for i in n:
-		_add_card(reward_ui, cards, panel, Vector2(x0 + i * 165.0, 200), _blind_data(first + i))
-	_detail_show(panel, cards, 0)
-	var go := _rw_button("สู้ ▶", Vector2(810, 890), Vector2(300, 100), 44)
-	go.pressed.connect(func(): _blind_done.emit())
-	await _blind_done
-	reward_ui.queue_free()
+	# Preserve the old entry point while isolating the new map presentation.
+	var map := preload("res://scripts/visual/adventure_map.gd").new()
+	reward_ui = map
+	map.set_anchors_preset(Control.PRESET_FULL_RECT)
+	map.z_index = 100
+	add_child(map)
+	map.configure(sim, first, MAX_STAGE)
+	await map.confirmed
+	map.queue_free()
 
 
 ## Summary screen between the win and the shop.

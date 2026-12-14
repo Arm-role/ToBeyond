@@ -14,7 +14,7 @@ Line numbers drift, so grep the name. Plan and per-phase docs: `docs/plan-domino
 | Artifacts / bosses as data | `data/domino/artifacts/*.tres` · `data/domino/bosses/*.tres` · `domino_rule.gd: trigger cond effect args once` · `domino_artifact.gd: archetype rarity rules` · `domino_boss.gd: rule args rules` |
 | Catalog loading (web-export safe) | `domino_catalog.gd: all get_def bosses get_boss` |
 | Reward pick 1 of 3 | `domino_reward.gd: offer pick` · `domino_view.gd: _reward _reward_offers _reward_pick` |
-| Enemy line-up (boss every 3rd stage, elite by chance, previewed) and blind select after the shop | `domino_sim.gd: plan enemy_stats` · `domino_view.gd: _blinds _blind_text` |
+| Enemy line-up (boss every 3rd stage, elite by chance, previewed) and adventure map after the shop | `domino_sim.gd: plan enemy_stats` · `domino_view.gd: _blinds _blind_text` · `scripts/visual/adventure_map.gd` |
 | Shared arena positions (combat/shop) | `scripts/visual/arena_layout.gd` · `scripts/visual/shop_screen.gd` · `scripts/visual/merchant_rig.gd` |
 | Shop after a boss or on the shop door | `domino_shop.gd: stock price sell_value reroll_cost` · `domino_view.gd: _shop` |
 | Chaos cards (shop row, used at once on the run deck `sim.run_deck`; `lv2` upgrades attack/shield to Lv2; `ashes` marks a single Gem to leave +2 trace; trace and crit retained) | `domino_chaos.gd: stock valid can_pick convert_dest buy` · `domino_view.gd: _chaos_pick` · debug `?shop=1` opens the shop with 30 coins |

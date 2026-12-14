@@ -140,8 +140,32 @@ func _verify() -> void:
 	print("TB_FULL_RUN_SHOP_OK hp=", game.sim.max_hp, " gold=", game.sim.gold)
 	if not _press(_button("ไปต่อ", game.reward_ui), "shop continue"):
 		return
-	if not await _wait_until(func(): return _modal("สู้"), "stage 2 blind"):
+	if not await _wait_until(func(): return _modal("สู้"), "stage 2 map"):
 		return
+	# All ten nodes exist, but inspecting a future node cannot advance progression.
+	var map = game.reward_ui
+	if not _need(map.name == "AdventureMap" and map.node_buttons.size() == 10 and map.first == 2, "map structure"):
+		return
+	var plan_count: int = game.sim._plan.size()
+	var rng_state: int = game.sim.rng.state
+	var map_rng_state: int = game.sim.map_rng.state
+	if not _press(map.get_node_or_null("MapNode3"), "preview future boss"):
+		return
+	if not _need(map.selected == 3 and map.go.disabled and game.sim.stage == 1, "future preview locked"):
+		return
+	if not _press(map.get_node_or_null("MapNode1"), "preview completed node"):
+		return
+	if not _need(map.go.disabled and map.selected == 1, "completed node locked"):
+		return
+	if not _press(map.get_node_or_null("MapNode10"), "preview fogged future node"):
+		return
+	if not _need(map.go.disabled and game.sim._plan.size() == plan_count and game.sim.rng.state == rng_state and game.sim.map_rng.state == map_rng_state, "preview never rolls RNG"):
+		return
+	if not _press(map.get_node_or_null("MapNode2"), "select available node"):
+		return
+	if not _need(not map.go.disabled and map.selected == 2, "next node available"):
+		return
+	print("TB_MAP_FLOW_OK nodes=10 locked=completed/future preview=stable")
 	if not _press(_button("สู้", game.reward_ui), "stage 2 fight"):
 		return
 	if not await _wait_until(func(): return not game.busy and game.stage == 2, "stage 2 new turn"):
@@ -171,7 +195,7 @@ func _verify() -> void:
 	print("TB_FULL_RUN_REWARD_OK artifact=", game.slot_arr[0].id)
 	if not _press(_button("ไปต่อ", game.reward_ui), "second shop continue"):
 		return
-	if not await _wait_until(func(): return _modal("สู้"), "boss blind"):
+	if not await _wait_until(func(): return _modal("สู้"), "boss map"):
 		return
 	if not _press(_button("สู้", game.reward_ui), "boss fight"):
 		return
