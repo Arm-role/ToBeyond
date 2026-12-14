@@ -79,6 +79,10 @@ jobs:
         if: github.ref_name == 'gpt-vfx'
         run: godot --headless --path . --script res://tools/parity/check_flat_board.gd
 
+      - name: Verify trace port and visual bindings
+        if: github.ref_name == 'gpt-vfx'
+        run: timeout 60 godot --headless --path . --script res://tools/parity/check_trace_port.gd
+
       - name: Verify dynamic HUD and artifacts
         if: github.ref_name == 'gpt-vfx'
         run: godot --headless --path . --script res://tools/parity/check_flat_hud.gd

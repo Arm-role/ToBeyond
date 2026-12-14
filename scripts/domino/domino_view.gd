@@ -45,7 +45,7 @@ var v_flag: int = 3
 var v_flag2: int = -1               # second flag (twin-flag boss), -1 = none
 var v_gold: int = 0
 var v_boss: Resource = null
-var v_ash: Dictionary = {}          # tile -> Gem kind: ashes left by pops (Chaos ashes)
+var v_trace_power: Dictionary = {} # previous walk trace power
 var flag_seen: bool = false         # smoke boss: a flag is revealed once the fireball is within 2 tiles
 var v_board: Dictionary = {}        # tile -> {color, kept, ...}
 var hand: Array[String] = []        # "" = slot already placed
@@ -453,6 +453,13 @@ func _build() -> void:
 		hs.show_behind_parent = true
 		h.add_child(hs)
 		h.set_meta("spr", hs)
+		var mark := _card_label(h,22,Vector2(0,HAND_D-35),Vector2(HAND_D,34),HORIZONTAL_ALIGNMENT_CENTER)
+		mark.name = "TraceGemMark"
+		mark.add_theme_color_override("font_color",Color("#ffdb88"))
+		mark.add_theme_color_override("font_outline_color",Color.BLACK)
+		mark.add_theme_constant_override("outline_size",8)
+		mark.visible = false
+		h.set_meta("trace_mark",mark)
 		h.set_meta("rim", rim)
 		h.pressed.connect(_on_hand.bind(i))
 		add_child(h)
@@ -903,8 +910,10 @@ func _sync() -> void:
 	v_boss = sim.boss
 	flag_seen = false
 	v_board = sim.board.duplicate(true)
-	v_ash = sim.ash.duplicate()
 	v_prev = sim.last_tiles().duplicate()
+	v_trace_power.clear()
+	for tile in v_prev:
+		v_trace_power[tile] = sim.last_trace_power(tile)
 
 
 func _new_turn() -> void:
@@ -920,6 +929,7 @@ func _new_turn() -> void:
 
 
 func _gem_text(c: String) -> String:
+	c = c.trim_suffix(Chaos.TRACE_SUFFIX)
 	if c == "orange":
 		return "🪙 +%d" % Sim.COIN_GEM
 	var lv := 2 if c.ends_with("2") else 1
@@ -931,6 +941,7 @@ func _gem_text(c: String) -> String:
 
 ## Approved bases and V11.1 candidate variants.
 func _gem_tex(c: String) -> Texture2D:
+	c = c.trim_suffix(Chaos.TRACE_SUFFIX)
 	if c == "red" or c == "blue":
 		return _tex("res://assets/flat-vector/gem-" + c + ".svg")
 	if c in ["orange", "redcrit", "red2", "redcrit2", "blue2"]:
@@ -967,7 +978,7 @@ func _style_tile(i: int, c: String, kept: bool) -> void:
 	tile_prev[i].visible = v_prev.has(i)
 	if v_prev.has(i):
 		var psb := StyleBoxFlat.new()
-		var pc: Color = COL[v_prev[i]]
+		var pc: Color = COL[String(v_prev[i]).trim_suffix(Chaos.TRACE_SUFFIX)]
 		psb.bg_color = Color(pc.r, pc.g, pc.b, 0.14)
 		psb.set_border_width_all(6)
 		psb.border_color = pc.lightened(0.15)
@@ -976,6 +987,8 @@ func _style_tile(i: int, c: String, kept: bool) -> void:
 
 
 func _hand_text(c: String) -> String:
+	if c.ends_with(Chaos.TRACE_SUFFIX):
+		return _hand_text(c.trim_suffix(Chaos.TRACE_SUFFIX)) + " · รอย +2"
 	if c == "orange":
 		return "🪙 +%d" % Sim.COIN_GEM
 	var lv := 2 if c.ends_with("2") else 1
@@ -994,11 +1007,14 @@ func _style_diamond(b: Button, c: String, picked: bool) -> void:
 		b.add_theme_stylebox_override(s, e)
 	var dia: Polygon2D = b.get_meta("dia")
 	var rim: Line2D = b.get_meta("rim")
-	dia.color = COL[c] if c != "" else Color("#2a2438")
+	dia.color = COL[c.trim_suffix(Chaos.TRACE_SUFFIX)] if c != "" else Color("#2a2438")
 	var spr: TextureRect = b.get_meta("spr")
 	var tex := _gem_tex(c)
 	spr.texture = tex
 	spr.visible = tex != null
+	var mark: Label = b.get_meta("trace_mark")
+	mark.text = "รอย +2"
+	mark.visible = c.ends_with(Chaos.TRACE_SUFFIX)
 	dia.visible = false   # no slot frame behind the hand card; only the picked outline shows
 	rim.visible = picked and tex != null
 	rim.show_behind_parent = false   # drawn over the sprite so the picked outline is visible
@@ -1009,7 +1025,7 @@ func _style_diamond(b: Button, c: String, picked: bool) -> void:
 
 func _style(b: Button, c: String, picked: bool = false) -> void:
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = COL[c] if c != "" else Color("#2a2438")
+	sb.bg_color = COL[c.trim_suffix(Chaos.TRACE_SUFFIX)] if c != "" else Color("#2a2438")
 	sb.set_corner_radius_all(18)
 	sb.set_border_width_all(6 if picked else 2)
 	sb.border_color = Color("#ffd966") if picked else Color(1, 1, 1, 0.25)
@@ -1037,12 +1053,17 @@ func _refresh() -> void:
 	for i in N:
 		var g: Dictionary = v_board.get(i, {})
 		var c: String = g.get("color", "")
-		tile_btns[i].text = _gem_text(c).replace("
-", " ") if c != "" else ("✦ +%d" % Sim.ASH_BONUS if v_ash.has(i) else "")
-		if c == "" and v_ash.has(i):
-			tile_btns[i].add_theme_color_override("font_color", COL["red" if v_ash[i] == "red" else v_ash[i]].lightened(0.35))
+		tile_btns[i].text = _gem_text(c).replace("\n", " ") if c != "" else ""
+		var mark_color: String = v_prev.get(i,"")
+		var power: int = v_trace_power.get(i,0)
+		if power>0 and c!="" and Sim.gem_color(mark_color)==Sim.gem_color(c):
+			tile_btns[i].text += " · +%d"%power
+		if c=="" and power>0:
+			tile_btns[i].text = "✦ +%d"%power
+			tile_btns[i].add_theme_color_override("font_color",COL[mark_color.trim_suffix(Chaos.TRACE_SUFFIX)].lightened(0.35))
 		else:
 			tile_btns[i].remove_theme_color_override("font_color")
+		tile_btns[i].tooltip_text = ("รอยเดิม %s +%d · ใช้ Gem ชนิดเดิมเพื่อรับโบนัส"%[Sim.gem_color(mark_color),power]) if power>0 else ""
 		_style_tile(i, c, c != "" and g.get("kept", false))
 	var hx := 960.0 - (hand.size() * 221.0 - 21.0) * 0.5   # hand centred under the queue
 	for i in hand_btns.size():
@@ -1106,32 +1127,40 @@ func _open_deck() -> void:
 	for c in sim.deck:
 		left[c] = int(left.get(c, 0)) + 1
 	var names := {"red": "⚔ โจมตี", "red2": "⚔ โจมตี Lv2 ⭐", "redcrit": "⚔⚡ โจมตีคริ", "redcrit2": "⚔⚡ โจมตีคริ Lv2 ⭐", "orange": "🪙 เหรียญ", "blue": "🛡 โล่", "blue2": "🛡 โล่ Lv2 ⭐"}
-	var y := 290.0
+	var y := 0.0
 	var rows: Array = []
-	for rc in ["red", "red2", "redcrit", "redcrit2", "orange", "blue", "blue2"]:
+	for rc in Chaos.COLORS:
 		if rc in ["red", "orange", "blue"] or int(sim.run_deck.get(rc, 0)) > 0:
 			rows.append(rc)
-	var row_step := 210.0 if rows.size() <= 3 else (170.0 if rows.size() == 4 else minf(170.0, 640.0 / rows.size()))
+	var row_step := 210.0 if rows.size() <= 3 else clampf(640.0 / rows.size(), 110.0, 170.0)
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(200, 290)
+	scroll.size = Vector2(1540, 640)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	deck_ui.add_child(scroll)
+	var contents := Control.new()
+	contents.custom_minimum_size = Vector2(1520, rows.size() * row_step)
+	scroll.add_child(contents)
 	for c in rows:
 		var total := int(sim.run_deck.get(c, 0))
 		var step := minf(76.0, 1500.0 / maxf(float(total), 1.0))
 		var rem := int(left.get(c, 0))
 		var lbl := Label.new()
-		lbl.text = "%s   เหลือ %d / %d" % [names[c], rem, total]
+		lbl.text = "%s   เหลือ %d / %d" % [_trace_gem_name(c, names), rem, total]
 		lbl.add_theme_font_size_override("font_size", 34)
-		lbl.position = Vector2(200, y)
+		lbl.position = Vector2(0, y)
 		lbl.size = Vector2(1520, 50)
-		deck_ui.add_child(lbl)
+		contents.add_child(lbl)
 		for i in total:
 			var t := TextureRect.new()
 			t.texture = _gem_tex(c)
 			t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			t.position = Vector2(200 + i * step, y + 60)
+			t.position = Vector2(i * step, y + 60)
 			t.size = Vector2(step * 0.87, minf(90.0, row_step - 70.0))
 			t.modulate.a = 1.0 if i < rem else 0.2
 			t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			deck_ui.add_child(t)
+			contents.add_child(t)
 		y += row_step
 	var hint := Label.new()
 	hint.text = "สว่าง = ยังอยู่ในสำรับ   ·   จาง = จั่วไปแล้ว (อยู่ในมือ/บนกระดาน/กองทิ้ง)   ·   แตะที่ไหนก็ได้เพื่อปิด"
@@ -1603,8 +1632,6 @@ func _play_walk(evs: Array) -> void:
 				_refresh()
 			"capped":
 				_float_text("สุดทาง", Vector2(tile_btns[ev.tile].position.x, ROW_Y - 120.0), Color("#c8c8d0"))
-			"ash":
-				v_ash[ev.tile] = ev.kind
 			"gold":
 				var gt: int = int(ev.get("tile", -1))
 				if ev.src == "base" and gt >= 0 and gt < tile_btns.size() and ev.amount > 0:
@@ -2117,7 +2144,7 @@ func _shop_test_tab() -> void:
 			cards[cards.size() - 1].selected.visible = true
 	for i in Chaos.CARDS.size():
 		var cc: Dictionary = Chaos.CARDS[i]
-		var used: bool = cc.id == "ashes" and sim.ashes
+		var used: bool = false
 		_add_card(reward_ui, cards, panel, Vector2(40 + i * 165.0, 580), _chaos_info(cc, "ฟรี", "ใช้ฟรี", not used, func():
 			var free_cc: Dictionary = cc.duplicate()
 			free_cc.price = 0
@@ -2131,6 +2158,12 @@ func _shop_test_tab() -> void:
 ## Returns the chosen colours, or [] when cancelled.
 signal _chaos_step(act: String)
 
+func _trace_gem_name(c: String, names: Dictionary) -> String:
+	var base := c.trim_suffix(Chaos.TRACE_SUFFIX)
+	return String(names[base]) + (" · รอย +2" if c != base else "")
+
+
+
 func _chaos_pick(card: Dictionary) -> Array:
 	var picks: Array = []
 	var names := {"red": "⚔ แดง", "red2": "⚔ แดง ⭐", "redcrit": "⚔⚡ แดงคริ", "redcrit2": "⚔⚡ แดงคริ ⭐", "orange": "🪙 ส้ม", "blue": "🛡 น้ำเงิน", "blue2": "🛡 น้ำเงิน ⭐"}
@@ -2138,7 +2171,7 @@ func _chaos_pick(card: Dictionary) -> Array:
 	while true:
 		_rw_clear("%s %s" % [card.icon, card.name])
 		var info := Label.new()
-		var chosen := "  ".join(picks.map(func(c): return names[c]))
+		var chosen := "  ".join(picks.map(func(c): return _trace_gem_name(c, names)))
 		info.text = "%s\n\nเลือกแล้ว %d / %d :  %s\nสำรับตอนนี้ %d ใบ" % [card.text, picks.size(), int(card.picks), chosen, Chaos.deck_total(sim)]
 		info.add_theme_font_size_override("font_size", 36)
 		info.position = Vector2(0, 170)
@@ -2150,12 +2183,15 @@ func _chaos_pick(card: Dictionary) -> Array:
 			if cn in ["red", "orange", "blue"] or int(sim.run_deck.get(cn, 0)) > 0:
 				cols.append(cn)
 		var bw := 320.0 if cols.size() <= 4 else 230.0
-		var bx0 := (1920.0 - (cols.size() * (bw + 30.0) - 30.0)) * 0.5
+		var per_row := mini(cols.size(), 7)
 		for ci in cols.size():
 			var c: String = cols[ci]
+			var row := floori(float(ci) / per_row)
+			var in_row := mini(per_row, cols.size() - row * per_row)
+			var bx0 := (1920.0 - (in_row * (bw + 30.0) - 30.0)) * 0.5
 			var used := picks.count(c)
 			var left := int(sim.run_deck.get(c, 0)) - used
-			var b := _rw_button("%s\nในสำรับ %d" % [names[c], left], Vector2(bx0 + ci * (bw + 30.0), 500), Vector2(bw, 200), 36 if cols.size() <= 4 else 28)
+			var b := _rw_button("%s\nในสำรับ %d" % [_trace_gem_name(c, names), left], Vector2(bx0 + (ci % per_row) * (bw + 30.0), 490 + row * 135), Vector2(bw, 120), 36 if cols.size() <= 4 else 28)
 			b.disabled = left <= 0 or picks.size() >= int(card.picks) or not Chaos.can_pick(card, c)
 			b.pressed.connect(func(): _chaos_step.emit("pick:" + c))
 		var ok_b := _rw_button("ใช้การ์ด %d 🪙" % int(card.price), Vector2(560, 800), Vector2(380, 100), 40)

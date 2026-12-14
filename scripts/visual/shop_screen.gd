@@ -262,21 +262,24 @@ func _deck() -> void:
 	tip.z_index = 25
 	tip.mouse_filter = Control.MOUSE_FILTER_STOP
 	_text(tip,"สำรับ · %d ใบ"%Chaos.deck_total(game.sim),Rect2(0,15,1080,80),36)
-	var i := 0
-	for c in Chaos.COLORS:
+	var kinds: Array = Chaos.COLORS.filter(func(c): return int(game.sim.run_deck.get(c,0))>0)
+	var cols := mini(7,maxi(1,kinds.size()))
+	var rows := ceili(float(kinds.size())/cols)
+	var cell_w := 980.0/cols
+	var cell_h := minf(205.0,430.0/maxi(rows,1))
+	for i in kinds.size():
+		var c: String = kinds[i]
 		var amount: int = game.sim.run_deck.get(c,0)
-		if amount <= 0:
-			continue
 		var p := TextureRect.new()
 		p.texture = game._gem_tex(c)
 		p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		p.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		p.position = Vector2(70+(i%4)*245,125+floori(i/4.0)*205)
-		p.size = Vector2(150,150)
+		var icon_size := minf(150.0,minf(cell_w-12.0,cell_h-56.0))
+		p.position = Vector2(50+(i%cols)*cell_w+(cell_w-icon_size)*0.5,100+floori(float(i)/cols)*cell_h)
+		p.size = Vector2.ONE*icon_size
 		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tip.add_child(p)
-		_text(tip,"× %d"%amount,Rect2(p.position+Vector2(0,145),Vector2(150,44)),28)
-		i += 1
+		_text(tip,"× %d%s"%[amount," · รอย +2" if c.ends_with(Chaos.TRACE_SUFFIX) else ""],Rect2(50+(i%cols)*cell_w,p.position.y+icon_size,cell_w,44),20 if cols>4 else 26)
 	var b := _button(tip,"ปิด",Rect2(420,550,240,75),30)
 	b.pressed.connect(_dismiss)
 

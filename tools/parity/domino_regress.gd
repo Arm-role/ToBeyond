@@ -157,6 +157,20 @@ const COMBOS := [
 
 ## Phase 4: each new artifact alone and the dangerous combos; ceiling lines show in the output.
 func _phase4() -> void:
+	var trace = _setup({"gems": {0: "red", 1: "red", 2: "blue", 3: "blue"}, "flag": 7, "hp": 40.0}, [])
+	_run("placement traces are left", trace)
+	trace.place(0, "red2")
+	trace.place(1, "blue")
+	trace.place(2, "blue")
+	trace.place(3, "red")
+	trace.place(4, "red")
+	_run("placement traces match only the same color and tile", trace)
+	for ids in [["trace_power"], ["trace_stack"], ["trace_power", "trace_stack"]]:
+		var stack = _setup({"gems": {0: "red"}, "flag": 7, "hp": 100.0}, ids)
+		_run("placement trace power [%s]" % ",".join(ids), stack, 6)
+		stack.place(0, "blue")
+		_run("placement trace changes color [%s]" % ",".join(ids), stack)
+		print("new blue trace: ", stack.last_trace_power(0))
 	var more := {"red_run": {"gems": {0: "red", 1: "red", 2: "red", 3: "blue", 4: "red", 5: "red", 6: "blue", 7: "red"}, "flag": 5, "hp": 40.0},
 		"blue_run": {"gems": {0: "blue", 1: "blue", 2: "blue", 3: "blue", 4: "blue", 5: "red"}, "flag": 4, "hp": 40.0}}
 	for name in ["full", "flag_red", "flag_end"]:
@@ -168,17 +182,40 @@ func _phase4() -> void:
 	for ids in COMBOS:
 		for name in ["red_run", "blue_run"]:
 			_run("p4 combo %s [%s]" % [name, ",".join(ids)], _setup(more[name], ids), 2 if "coal" in ids else 1)
-	# Chaos ashes: after a pop, the next same-kind Gem on that tile is +1 (with crit: (4+1) x2); furnace: same tile as last walk x2
-	var ash := {"gems": {1: "redcrit", 2: "red", 3: "blue", 4: "red"}, "flag": 6, "hp": 40.0}
-	var as1 = _setup(ash, [])
-	as1.ashes = true
-	_run("p4 ashes", as1, 3)
+	# A marked Gem leaves a +2 trace for a matching Gem on the following walk.
+	var ash := {"gems": {0: "redcrit2_trace", 1: "blue_trace", 2: "orange_trace"}, "flag": 6, "hp": 40.0}
+	var marked = _setup(ash, ["trace_stack"])
+	_run("Chaos trace starts at two", marked)
+	print("trace powers after marked walk: ", [marked.last_trace_power(0), marked.last_trace_power(1), marked.last_trace_power(2)])
+	marked.place(0, "red_trace")
+	marked.place(1, "blue")
+	marked.place(2, "orange")
+	_run("Chaos trace boosts matching Gems", marked)
+	print("stacked trace powers: ", [marked.last_trace_power(0), marked.last_trace_power(1), marked.last_trace_power(2)])
+	for ids in [["trace_power"], ["trace_power", "trace_stack"]]:
+		var deep_trace = _setup(ash, ids)
+		_run("Deep Mark with Chaos [%s]" % ",".join(ids), deep_trace)
+		print("first marks: ", [deep_trace.last_trace_power(0), deep_trace.last_trace_power(1), deep_trace.last_trace_power(2)])
+		deep_trace.place(0, "redcrit2_trace")
+		_run("Deep Mark repeats in place [%s]" % ",".join(ids), deep_trace)
+		print("repeated red mark: ", deep_trace.last_trace_power(0))
 	var as2 = _setup(ash, ["furnace"])
 	_run("p4 furnace same-tile", as2, 3)
 	# redcrit Gem: an attack Gem (red for artifacts) with a 1-in-3 crit, x2
 	var rc := {"gems": {0: "redcrit", 1: "redcrit", 2: "redcrit", 3: "redcrit", 4: "redcrit", 5: "redcrit", 6: "redcrit", 7: "redcrit"}, "flag": 5, "hp": 40.0}
 	for ids in [[], ["twin"]]:
 		_run("p4 redcrit [%s]" % ",".join(ids), _setup(rc, ids))
+	for color in ["redcrit", "redcrit2"]:
+		var crit_chain := {"gems": {0: color, 1: "red2"}, "flag": 7, "hp": 40.0}
+		for ids in [["echo"], ["twin"], ["mirror"]]:
+			_run("crit repop %s [%s]" % [color, ",".join(ids)], _setup(crit_chain, ids))
+		var furnace = _setup(crit_chain, ["furnace"])
+		_run("furnace prepares trace %s" % color, furnace)
+		furnace.place(0, color)
+		_run("furnace doubles traced crit damage %s" % color, furnace)
+	var blue_lv2 := {"gems": {0: "blue2", 2: "blue2", 4: "blue2"}, "flag": 2, "hp": 40.0}
+	for ids in [["push"], ["riposte"], ["alchemy"]]:
+		_run("Lv2 blue matches [%s]" % ",".join(ids), _setup(blue_lv2, ids))
 	# orange Gem: coin Gem, +1 coin per pop, no attack or shield, not red for artifacts
 	var orange := {"gems": {0: "orange", 1: "red", 2: "orange", 3: "blue", 4: "orange", 5: "orange", 6: "blue", 7: "orange"}, "flag": 5, "hp": 40.0}
 	for ids in [[], ["twin"], ["stoke"], ["furnace", "coal"], ["mirror", "twin"]]:
@@ -234,13 +271,14 @@ func _phase5() -> void:
 	print("chaos too many picks refused: %s" % Chaos.buy(cs, by.clone, ["red", "red"]))
 	print("chaos clone blue: %s gold %d deck %s" % [Chaos.buy(cs, by.clone, ["blue"]), cs.gold, str(cs.run_deck)])
 	print("chaos destroy 2 red: %s gold %d deck %s" % [Chaos.buy(cs, by.destroy, ["red", "red"]), cs.gold, str(cs.run_deck)])
-	cs.gold = 10
-	cs.gold = 10
-	print("chaos ashes: %s ashes %s gold %d, again refused: %s" % [Chaos.buy(cs, by.ashes, []), cs.ashes, cs.gold, Chaos.buy(cs, by.ashes, [])])
+	cs.gold = 15
+	print("chaos trace one red: %s second marked rejected: %s next blue: %s gold %d deck %s" % [
+		Chaos.buy(cs, by.ashes, ["red"]), Chaos.buy(cs, by.ashes, ["red_trace"]),
+		Chaos.buy(cs, by.ashes, ["blue"]), cs.gold, str(cs.run_deck)])
 	cs.gold = 10
 	print("chaos mark_crit on blue refused: %s" % Chaos.buy(cs, by.mark_crit, ["blue"]))
 	print("chaos mark_crit red: %s gold %d deck %s" % [Chaos.buy(cs, by.mark_crit, ["red"]), cs.gold, str(cs.run_deck)])
-	# Chaos Lv2 upgrade: red -> red2 (attack 8), blue -> blue2 (shield 6), crit and ashes come along, orange refused
+	# Chaos Lv2 upgrade: red -> red2 (attack 8), blue -> blue2 (shield 6), crit and trace upgrades come along, orange refused
 	var lv := Sim.new()
 	lv.gold = 30
 	print("chaos lv2 orange refused: %s" % Chaos.buy(lv, by.lv2, ["orange"]))
@@ -253,9 +291,6 @@ func _phase5() -> void:
 	var l2 := {"gems": {0: "red2", 1: "blue2", 2: "redcrit2", 3: "red", 4: "blue", 5: "red2"}, "flag": 6, "hp": 40.0}
 	for ids in [[], ["twin"], ["mirror", "twin"]]:
 		_run("p4 lv2 [%s]" % ",".join(ids), _setup(l2, ids))
-	var l2a = _setup(l2, [])
-	l2a.ashes = true
-	_run("p4 lv2 ashes", l2a, 3)
 	cs.run_deck = {"red": 8, "orange": 4, "blue": 3}
 	print("chaos destroy below min refused: %s total %d" % [Chaos.buy(cs, by.destroy, ["red"]), Chaos.deck_total(cs)])
 	cs.gold = 1
