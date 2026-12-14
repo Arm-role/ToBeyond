@@ -36,6 +36,26 @@ const assert = require('node:assert/strict');
   await page.waitForTimeout(18000);
   const afterWalk=await snap('16-board-after-walk');
   assert(diff(beforeWalk,afterWalk,350,550,570,140)>500,'New hand not visible after walk');
+  // Visual-only trace scenario. Identify real gems in the rendered hand rather than
+  // using internal game state or debug fixtures. A missing/ambiguous color fails closed.
+  const colorCount=(p,x,y,color)=>{let n=0;for(let j=y-18;j<=y+18;j++)for(let i=x-18;i<=x+18;i++){const k=(j*p.width+i)*4;const [r,g,b]=p.data.subarray(k,k+3);if(color==='red'?r>120&&r>g*1.6&&r>b*1.4:b>140&&b>r*1.5&&b>g*1.12)n++;}return n;};
+  const choose=(p,color)=>{const hits=[418,567,714,862].map(x=>({x,n:colorCount(p,x,615,color)})).filter(v=>v.n>=500);assert(hits.length,'Trace scenario: no visually identified '+color+' gem');return hits[0].x;};
+  assert(colorCount(beforeWalk,210,445,'red')>=500,'Initial trace gem must be red');
+  const secondRed=choose(afterWalk,'red');
+  await click(secondRed,621);await click(210,445);
+  const repeatPlaced=await snap('39-trace-repeat-placed');
+  assert(colorCount(repeatPlaced,210,445,'red')>=500,'Repeat red not rendered on same tile');
+  await click(1145,660);await page.waitForTimeout(18000);
+  const repeatResult=await snap('40-trace-repeat-after-walk');
+  assert(diff(afterWalk,repeatResult,190,430,42,35)>8,'Trace label pixels did not change after repeat');
+  const blue=choose(repeatResult,'blue');
+  await click(blue,621);await click(210,445);
+  const switchPlaced=await snap('41-trace-switch-placed');
+  assert(colorCount(switchPlaced,210,445,'blue')>=500,'Switch blue not rendered on same tile');
+  await click(1145,660);await page.waitForTimeout(18000);
+  const switchResult=await snap('42-trace-switch-after-walk');
+  assert(diff(repeatResult,switchResult,190,430,42,35)>8,'Trace label pixels did not change after color switch');
+  console.log('TB_TRACE_CHROMIUM_EVIDENCE',JSON.stringify({screenshots:['39-trace-repeat-placed','40-trace-repeat-after-walk','41-trace-switch-placed','42-trace-switch-after-walk'],fixture:'ordinary combat, screenshot-derived colors; numeric cap and reset verified by check_trace_port.gd'}));
   assert.equal(errors.length,0,JSON.stringify(errors));
   console.log('TB_FLAT_BOARD_CHROMIUM_OK',JSON.stringify({interaction:['select','place','take','discard','deck','walk'],errors}));
  }finally{await browser.close();}
