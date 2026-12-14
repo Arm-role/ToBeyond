@@ -5,6 +5,12 @@ on:
     branches: [gpt-browser-playtest]
     paths: ['.github/workflows/browser-playtest.yml']
   workflow_dispatch:
+    inputs:
+      target:
+        description: Game build to inspect
+        type: choice
+        options: [gpt-vfx, main]
+        default: gpt-vfx
 
 permissions:
   contents: write
@@ -29,6 +35,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SESSION_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+          TB_TARGET: ${{ inputs.target || 'gpt-vfx' }}
         run: |
           mkdir -p evidence
           cat > session.cjs <<'NODE'
@@ -37,6 +44,9 @@ jobs:
           const crypto=require('node:crypto');
           const branch='gpt-browser-playtest';
           const session=process.env.SESSION_ID;
+          const target=process.env.TB_TARGET||'gpt-vfx';
+          if(!['gpt-vfx','main'].includes(target))throw Error('Unsupported target');
+          const url='https://arm-role.github.io/ToBeyond/'+(target==='main'?'':'preview/gpt-vfx/');
           const base='https://api.github.com/repos/'+process.env.GITHUB_REPOSITORY+'/contents/';
           const headers={Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
           const errors=[];
@@ -66,7 +76,7 @@ jobs:
             const hash=crypto.createHash('sha256').update(shot).digest('hex');
             await fs.writeFile('evidence/'+String(frame).padStart(3,'0')+'.jpg',shot);
             const blob=await write('playtest/frame.jpg',shot);
-            const status={session,state,ack:last,frame,changed:hash!==lastHash,hash,blob,viewport:{width:1280,height:720},features,errors:errors.slice(-10),...extra};
+            const status={session,target,url,state,ack:last,frame,changed:hash!==lastHash,hash,blob,viewport:{width:1280,height:720},features,errors:errors.slice(-10),...extra};
             lastHash=hash;
             await write('playtest/status.json',JSON.stringify(status,null,2));
             console.log('FRAME',JSON.stringify(status));
@@ -78,7 +88,7 @@ jobs:
             page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,500));console.log('BROWSER',m.type(),m.text().slice(0,500));});
             page.on('requestfailed',r=>errors.push(r.url()+': '+r.failure()?.errorText));
             features=await page.evaluate(()=>({wasm:typeof WebAssembly==='object',webgl2:!!document.createElement('canvas').getContext('webgl2')}));
-            await page.goto('https://arm-role.github.io/ToBeyond/',{waitUntil:'domcontentloaded',timeout:60000});
+            await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
             await page.waitForFunction(()=>!document.querySelector('#status')||document.querySelector('#status-notice')?.textContent?.trim(),null,{timeout:120000});
             if(await page.locator('#status').count())throw Error('Godot status overlay: '+await page.locator('#status-notice').textContent());
             await page.bringToFront();
