@@ -17,3 +17,7 @@ In Domino Run, add new behavior to the deterministic simulation and handle its e
 ## Version and preview
 
 Work on the requested branch. For a requested push that includes changes beyond Markdown, bump the patch in `project.godot` once per push unless the user specifies another increment. Keep the version and commit stamp visible at the bottom right of every playable screen. GitHub Actions publishes `main` at the site root and other branches under `/ToBeyond/preview/<branch>/` on `arm-role.github.io`. Verify deployments against the intended commit and report the version, checks, and preview URL.
+
+## Evidence handoff (mandatory)
+
+Follow [evidence.md](evidence.md) for all development deliveries. Attach or link actual captured evidence, expected vs actual test results, and the exact build/commit/run. Review the evidence before claiming Ready for Review. A passing CI does not imply human approval. If validation is blocked, report the blocker and last verified build; do not label the work finished.

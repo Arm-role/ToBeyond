@@ -21,6 +21,7 @@ func _verify() -> void:
 		sim.run_walk()
 		need(before-sim.enemy_hp==4+mini(i,4),"red damage turn %d"%i)
 		need(sim.last_trace_power(0)==mini(i+1,4),"trace cap turn %d"%i)
+		print("TB_TRACE_TURN turn=%d expected_damage=%d actual_damage=%d expected_trace=%d actual_trace=%d"%[i+1,4+mini(i,4),before-sim.enemy_hp,mini(i+1,4),sim.last_trace_power(0)])
 	sim.place(0,"blue")
 	sim.run_walk()
 	need(sim.last_trace_power(0)==1,"colour reset")
@@ -47,7 +48,7 @@ func _verify() -> void:
 	await process_frame
 	game.sim.enemy_hp=999
 	game.sim.hp=999.0
-	game.sim.flags=[7]
+	game.sim.flags.assign([7])
 	game.sim.place(0,"red_trace")
 	game.sim.run_walk()
 	game._sync()
