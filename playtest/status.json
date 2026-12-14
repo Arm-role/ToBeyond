@@ -2,12 +2,12 @@
   "session": "49215686591-1",
   "target": "gpt-vfx",
   "url": "https://arm-role.github.io/ToBeyond/preview/gpt-vfx/",
-  "state": "ready",
-  "ack": 1,
-  "frame": 2,
+  "state": "stopped",
+  "ack": 2,
+  "frame": 3,
   "changed": true,
-  "hash": "701d42b20e67f2a2671c2b68f5854d153497ca5953b6acfc7139c13f612a8392",
-  "blob": "e0876a2a85242a6a465af44722dace9cff30ff57",
+  "hash": "8f955fa66f83ade6292596b90bd011aec6794b3b7f80043278856ca2a2922da6",
+  "blob": "6fbc04306a49ea0d3f76fe62707b90cf032ae7d4",
   "viewport": {
     "width": 1280,
     "height": 720
@@ -19,18 +19,7 @@
   "errors": [],
   "actions": [
     {
-      "type": "click",
-      "x": 420,
-      "y": 615
-    },
-    {
-      "type": "click",
-      "x": 210,
-      "y": 445
-    },
-    {
-      "type": "wait",
-      "ms": 600
+      "type": "stop"
     }
   ]
 }
