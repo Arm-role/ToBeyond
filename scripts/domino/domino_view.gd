@@ -1632,9 +1632,11 @@ func _play_walk(evs: Array) -> void:
 				else:
 					if roundi(ev.amount) > 0:
 						var charge_time := _volley_time(roundi(ev.amount))
+						var release_pt := _fx_local(enemy.weapon_position_at(enemy.release_time()))
+						var volley_from := Vector2(minf(_enemy_c().x - 165.0, release_pt.x - 95.0), minf(_enemy_c().y - 10.0, release_pt.y - 25.0))
 						enemy.prepare(charge_time)
 						_weapon_charge(enemy, charge_time, Color("#b648f0"))
-						await _charge_volley(_enemy_c(), _fx_local(enemy.weapon_position_at(enemy.release_time())), roundi(ev.amount), Color("#a24dff"), Color("#e0c2ff"))
+						await _charge_volley(volley_from, release_pt, roundi(ev.amount), Color("#a24dff"), Color("#e0c2ff"))
 					enemy.release(HIT_HOLD)
 					var target := _strike_fx(ev.tile, "hit")
 					travel = CombatFX.TRAVEL

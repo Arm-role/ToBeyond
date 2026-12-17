@@ -92,6 +92,13 @@ func animate() -> void:
  else: expanded(t,profile-3)
  if pose_time > 0.0: _apply_attack()
 
+func _bell(a: float, peak: float, b: float, t: float) -> float:
+ if t <= a or t >= b:
+  return 0.0
+ if t <= peak:
+  return smoothstep(a, peak, t)
+ return 1.0 - smoothstep(peak, b, t)
+
 # Pose time is driven by the existing charge and release tweens.
 # Ease out of the current idle so the predicted release point is deterministic.
 func _attack_pose(key: String, t: float, rest: Transform2D) -> Transform2D:
@@ -139,12 +146,44 @@ func _attack_pose(key: String, t: float, rest: Transform2D) -> Transform2D:
    if key in ["bloom","mouth","teeth"]:
     m *= joint(pieces.bloom[1],-10*wind+16*hit)
    if key.ends_with("vine"): m *= joint(pieces[key][1],-19*wind+21*follow)
-  4: # Bring the crystal fist across the chest.
-   if "leg" not in key and "boot" not in key:
-    m = joint(pieces.belt[1],8*wind-11*hit)*m
-   if key in ["left-arm","left-hand","crystal","shard"]:
-    m *= joint(pieces["left-arm"][1],-21*wind+53*hit)
-   if key in ["right-arm","right-hand"]: m *= joint(pieces["right-arm"][1],18*wind-4*hit)
+  4: # Coiled heavy boulder punch: weight shifts back onto rear leg, lunges into front knee, drives crystal fist forward at chest height while off-hand tucks behind torso.
+   var coil_legs := _bell(0.02, 0.36, 0.50, t)
+   var coil_body := _bell(0.04, 0.39, 0.52, t)
+   var coil_arm := _bell(0.06, 0.42, 0.54, t)
+   var lunge_legs := _bell(0.36, 0.54, 1.32, t)
+   var lunge_body := _bell(0.38, 0.56, 1.28, t)
+   var recoil_lead := smoothstep(0.36, 0.52, t) * (1.0 - smoothstep(0.86, 1.36, t))
+   var punch_arm := smoothstep(0.42, 0.58, t) * (1.0 - smoothstep(0.68, 1.20, t))
+   var punch_wrist := smoothstep(0.47, 0.58, t) * (1.0 - smoothstep(0.68, 1.18, t))
+   var mid_lift := _bell(0.42, 0.51, 0.62, t) + 0.55 * _bell(0.74, 0.94, 1.18, t)
+   var follow_arm := _bell(0.58, 0.70, 1.00, t)
+   var follow_crys := _bell(0.56, 0.73, 1.10, t)
+   var r_ankle: Vector2 = pieces["right-boot"][1]
+   var l_ankle: Vector2 = pieces["left-boot"][1]
+   if key in ["right-boot", "left-boot"]:
+    m = rest.interpolate_with(Transform2D.IDENTITY, blend)
+   elif key == "right-leg":
+    m = joint(r_ankle, 7.0 * coil_legs - 16.0 * lunge_legs, 1.0, 1.0 - 0.04 * lunge_legs) * m
+   elif key == "left-leg":
+    m = joint(l_ankle, 7.0 * coil_legs - 15.0 * lunge_legs, 1.0, 1.0 - 0.05 * coil_legs) * m
+   else:
+    var pelvis_dx := 24.0 * coil_legs - 54.0 * lunge_legs
+    var pelvis_dy := 5.0 * coil_legs + 3.0 * lunge_legs
+    m = move(pelvis_dx, pelvis_dy) * joint(pieces.belt[1], 11.0 * coil_body - 10.0 * lunge_body) * m
+    if key == "head":
+     m *= joint(pieces.head[1], -10.0 * coil_body + 2.0 * punch_arm + 5.0 * follow_arm)
+    elif key in ["left-arm", "left-hand", "crystal", "shard"]:
+     m *= move(0.0, -32.0 * mid_lift) * joint(pieces["left-arm"][1], -42.0 * coil_arm + 78.0 * punch_arm + 6.0 * follow_arm)
+     if key == "left-hand":
+      m *= joint(pieces["left-hand"][1], -24.0 * coil_arm - 12.0 * mid_lift + 12.0 * punch_wrist + 6.0 * follow_arm)
+     elif key == "crystal":
+      m *= joint(pieces.crystal[1], 4.0 * follow_crys)
+     elif key == "shard":
+      m *= joint(pieces.shard[1], 6.0 * follow_crys)
+    elif key in ["right-arm", "right-hand"]:
+     m *= joint(pieces["right-arm"][1], 24.0 * coil_arm - 34.0 * recoil_lead)
+     if key == "right-hand":
+      m *= joint(pieces["right-hand"][1], 12.0 * coil_arm - 22.0 * recoil_lead)
   5: # Rooted overhead branch strike.
    if "leg" not in key: m = joint(pieces.trunk[1],4*wind-7*hit)*m
    if key in ["right-arm","right-hand"]: m *= joint(pieces["right-arm"][1],52*wind+8*hit)
