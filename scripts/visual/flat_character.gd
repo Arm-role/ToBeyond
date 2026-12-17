@@ -16,9 +16,11 @@ var master: Texture2D
 var parts: Dictionary = {}
 var names: Array = []
 var native_size := Vector2.ONE
+signal pose_updated
 var pose_time: float = 0.0:
 	set(v):
 		pose_time = v
+		pose_updated.emit()
 		queue_redraw()
 var pose_tween: Tween
 # Idle is opt-in for live combat/shop actors; existing pose labs remain exact.

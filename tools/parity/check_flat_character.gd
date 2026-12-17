@@ -9,7 +9,13 @@ func _verify() -> void:
 	root.add_child(game)
 	await process_frame
 	var failures: Array[String] = []
-	for actor in [game.hero, game.enemy]:
+	# Keep coverage of the original mace rig used in the VFX lab.
+	var legacy := FlatCharacter.new()
+	legacy.configure("enemy")
+	legacy.size = game.enemy.size
+	root.add_child(legacy)
+	legacy.hide()
+	for actor in [game.hero, legacy]:
 		actor.enable_idle(false) # exact authored attack keyframe checks
 		var expected := 11 if actor.side == "hero" else 10
 		if actor.master == null or actor.parts.size() != expected or actor.parts.values().has(null):
@@ -81,7 +87,7 @@ func _verify() -> void:
 	print("TB_HERO_IDLE_METRICS samples=65 staff_travel_canvas_px=",max_travel)
 	# Enemy idle uses the same attack-state handoff, but five angles rather
 	# than the Hero's six. Test live geometry, not a second mock rig.
-	var enemy: FlatCharacter = game.enemy
+	var enemy: FlatCharacter = legacy
 	enemy.enable_idle(true)
 	var enemy_rest: Vector2 = enemy.idle_transform("mace",0.0)*Vector2(275,620)
 	var enemy_travel: float = 0.0
@@ -116,7 +122,37 @@ func _verify() -> void:
 	if enemy.attack_active or enemy.pose_time!=0.0:
 		failures.append("enemy idle not resumed")
 	print("TB_ENEMY_IDLE_METRICS samples=65 mace_travel_canvas_px=",enemy_travel)
+	# Inspect the actual stage rigs separately from the legacy test.
+	var live = game.enemy
+	for stage in range(1,16):
+		live.select_stage(stage)
+		live.enable_idle(false)
+		var home: Vector2 = live.weapon_position()
+		if live.stage_id != stage or live.pieces.size() != live.Layers.DATA[live.ROSTER[stage-1][0]].size():
+			failures.append("missing rig %d" % stage)
+		for part in live.pieces.values():
+			if part[0].get_child(0).texture == null:
+				failures.append("missing texture %d" % stage)
+		live.seek(live.release_time())
+		if home.distance_to(live.weapon_position()) < 5:
+			failures.append("static attack %d" % stage)
+		live.stop_pose()
+		if home.distance_to(live.weapon_position()) > 0.001:
+			failures.append("reset %d" % stage)
+		live.enable_idle(true)
+		live.idle_time = 2.1
+		live.animate()
+		var start: Vector2 = live.weapon_position()
+		live.prepare(0.05)
+		if start.distance_to(live.weapon_position()) > 0.01:
+			failures.append("live entry jump %d" % stage)
+		await live.pose_tween.finished
+		live.release(0.05)
+		await live.pose_tween.finished
+		if live.attack_active or live.pose_time != 0:
+			failures.append("live reset %d" % stage)
 	if failures.is_empty():
+		print("TB_LIVE_ROSTER_OK 15 stages; layers/reset/entry/tween")
 		print("TB_FLAT_CHARACTER_OK 21 parts; 82 attack poses; 130 idle poses; grip/feet/reset/tween")
 		quit(0)
 	else:

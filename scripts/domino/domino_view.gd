@@ -12,6 +12,7 @@ const Shop := preload("res://scripts/domino/domino_shop.gd")
 const Chaos := preload("res://scripts/domino/domino_chaos.gd")
 const FlatHP := preload("res://scripts/visual/flat_hp_bar.gd")
 const FlatCharacter := preload("res://scripts/visual/flat_character.gd")
+const CombatEnemy := preload("res://scripts/visual/combat_enemy.gd")
 const ArenaLayout := preload("res://scripts/visual/arena_layout.gd")
 const CombatFX := preload("res://scripts/vfx/combat_effect.gd")
 const ChargeOrb := preload("res://scripts/vfx/charge_orb.gd")
@@ -288,7 +289,7 @@ func _frame(r: Rect2, radius: int = 12, bw: int = 3, bg: Color = Color(0, 0, 0, 
 
 
 func _char(kind: String, home: Vector2) -> FlatCharacter:
-	var actor := FlatCharacter.new()
+	var actor: FlatCharacter = CombatEnemy.new() if kind == "enemy" else FlatCharacter.new()
 	actor.name = "FlatHero" if kind == "hero" else "FlatEnemy"
 	actor.position = home
 	actor.size = ArenaLayout.HERO_RECT.size if kind == "hero" else ArenaLayout.ENEMY_RECT.size
@@ -962,6 +963,7 @@ func _sync() -> void:
 func _new_turn() -> void:
 	hero.stop_pose()
 	enemy.stop_pose()
+	(enemy as CombatEnemy).select_stage(stage)
 	_badge(sim.block())
 	hand = sim.deal_hand(hand)   # unplaced Gems of the last hand go to the discard pile
 	selected = -1

@@ -74,6 +74,14 @@ func _verify() -> void:
 			if not _need(sim.boss.id not in bosses, "unique boss"): return
 			bosses.append(sim.boss.id)
 		print("STAGE ", s, " ", expected, " gold=",sim.gold)
+		if not _need(game.enemy.stage_id == s and game.enemy.pieces.size() > 0, "enemy rig"): return
+		await _capture("battle-%02d" % s)
+		game.enemy.prepare(0.2)
+		await game.enemy.pose_tween.finished
+		if not _need(game.enemy.weapon_position().distance_to(game.enemy.weapon_position_at(game.enemy.release_time())) < 0.01, "release anchor"): return
+		game.enemy.release(0.2)
+		await game.enemy.pose_tween.finished
+		if not _need(not game.enemy.attack_active, "idle resume"): return
 		# Skip combat only. Exercise the real win handler and modal signals.
 		sim.enemy_hp = 0
 		game.v_enemy_hp = 0
