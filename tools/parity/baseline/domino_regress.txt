@@ -1255,9 +1255,9 @@ amount=5.0 depth=0 dir=1 hp_after=-7.0 i=3 k=hit lap=0 src=base step=1 target=en
 depth=0 dir=1 i=4 k=kill lap=0 src=base step=1 target=enemy tile=0
 depth=0 dir=1 i=5 k=walk_end kept_tiles=[] lap=0 src=base step=1 tile=0
 fight 1: boss - enemy 18 strike 8.0 hp 10.0
-fight 2: boss - enemy 23 strike 9.2 hp 30.0
-fight 3: boss twin_flag enemy 41 strike 10.58 hp 30.0
-fight 5: boss - enemy 45 strike 13.992 hp 30.0
+fight 2: boss - enemy 23 strike 9.0 hp 30.0
+fight 3: boss - enemy 28 strike 10.0 hp 30.0
+fight 5: boss bulwark enemy 54 strike 11.0 hp 30.0
 == stress pop-cap walk 1: 98 events, hp 30.0, enemy 51, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
@@ -5421,7 +5421,7 @@ depth=0 dir=1 i=15 k=pass lap=0 src=base step=8 tile=7
 depth=0 dir=1 i=16 k=reach_end lap=0 src=base step=8 tile=7
 depth=0 dir=1 i=17 k=walk_end kept_tiles=[0] lap=0 src=base step=8 tile=7
 art=coal cause_i=17 depth=0 dir=1 i=18 k=fire lap=0 order=2 src=coal step=8 tile=7 trigger=walk_end
-== p5 twin_flag [] walk 1: 33 events, hp 36.304, enemy 79, kept []
+== p5 twin_flag [] walk 1: 32 events, hp 37.0, enemy 79, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=2 k=pop kept=false lap=0 nth=1 src=base step=1 temp=false tile=0 tile_pops=1
@@ -5435,27 +5435,26 @@ amount=4.0 depth=0 dir=1 hp_after=91.0 i=9 k=hit lap=0 src=base step=3 target=en
 depth=0 dir=1 i=10 k=pass lap=0 src=base step=4 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=11 k=pop kept=false lap=0 nth=4 src=base step=4 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=12 k=shield lap=0 src=base step=4 tile=3 total=6
-block=6 dealt=0.348 depth=0 dir=1 dmg=6.348 excess=0.0 i=13 k=strike lap=0 redirect= src=base step=4 tile=3 tile_color=blue
-amount=0.348 depth=0 dir=1 hp_after=39.652 i=14 k=hit lap=0 src=base step=4 target=hero tile=3 via=strike
-depth=0 dir=1 i=15 k=shield_break lap=0 left=0 src=base step=4 tile=3
-depth=0 dir=1 i=16 k=pass lap=0 src=base step=5 tile=4
-base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=17 k=pop kept=false lap=0 nth=5 src=base step=5 temp=false tile=4 tile_pops=1
-amount=4.0 depth=0 dir=1 hp_after=87.0 i=18 k=hit lap=0 src=base step=5 target=enemy tile=4 via=pop
-depth=0 dir=1 i=19 k=pass lap=0 src=base step=6 tile=5
-base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=20 k=pop kept=false lap=0 nth=6 src=base step=6 temp=false tile=5 tile_pops=1
-amount=4.0 depth=0 dir=1 hp_after=83.0 i=21 k=hit lap=0 src=base step=6 target=enemy tile=5 via=pop
-depth=0 dir=1 i=22 k=pass lap=0 src=base step=7 tile=6
-base=3 cause=pass color=blue depth=0 dir=1 i=23 k=pop kept=false lap=0 nth=7 src=base step=7 temp=false tile=6 tile_pops=1
-amount=3 depth=0 dir=1 i=24 k=shield lap=0 src=base step=7 tile=6 total=3
-block=3 dealt=3.348 depth=0 dir=1 dmg=6.348 excess=0.0 i=25 k=strike lap=0 redirect= src=base step=7 tile=6 tile_color=blue
-amount=3.348 depth=0 dir=1 hp_after=36.304 i=26 k=hit lap=0 src=base step=7 target=hero tile=6 via=strike
-depth=0 dir=1 i=27 k=shield_break lap=0 left=0 src=base step=7 tile=6
-depth=0 dir=1 i=28 k=pass lap=0 src=base step=8 tile=7
-base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=29 k=pop kept=false lap=0 nth=8 src=base step=8 temp=false tile=7 tile_pops=1
-amount=4.0 depth=0 dir=1 hp_after=79.0 i=30 k=hit lap=0 src=base step=8 target=enemy tile=7 via=pop
-depth=0 dir=1 i=31 k=reach_end lap=0 src=base step=8 tile=7
-depth=0 dir=1 i=32 k=walk_end kept_tiles=[] lap=0 src=base step=8 tile=7
-== p5 drifter [] walk 1: 35 events, hp 26.956, enemy 79, kept []
+block=6 dealt=0.0 depth=0 dir=1 dmg=6.0 excess=0.0 i=13 k=strike lap=0 redirect= src=base step=4 tile=3 tile_color=blue
+depth=0 dir=1 i=14 k=shield_break lap=0 left=0 src=base step=4 tile=3
+depth=0 dir=1 i=15 k=pass lap=0 src=base step=5 tile=4
+base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=16 k=pop kept=false lap=0 nth=5 src=base step=5 temp=false tile=4 tile_pops=1
+amount=4.0 depth=0 dir=1 hp_after=87.0 i=17 k=hit lap=0 src=base step=5 target=enemy tile=4 via=pop
+depth=0 dir=1 i=18 k=pass lap=0 src=base step=6 tile=5
+base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=19 k=pop kept=false lap=0 nth=6 src=base step=6 temp=false tile=5 tile_pops=1
+amount=4.0 depth=0 dir=1 hp_after=83.0 i=20 k=hit lap=0 src=base step=6 target=enemy tile=5 via=pop
+depth=0 dir=1 i=21 k=pass lap=0 src=base step=7 tile=6
+base=3 cause=pass color=blue depth=0 dir=1 i=22 k=pop kept=false lap=0 nth=7 src=base step=7 temp=false tile=6 tile_pops=1
+amount=3 depth=0 dir=1 i=23 k=shield lap=0 src=base step=7 tile=6 total=3
+block=3 dealt=3.0 depth=0 dir=1 dmg=6.0 excess=0.0 i=24 k=strike lap=0 redirect= src=base step=7 tile=6 tile_color=blue
+amount=3.0 depth=0 dir=1 hp_after=37.0 i=25 k=hit lap=0 src=base step=7 target=hero tile=6 via=strike
+depth=0 dir=1 i=26 k=shield_break lap=0 left=0 src=base step=7 tile=6
+depth=0 dir=1 i=27 k=pass lap=0 src=base step=8 tile=7
+base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=28 k=pop kept=false lap=0 nth=8 src=base step=8 temp=false tile=7 tile_pops=1
+amount=4.0 depth=0 dir=1 hp_after=79.0 i=29 k=hit lap=0 src=base step=8 target=enemy tile=7 via=pop
+depth=0 dir=1 i=30 k=reach_end lap=0 src=base step=8 tile=7
+depth=0 dir=1 i=31 k=walk_end kept_tiles=[] lap=0 src=base step=8 tile=7
+== p5 drifter [] walk 1: 35 events, hp 31.0, enemy 79, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=2 k=pop kept=false lap=0 nth=1 src=base step=1 temp=false tile=0 tile_pops=1
@@ -5469,10 +5468,10 @@ amount=4.0 depth=0 dir=1 hp_after=91.0 i=9 k=hit lap=0 src=base step=3 target=en
 depth=0 dir=1 i=10 k=pass lap=0 src=base step=4 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=11 k=pop kept=false lap=0 nth=4 src=base step=4 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=12 k=shield lap=0 src=base step=4 tile=3 total=6
-block=6 dealt=3.522 depth=0 dir=1 dmg=9.522 excess=0.0 i=13 k=strike lap=0 redirect= src=base step=4 tile=3 tile_color=blue
+block=6 dealt=1.5 depth=0 dir=1 dmg=7.5 excess=0.0 i=13 k=strike lap=0 redirect= src=base step=4 tile=3 tile_color=blue
 art=enemy cause_i=13 depth=0 dir=1 i=14 k=fire lap=0 order=1 src=enemy step=4 tile=3 trigger=strike
 depth=1 dir=1 from=3 i=15 k=flag_move lap=0 src=enemy step=4 tile=3 to=5
-amount=3.522 depth=0 dir=1 hp_after=36.478 i=16 k=hit lap=0 src=base step=4 target=hero tile=3 via=strike
+amount=1.5 depth=0 dir=1 hp_after=38.5 i=16 k=hit lap=0 src=base step=4 target=hero tile=3 via=strike
 depth=0 dir=1 i=17 k=shield_break lap=0 left=0 src=base step=4 tile=3
 depth=0 dir=1 i=18 k=pass lap=0 src=base step=5 tile=4
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=19 k=pop kept=false lap=0 nth=5 src=base step=5 temp=false tile=4 tile_pops=1
@@ -5480,8 +5479,8 @@ amount=4.0 depth=0 dir=1 hp_after=87.0 i=20 k=hit lap=0 src=base step=5 target=e
 depth=0 dir=1 i=21 k=pass lap=0 src=base step=6 tile=5
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=22 k=pop kept=false lap=0 nth=6 src=base step=6 temp=false tile=5 tile_pops=1
 amount=4.0 depth=0 dir=1 hp_after=83.0 i=23 k=hit lap=0 src=base step=6 target=enemy tile=5 via=pop
-block=0 dealt=9.522 depth=0 dir=1 dmg=9.522 excess=0.0 i=24 k=strike lap=0 redirect= src=base step=6 tile=5 tile_color=red
-amount=9.522 depth=0 dir=1 hp_after=26.956 i=25 k=hit lap=0 src=base step=6 target=hero tile=5 via=strike
+block=0 dealt=7.5 depth=0 dir=1 dmg=7.5 excess=0.0 i=24 k=strike lap=0 redirect= src=base step=6 tile=5 tile_color=red
+amount=7.5 depth=0 dir=1 hp_after=31.0 i=25 k=hit lap=0 src=base step=6 target=hero tile=5 via=strike
 depth=0 dir=1 i=26 k=shield_break lap=0 left=0 src=base step=6 tile=5
 depth=0 dir=1 i=27 k=pass lap=0 src=base step=7 tile=6
 base=3 cause=pass color=blue depth=0 dir=1 i=28 k=pop kept=false lap=0 nth=7 src=base step=7 temp=false tile=6 tile_pops=1
@@ -5491,7 +5490,7 @@ base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=31 k=pop kept=false lap=0
 amount=4.0 depth=0 dir=1 hp_after=79.0 i=32 k=hit lap=0 src=base step=8 target=enemy tile=7 via=pop
 depth=0 dir=1 i=33 k=reach_end lap=0 src=base step=8 tile=7
 depth=0 dir=1 i=34 k=walk_end kept_tiles=[] lap=0 src=base step=8 tile=7
-== p5 obsidian [] walk 1: 30 events, hp 35.42, enemy 79, kept []
+== p5 obsidian [] walk 1: 30 events, hp 36.0, enemy 79, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=2 k=pop kept=false lap=0 nth=1 src=base step=1 temp=false tile=0 tile_pops=1
@@ -5505,8 +5504,8 @@ amount=4.0 depth=0 dir=1 hp_after=91.0 i=9 k=hit lap=0 src=base step=3 target=en
 depth=0 dir=1 i=10 k=pass lap=0 src=base step=4 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=11 k=pop kept=false lap=0 nth=4 src=base step=4 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=12 k=shield lap=0 src=base step=4 tile=3 total=6
-block=6 dealt=4.58 depth=0 dir=1 dmg=10.58 excess=0.0 i=13 k=strike lap=0 redirect= src=base step=4 tile=3 tile_color=blue
-amount=4.58 depth=0 dir=1 hp_after=35.42 i=14 k=hit lap=0 src=base step=4 target=hero tile=3 via=strike
+block=6 dealt=4.0 depth=0 dir=1 dmg=10.0 excess=0.0 i=13 k=strike lap=0 redirect= src=base step=4 tile=3 tile_color=blue
+amount=4.0 depth=0 dir=1 hp_after=36.0 i=14 k=hit lap=0 src=base step=4 target=hero tile=3 via=strike
 depth=0 dir=1 i=15 k=shield_break lap=0 left=0 src=base step=4 tile=3
 depth=0 dir=1 i=16 k=pass lap=0 src=base step=5 tile=4
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=17 k=pop kept=false lap=0 nth=5 src=base step=5 temp=false tile=4 tile_pops=1
@@ -5522,7 +5521,7 @@ base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=26 k=pop kept=false lap=0
 amount=4.0 depth=0 dir=1 hp_after=79.0 i=27 k=hit lap=0 src=base step=8 target=enemy tile=7 via=pop
 depth=0 dir=1 i=28 k=reach_end lap=0 src=base step=8 tile=7
 depth=0 dir=1 i=29 k=walk_end kept_tiles=[] lap=0 src=base step=8 tile=7
-== p5 smoke [] walk 1: 30 events, hp 35.42, enemy 79, kept []
+== p5 smoke [] walk 1: 30 events, hp 36.0, enemy 79, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=2 k=pop kept=false lap=0 nth=1 src=base step=1 temp=false tile=0 tile_pops=1
@@ -5536,8 +5535,8 @@ amount=4.0 depth=0 dir=1 hp_after=91.0 i=9 k=hit lap=0 src=base step=3 target=en
 depth=0 dir=1 i=10 k=pass lap=0 src=base step=4 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=11 k=pop kept=false lap=0 nth=4 src=base step=4 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=12 k=shield lap=0 src=base step=4 tile=3 total=6
-block=6 dealt=4.58 depth=0 dir=1 dmg=10.58 excess=0.0 i=13 k=strike lap=0 redirect= src=base step=4 tile=3 tile_color=blue
-amount=4.58 depth=0 dir=1 hp_after=35.42 i=14 k=hit lap=0 src=base step=4 target=hero tile=3 via=strike
+block=6 dealt=4.0 depth=0 dir=1 dmg=10.0 excess=0.0 i=13 k=strike lap=0 redirect= src=base step=4 tile=3 tile_color=blue
+amount=4.0 depth=0 dir=1 hp_after=36.0 i=14 k=hit lap=0 src=base step=4 target=hero tile=3 via=strike
 depth=0 dir=1 i=15 k=shield_break lap=0 left=0 src=base step=4 tile=3
 depth=0 dir=1 i=16 k=pass lap=0 src=base step=5 tile=4
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=17 k=pop kept=false lap=0 nth=5 src=base step=5 temp=false tile=4 tile_pops=1
@@ -5553,7 +5552,7 @@ base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=26 k=pop kept=false lap=0
 amount=4.0 depth=0 dir=1 hp_after=79.0 i=27 k=hit lap=0 src=base step=8 target=enemy tile=7 via=pop
 depth=0 dir=1 i=28 k=reach_end lap=0 src=base step=8 tile=7
 depth=0 dir=1 i=29 k=walk_end kept_tiles=[] lap=0 src=base step=8 tile=7
-== p5 bulwark [] walk 1: 28 events, hp 35.42, enemy 87, kept []
+== p5 bulwark [] walk 1: 28 events, hp 36.0, enemy 87, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
 base=0 cause=pass color=red depth=0 dir=1 i=2 k=pop kept=false lap=0 nth=1 nullified=true src=base step=1 temp=false tile=0 tile_pops=1
@@ -5565,8 +5564,8 @@ base=0 cause=pass color=red depth=0 dir=1 i=7 k=pop kept=false lap=0 nth=3 nulli
 depth=0 dir=1 i=8 k=pass lap=0 src=base step=4 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=9 k=pop kept=false lap=0 nth=4 src=base step=4 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=10 k=shield lap=0 src=base step=4 tile=3 total=6
-block=6 dealt=4.58 depth=0 dir=1 dmg=10.58 excess=0.0 i=11 k=strike lap=0 redirect= src=base step=4 tile=3 tile_color=blue
-amount=4.58 depth=0 dir=1 hp_after=35.42 i=12 k=hit lap=0 src=base step=4 target=hero tile=3 via=strike
+block=6 dealt=4.0 depth=0 dir=1 dmg=10.0 excess=0.0 i=11 k=strike lap=0 redirect= src=base step=4 tile=3 tile_color=blue
+amount=4.0 depth=0 dir=1 hp_after=36.0 i=12 k=hit lap=0 src=base step=4 target=hero tile=3 via=strike
 depth=0 dir=1 i=13 k=shield_break lap=0 left=0 src=base step=4 tile=3
 depth=0 dir=1 i=14 k=pass lap=0 src=base step=5 tile=4
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=15 k=pop kept=false lap=0 nth=5 src=base step=5 temp=false tile=4 tile_pops=1
@@ -5582,7 +5581,7 @@ base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=24 k=pop kept=false lap=0
 amount=4.0 depth=0 dir=1 hp_after=87.0 i=25 k=hit lap=0 src=base step=8 target=enemy tile=7 via=pop
 depth=0 dir=1 i=26 k=reach_end lap=0 src=base step=8 tile=7
 depth=0 dir=1 i=27 k=walk_end kept_tiles=[] lap=0 src=base step=8 tile=7
-== p5 twin_flag [mirror,riposte,ring] walk 1: 68 events, hp 35.956, enemy 53, kept []
+== p5 twin_flag [mirror,riposte,ring] walk 1: 66 events, hp 37.0, enemy 53, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 art=ring cause_i=0 depth=0 dir=1 i=1 k=fire lap=0 order=1 src=ring step=0 tile=0 trigger=ignite
 depth=0 dir=1 i=2 k=pass lap=0 src=base step=1 tile=4
@@ -5594,7 +5593,7 @@ amount=4.0 depth=0 dir=1 hp_after=91.0 i=7 k=hit lap=0 src=base step=2 target=en
 depth=0 dir=1 i=8 k=pass lap=0 src=base step=3 tile=6
 base=3 cause=pass color=blue depth=0 dir=1 i=9 k=pop kept=false lap=0 nth=3 src=base step=3 temp=false tile=6 tile_pops=1
 amount=3 depth=0 dir=1 i=10 k=shield lap=0 src=base step=3 tile=6 total=3
-block=3 dealt=6.348 depth=0 dir=1 dmg=6.348 excess=0.0 i=11 k=strike lap=0 mult=1.0 redirect=enemy src=base step=3 tile=6 tile_color=blue
+block=3 dealt=6.0 depth=0 dir=1 dmg=6.0 excess=0.0 i=11 k=strike lap=0 mult=1.0 redirect=enemy src=base step=3 tile=6 tile_color=blue
 art=riposte cause_i=11 depth=0 dir=1 i=12 k=fire lap=0 order=2 src=riposte step=3 tile=6 trigger=strike
 amount=6.0 depth=0 dir=1 hp_after=85.0 i=13 k=hit lap=0 src=base step=3 target=enemy tile=6 via=reflect
 depth=0 dir=1 i=14 k=shield_break lap=0 left=0 src=base step=3 tile=6
@@ -5613,45 +5612,43 @@ amount=4.0 depth=0 dir=1 hp_after=73.0 i=26 k=hit lap=0 src=base step=7 target=e
 depth=0 dir=1 i=27 k=pass lap=0 src=base step=8 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=28 k=pop kept=false lap=0 nth=8 src=base step=8 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=29 k=shield lap=0 src=base step=8 tile=3 total=6
-block=6 dealt=0.348 depth=0 dir=1 dmg=6.348 excess=0.0 i=30 k=strike lap=0 redirect= src=base step=8 tile=3 tile_color=blue
-amount=0.348 depth=0 dir=1 hp_after=39.652 i=31 k=hit lap=0 src=base step=8 target=hero tile=3 via=strike
-depth=0 dir=1 i=32 k=shield_break lap=0 left=0 src=base step=8 tile=3
-depth=0 dir=1 i=33 k=reach_end lap=0 src=base step=8 tile=3
-art=mirror cause_i=33 depth=0 dir=1 i=34 k=fire lap=0 order=3 src=mirror step=8 tile=3 trigger=reach_end
-depth=0 dir=-1 i=35 k=bounce lap=1 src=base step=8 tile=3
-depth=0 dir=-1 i=36 k=pass lap=1 src=base step=9 tile=3
-base=3 cause=pass color=blue depth=0 dir=-1 i=37 k=pop kept=false lap=1 nth=9 src=base step=9 temp=false tile=3 tile_pops=2
-amount=3 depth=0 dir=-1 i=38 k=shield lap=1 src=base step=9 tile=3 total=3
-block=3 dealt=3.348 depth=0 dir=-1 dmg=6.348 excess=0.0 i=39 k=strike lap=1 redirect= src=base step=9 tile=3 tile_color=blue
-amount=3.348 depth=0 dir=-1 hp_after=36.304 i=40 k=hit lap=1 src=base step=9 target=hero tile=3 via=strike
-depth=0 dir=-1 i=41 k=shield_break lap=1 left=0 src=base step=9 tile=3
-depth=0 dir=-1 i=42 k=pass lap=1 src=base step=10 tile=2
-base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=43 k=pop kept=false lap=1 nth=10 src=base step=10 temp=false tile=2 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=69.0 i=44 k=hit lap=1 src=base step=10 target=enemy tile=2 via=pop
-depth=0 dir=-1 i=45 k=pass lap=1 src=base step=11 tile=1
-base=3 cause=pass color=blue depth=0 dir=-1 i=46 k=pop kept=false lap=1 nth=11 src=base step=11 temp=false tile=1 tile_pops=2
-amount=3 depth=0 dir=-1 i=47 k=shield lap=1 src=base step=11 tile=1 total=3
-depth=0 dir=-1 i=48 k=pass lap=1 src=base step=12 tile=0
-base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=49 k=pop kept=false lap=1 nth=12 src=base step=12 temp=false tile=0 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=65.0 i=50 k=hit lap=1 src=base step=12 target=enemy tile=0 via=pop
-depth=0 dir=-1 i=51 k=pass lap=1 src=base step=13 tile=7
-base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=52 k=pop kept=false lap=1 nth=13 src=base step=13 temp=false tile=7 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=61.0 i=53 k=hit lap=1 src=base step=13 target=enemy tile=7 via=pop
-depth=0 dir=-1 i=54 k=pass lap=1 src=base step=14 tile=6
-base=3 cause=pass color=blue depth=0 dir=-1 i=55 k=pop kept=false lap=1 nth=14 src=base step=14 temp=false tile=6 tile_pops=2
-amount=3 depth=0 dir=-1 i=56 k=shield lap=1 src=base step=14 tile=6 total=6
-block=6 dealt=0.348 depth=0 dir=-1 dmg=6.348 excess=0.0 i=57 k=strike lap=1 redirect= src=base step=14 tile=6 tile_color=blue
-amount=0.348 depth=0 dir=-1 hp_after=35.956 i=58 k=hit lap=1 src=base step=14 target=hero tile=6 via=strike
-depth=0 dir=-1 i=59 k=shield_break lap=1 left=0 src=base step=14 tile=6
-depth=0 dir=-1 i=60 k=pass lap=1 src=base step=15 tile=5
-base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=61 k=pop kept=false lap=1 nth=15 src=base step=15 temp=false tile=5 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=57.0 i=62 k=hit lap=1 src=base step=15 target=enemy tile=5 via=pop
-depth=0 dir=-1 i=63 k=pass lap=1 src=base step=16 tile=4
-base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=64 k=pop kept=false lap=1 nth=16 src=base step=16 temp=false tile=4 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=53.0 i=65 k=hit lap=1 src=base step=16 target=enemy tile=4 via=pop
-depth=0 dir=-1 i=66 k=reach_end lap=1 src=base step=16 tile=4
-depth=0 dir=-1 i=67 k=walk_end kept_tiles=[] lap=1 src=base step=16 tile=4
-== p5 drifter [mirror,riposte,ring] walk 1: 63 events, hp 33.478, enemy 49, kept []
+block=6 dealt=0.0 depth=0 dir=1 dmg=6.0 excess=0.0 i=30 k=strike lap=0 redirect= src=base step=8 tile=3 tile_color=blue
+depth=0 dir=1 i=31 k=shield_break lap=0 left=0 src=base step=8 tile=3
+depth=0 dir=1 i=32 k=reach_end lap=0 src=base step=8 tile=3
+art=mirror cause_i=32 depth=0 dir=1 i=33 k=fire lap=0 order=3 src=mirror step=8 tile=3 trigger=reach_end
+depth=0 dir=-1 i=34 k=bounce lap=1 src=base step=8 tile=3
+depth=0 dir=-1 i=35 k=pass lap=1 src=base step=9 tile=3
+base=3 cause=pass color=blue depth=0 dir=-1 i=36 k=pop kept=false lap=1 nth=9 src=base step=9 temp=false tile=3 tile_pops=2
+amount=3 depth=0 dir=-1 i=37 k=shield lap=1 src=base step=9 tile=3 total=3
+block=3 dealt=3.0 depth=0 dir=-1 dmg=6.0 excess=0.0 i=38 k=strike lap=1 redirect= src=base step=9 tile=3 tile_color=blue
+amount=3.0 depth=0 dir=-1 hp_after=37.0 i=39 k=hit lap=1 src=base step=9 target=hero tile=3 via=strike
+depth=0 dir=-1 i=40 k=shield_break lap=1 left=0 src=base step=9 tile=3
+depth=0 dir=-1 i=41 k=pass lap=1 src=base step=10 tile=2
+base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=42 k=pop kept=false lap=1 nth=10 src=base step=10 temp=false tile=2 tile_pops=2
+amount=4.0 depth=0 dir=-1 hp_after=69.0 i=43 k=hit lap=1 src=base step=10 target=enemy tile=2 via=pop
+depth=0 dir=-1 i=44 k=pass lap=1 src=base step=11 tile=1
+base=3 cause=pass color=blue depth=0 dir=-1 i=45 k=pop kept=false lap=1 nth=11 src=base step=11 temp=false tile=1 tile_pops=2
+amount=3 depth=0 dir=-1 i=46 k=shield lap=1 src=base step=11 tile=1 total=3
+depth=0 dir=-1 i=47 k=pass lap=1 src=base step=12 tile=0
+base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=48 k=pop kept=false lap=1 nth=12 src=base step=12 temp=false tile=0 tile_pops=2
+amount=4.0 depth=0 dir=-1 hp_after=65.0 i=49 k=hit lap=1 src=base step=12 target=enemy tile=0 via=pop
+depth=0 dir=-1 i=50 k=pass lap=1 src=base step=13 tile=7
+base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=51 k=pop kept=false lap=1 nth=13 src=base step=13 temp=false tile=7 tile_pops=2
+amount=4.0 depth=0 dir=-1 hp_after=61.0 i=52 k=hit lap=1 src=base step=13 target=enemy tile=7 via=pop
+depth=0 dir=-1 i=53 k=pass lap=1 src=base step=14 tile=6
+base=3 cause=pass color=blue depth=0 dir=-1 i=54 k=pop kept=false lap=1 nth=14 src=base step=14 temp=false tile=6 tile_pops=2
+amount=3 depth=0 dir=-1 i=55 k=shield lap=1 src=base step=14 tile=6 total=6
+block=6 dealt=0.0 depth=0 dir=-1 dmg=6.0 excess=0.0 i=56 k=strike lap=1 redirect= src=base step=14 tile=6 tile_color=blue
+depth=0 dir=-1 i=57 k=shield_break lap=1 left=0 src=base step=14 tile=6
+depth=0 dir=-1 i=58 k=pass lap=1 src=base step=15 tile=5
+base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=59 k=pop kept=false lap=1 nth=15 src=base step=15 temp=false tile=5 tile_pops=2
+amount=4.0 depth=0 dir=-1 hp_after=57.0 i=60 k=hit lap=1 src=base step=15 target=enemy tile=5 via=pop
+depth=0 dir=-1 i=61 k=pass lap=1 src=base step=16 tile=4
+base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=62 k=pop kept=false lap=1 nth=16 src=base step=16 temp=false tile=4 tile_pops=2
+amount=4.0 depth=0 dir=-1 hp_after=53.0 i=63 k=hit lap=1 src=base step=16 target=enemy tile=4 via=pop
+depth=0 dir=-1 i=64 k=reach_end lap=1 src=base step=16 tile=4
+depth=0 dir=-1 i=65 k=walk_end kept_tiles=[] lap=1 src=base step=16 tile=4
+== p5 drifter [mirror,riposte,ring] walk 1: 63 events, hp 36.5, enemy 51, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 art=ring cause_i=0 depth=0 dir=1 i=1 k=fire lap=0 order=1 src=ring step=0 tile=0 trigger=ignite
 depth=0 dir=1 i=2 k=pass lap=0 src=base step=1 tile=4
@@ -5678,44 +5675,44 @@ amount=4.0 depth=0 dir=1 hp_after=79.0 i=22 k=hit lap=0 src=base step=7 target=e
 depth=0 dir=1 i=23 k=pass lap=0 src=base step=8 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=24 k=pop kept=false lap=0 nth=8 src=base step=8 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=25 k=shield lap=0 src=base step=8 tile=3 total=9
-block=9 dealt=9.522 depth=0 dir=1 dmg=9.522 excess=0.0 i=26 k=strike lap=0 mult=1.0 redirect=enemy src=base step=8 tile=3 tile_color=blue
+block=9 dealt=7.5 depth=0 dir=1 dmg=7.5 excess=1.5 i=26 k=strike lap=0 mult=1.0 redirect=enemy src=base step=8 tile=3 tile_color=blue
 art=enemy cause_i=26 depth=0 dir=1 i=27 k=fire lap=0 order=2 src=enemy step=8 tile=3 trigger=strike
 art=riposte cause_i=26 depth=0 dir=1 i=28 k=fire lap=0 order=3 src=riposte step=8 tile=3 trigger=strike
-amount=10.0 depth=0 dir=1 hp_after=69.0 i=29 k=hit lap=0 src=base step=8 target=enemy tile=3 via=reflect
-depth=0 dir=1 i=30 k=shield_break lap=0 left=0 src=base step=8 tile=3
+amount=8.0 depth=0 dir=1 hp_after=71.0 i=29 k=hit lap=0 src=base step=8 target=enemy tile=3 via=reflect
+depth=0 dir=1 i=30 k=shield_break lap=0 left=1 src=base step=8 tile=3
 depth=0 dir=1 i=31 k=reach_end lap=0 src=base step=8 tile=3
 art=mirror cause_i=31 depth=0 dir=1 i=32 k=fire lap=0 order=4 src=mirror step=8 tile=3 trigger=reach_end
 depth=0 dir=-1 i=33 k=bounce lap=1 src=base step=8 tile=3
 depth=0 dir=-1 i=34 k=pass lap=1 src=base step=9 tile=3
 base=3 cause=pass color=blue depth=0 dir=-1 i=35 k=pop kept=false lap=1 nth=9 src=base step=9 temp=false tile=3 tile_pops=2
-amount=3 depth=0 dir=-1 i=36 k=shield lap=1 src=base step=9 tile=3 total=3
-block=3 dealt=6.522 depth=0 dir=-1 dmg=9.522 excess=0.0 i=37 k=strike lap=1 redirect= src=base step=9 tile=3 tile_color=blue
-amount=6.522 depth=0 dir=-1 hp_after=33.478 i=38 k=hit lap=1 src=base step=9 target=hero tile=3 via=strike
+amount=3 depth=0 dir=-1 i=36 k=shield lap=1 src=base step=9 tile=3 total=4
+block=4 dealt=3.5 depth=0 dir=-1 dmg=7.5 excess=0.0 i=37 k=strike lap=1 redirect= src=base step=9 tile=3 tile_color=blue
+amount=3.5 depth=0 dir=-1 hp_after=36.5 i=38 k=hit lap=1 src=base step=9 target=hero tile=3 via=strike
 depth=0 dir=-1 i=39 k=shield_break lap=1 left=0 src=base step=9 tile=3
 depth=0 dir=-1 i=40 k=pass lap=1 src=base step=10 tile=2
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=41 k=pop kept=false lap=1 nth=10 src=base step=10 temp=false tile=2 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=65.0 i=42 k=hit lap=1 src=base step=10 target=enemy tile=2 via=pop
+amount=4.0 depth=0 dir=-1 hp_after=67.0 i=42 k=hit lap=1 src=base step=10 target=enemy tile=2 via=pop
 depth=0 dir=-1 i=43 k=pass lap=1 src=base step=11 tile=1
 base=3 cause=pass color=blue depth=0 dir=-1 i=44 k=pop kept=false lap=1 nth=11 src=base step=11 temp=false tile=1 tile_pops=2
 amount=3 depth=0 dir=-1 i=45 k=shield lap=1 src=base step=11 tile=1 total=3
 depth=0 dir=-1 i=46 k=pass lap=1 src=base step=12 tile=0
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=47 k=pop kept=false lap=1 nth=12 src=base step=12 temp=false tile=0 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=61.0 i=48 k=hit lap=1 src=base step=12 target=enemy tile=0 via=pop
+amount=4.0 depth=0 dir=-1 hp_after=63.0 i=48 k=hit lap=1 src=base step=12 target=enemy tile=0 via=pop
 depth=0 dir=-1 i=49 k=pass lap=1 src=base step=13 tile=7
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=50 k=pop kept=false lap=1 nth=13 src=base step=13 temp=false tile=7 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=57.0 i=51 k=hit lap=1 src=base step=13 target=enemy tile=7 via=pop
+amount=4.0 depth=0 dir=-1 hp_after=59.0 i=51 k=hit lap=1 src=base step=13 target=enemy tile=7 via=pop
 depth=0 dir=-1 i=52 k=pass lap=1 src=base step=14 tile=6
 base=3 cause=pass color=blue depth=0 dir=-1 i=53 k=pop kept=false lap=1 nth=14 src=base step=14 temp=false tile=6 tile_pops=2
 amount=3 depth=0 dir=-1 i=54 k=shield lap=1 src=base step=14 tile=6 total=6
 depth=0 dir=-1 i=55 k=pass lap=1 src=base step=15 tile=5
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=56 k=pop kept=false lap=1 nth=15 src=base step=15 temp=false tile=5 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=53.0 i=57 k=hit lap=1 src=base step=15 target=enemy tile=5 via=pop
+amount=4.0 depth=0 dir=-1 hp_after=55.0 i=57 k=hit lap=1 src=base step=15 target=enemy tile=5 via=pop
 depth=0 dir=-1 i=58 k=pass lap=1 src=base step=16 tile=4
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=59 k=pop kept=false lap=1 nth=16 src=base step=16 temp=false tile=4 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=49.0 i=60 k=hit lap=1 src=base step=16 target=enemy tile=4 via=pop
+amount=4.0 depth=0 dir=-1 hp_after=51.0 i=60 k=hit lap=1 src=base step=16 target=enemy tile=4 via=pop
 depth=0 dir=-1 i=61 k=reach_end lap=1 src=base step=16 tile=4
 depth=0 dir=-1 i=62 k=walk_end kept_tiles=[] lap=1 src=base step=16 tile=4
-== p5 obsidian [mirror,riposte,ring] walk 1: 62 events, hp 32.42, enemy 54, kept []
+== p5 obsidian [mirror,riposte,ring] walk 1: 62 events, hp 33.0, enemy 54, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 art=ring cause_i=0 depth=0 dir=1 i=1 k=fire lap=0 order=1 src=ring step=0 tile=0 trigger=ignite
 depth=0 dir=1 i=2 k=pass lap=0 src=base step=1 tile=4
@@ -5742,7 +5739,7 @@ amount=4.0 depth=0 dir=1 hp_after=79.0 i=22 k=hit lap=0 src=base step=7 target=e
 depth=0 dir=1 i=23 k=pass lap=0 src=base step=8 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=24 k=pop kept=false lap=0 nth=8 src=base step=8 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=25 k=shield lap=0 src=base step=8 tile=3 total=9
-block=9 dealt=5.29 depth=0 dir=1 dmg=10.58 excess=0.0 i=26 k=strike lap=0 mult=1.0 redirect=enemy src=base step=8 tile=3 tile_color=blue
+block=9 dealt=5.0 depth=0 dir=1 dmg=10.0 excess=0.0 i=26 k=strike lap=0 mult=1.0 redirect=enemy src=base step=8 tile=3 tile_color=blue
 art=riposte cause_i=26 depth=0 dir=1 i=27 k=fire lap=0 order=2 src=riposte step=8 tile=3 trigger=strike
 amount=5.0 depth=0 dir=1 hp_after=74.0 i=28 k=hit lap=0 src=base step=8 target=enemy tile=3 via=reflect
 depth=0 dir=1 i=29 k=shield_break lap=0 left=0 src=base step=8 tile=3
@@ -5752,8 +5749,8 @@ depth=0 dir=-1 i=32 k=bounce lap=1 src=base step=8 tile=3
 depth=0 dir=-1 i=33 k=pass lap=1 src=base step=9 tile=3
 base=3 cause=pass color=blue depth=0 dir=-1 i=34 k=pop kept=false lap=1 nth=9 src=base step=9 temp=false tile=3 tile_pops=2
 amount=3 depth=0 dir=-1 i=35 k=shield lap=1 src=base step=9 tile=3 total=3
-block=3 dealt=7.58 depth=0 dir=-1 dmg=10.58 excess=0.0 i=36 k=strike lap=1 redirect= src=base step=9 tile=3 tile_color=blue
-amount=7.58 depth=0 dir=-1 hp_after=32.42 i=37 k=hit lap=1 src=base step=9 target=hero tile=3 via=strike
+block=3 dealt=7.0 depth=0 dir=-1 dmg=10.0 excess=0.0 i=36 k=strike lap=1 redirect= src=base step=9 tile=3 tile_color=blue
+amount=7.0 depth=0 dir=-1 hp_after=33.0 i=37 k=hit lap=1 src=base step=9 target=hero tile=3 via=strike
 depth=0 dir=-1 i=38 k=shield_break lap=1 left=0 src=base step=9 tile=3
 depth=0 dir=-1 i=39 k=pass lap=1 src=base step=10 tile=2
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=40 k=pop kept=false lap=1 nth=10 src=base step=10 temp=false tile=2 tile_pops=2
@@ -5778,7 +5775,7 @@ base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=58 k=pop kept=false lap=
 amount=4.0 depth=0 dir=-1 hp_after=54.0 i=59 k=hit lap=1 src=base step=16 target=enemy tile=4 via=pop
 depth=0 dir=-1 i=60 k=reach_end lap=1 src=base step=16 tile=4
 depth=0 dir=-1 i=61 k=walk_end kept_tiles=[] lap=1 src=base step=16 tile=4
-== p5 smoke [mirror,riposte,ring] walk 1: 62 events, hp 32.42, enemy 48, kept []
+== p5 smoke [mirror,riposte,ring] walk 1: 62 events, hp 33.0, enemy 49, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 art=ring cause_i=0 depth=0 dir=1 i=1 k=fire lap=0 order=1 src=ring step=0 tile=0 trigger=ignite
 depth=0 dir=1 i=2 k=pass lap=0 src=base step=1 tile=4
@@ -5805,9 +5802,9 @@ amount=4.0 depth=0 dir=1 hp_after=79.0 i=22 k=hit lap=0 src=base step=7 target=e
 depth=0 dir=1 i=23 k=pass lap=0 src=base step=8 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=24 k=pop kept=false lap=0 nth=8 src=base step=8 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=25 k=shield lap=0 src=base step=8 tile=3 total=9
-block=9 dealt=10.58 depth=0 dir=1 dmg=10.58 excess=0.0 i=26 k=strike lap=0 mult=1.0 redirect=enemy src=base step=8 tile=3 tile_color=blue
+block=9 dealt=10.0 depth=0 dir=1 dmg=10.0 excess=0.0 i=26 k=strike lap=0 mult=1.0 redirect=enemy src=base step=8 tile=3 tile_color=blue
 art=riposte cause_i=26 depth=0 dir=1 i=27 k=fire lap=0 order=2 src=riposte step=8 tile=3 trigger=strike
-amount=11.0 depth=0 dir=1 hp_after=68.0 i=28 k=hit lap=0 src=base step=8 target=enemy tile=3 via=reflect
+amount=10.0 depth=0 dir=1 hp_after=69.0 i=28 k=hit lap=0 src=base step=8 target=enemy tile=3 via=reflect
 depth=0 dir=1 i=29 k=shield_break lap=0 left=0 src=base step=8 tile=3
 depth=0 dir=1 i=30 k=reach_end lap=0 src=base step=8 tile=3
 art=mirror cause_i=30 depth=0 dir=1 i=31 k=fire lap=0 order=3 src=mirror step=8 tile=3 trigger=reach_end
@@ -5815,33 +5812,33 @@ depth=0 dir=-1 i=32 k=bounce lap=1 src=base step=8 tile=3
 depth=0 dir=-1 i=33 k=pass lap=1 src=base step=9 tile=3
 base=3 cause=pass color=blue depth=0 dir=-1 i=34 k=pop kept=false lap=1 nth=9 src=base step=9 temp=false tile=3 tile_pops=2
 amount=3 depth=0 dir=-1 i=35 k=shield lap=1 src=base step=9 tile=3 total=3
-block=3 dealt=7.58 depth=0 dir=-1 dmg=10.58 excess=0.0 i=36 k=strike lap=1 redirect= src=base step=9 tile=3 tile_color=blue
-amount=7.58 depth=0 dir=-1 hp_after=32.42 i=37 k=hit lap=1 src=base step=9 target=hero tile=3 via=strike
+block=3 dealt=7.0 depth=0 dir=-1 dmg=10.0 excess=0.0 i=36 k=strike lap=1 redirect= src=base step=9 tile=3 tile_color=blue
+amount=7.0 depth=0 dir=-1 hp_after=33.0 i=37 k=hit lap=1 src=base step=9 target=hero tile=3 via=strike
 depth=0 dir=-1 i=38 k=shield_break lap=1 left=0 src=base step=9 tile=3
 depth=0 dir=-1 i=39 k=pass lap=1 src=base step=10 tile=2
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=40 k=pop kept=false lap=1 nth=10 src=base step=10 temp=false tile=2 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=64.0 i=41 k=hit lap=1 src=base step=10 target=enemy tile=2 via=pop
+amount=4.0 depth=0 dir=-1 hp_after=65.0 i=41 k=hit lap=1 src=base step=10 target=enemy tile=2 via=pop
 depth=0 dir=-1 i=42 k=pass lap=1 src=base step=11 tile=1
 base=3 cause=pass color=blue depth=0 dir=-1 i=43 k=pop kept=false lap=1 nth=11 src=base step=11 temp=false tile=1 tile_pops=2
 amount=3 depth=0 dir=-1 i=44 k=shield lap=1 src=base step=11 tile=1 total=3
 depth=0 dir=-1 i=45 k=pass lap=1 src=base step=12 tile=0
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=46 k=pop kept=false lap=1 nth=12 src=base step=12 temp=false tile=0 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=60.0 i=47 k=hit lap=1 src=base step=12 target=enemy tile=0 via=pop
+amount=4.0 depth=0 dir=-1 hp_after=61.0 i=47 k=hit lap=1 src=base step=12 target=enemy tile=0 via=pop
 depth=0 dir=-1 i=48 k=pass lap=1 src=base step=13 tile=7
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=49 k=pop kept=false lap=1 nth=13 src=base step=13 temp=false tile=7 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=56.0 i=50 k=hit lap=1 src=base step=13 target=enemy tile=7 via=pop
+amount=4.0 depth=0 dir=-1 hp_after=57.0 i=50 k=hit lap=1 src=base step=13 target=enemy tile=7 via=pop
 depth=0 dir=-1 i=51 k=pass lap=1 src=base step=14 tile=6
 base=3 cause=pass color=blue depth=0 dir=-1 i=52 k=pop kept=false lap=1 nth=14 src=base step=14 temp=false tile=6 tile_pops=2
 amount=3 depth=0 dir=-1 i=53 k=shield lap=1 src=base step=14 tile=6 total=6
 depth=0 dir=-1 i=54 k=pass lap=1 src=base step=15 tile=5
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=55 k=pop kept=false lap=1 nth=15 src=base step=15 temp=false tile=5 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=52.0 i=56 k=hit lap=1 src=base step=15 target=enemy tile=5 via=pop
+amount=4.0 depth=0 dir=-1 hp_after=53.0 i=56 k=hit lap=1 src=base step=15 target=enemy tile=5 via=pop
 depth=0 dir=-1 i=57 k=pass lap=1 src=base step=16 tile=4
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=58 k=pop kept=false lap=1 nth=16 src=base step=16 temp=false tile=4 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=48.0 i=59 k=hit lap=1 src=base step=16 target=enemy tile=4 via=pop
+amount=4.0 depth=0 dir=-1 hp_after=49.0 i=59 k=hit lap=1 src=base step=16 target=enemy tile=4 via=pop
 depth=0 dir=-1 i=60 k=reach_end lap=1 src=base step=16 tile=4
 depth=0 dir=-1 i=61 k=walk_end kept_tiles=[] lap=1 src=base step=16 tile=4
-== p5 bulwark [mirror,riposte,ring] walk 1: 60 events, hp 32.42, enemy 56, kept []
+== p5 bulwark [mirror,riposte,ring] walk 1: 60 events, hp 33.0, enemy 57, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 art=ring cause_i=0 depth=0 dir=1 i=1 k=fire lap=0 order=1 src=ring step=0 tile=0 trigger=ignite
 depth=0 dir=1 i=2 k=pass lap=0 src=base step=1 tile=4
@@ -5866,9 +5863,9 @@ amount=4.0 depth=0 dir=1 hp_after=87.0 i=20 k=hit lap=0 src=base step=7 target=e
 depth=0 dir=1 i=21 k=pass lap=0 src=base step=8 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=22 k=pop kept=false lap=0 nth=8 src=base step=8 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=23 k=shield lap=0 src=base step=8 tile=3 total=9
-block=9 dealt=10.58 depth=0 dir=1 dmg=10.58 excess=0.0 i=24 k=strike lap=0 mult=1.0 redirect=enemy src=base step=8 tile=3 tile_color=blue
+block=9 dealt=10.0 depth=0 dir=1 dmg=10.0 excess=0.0 i=24 k=strike lap=0 mult=1.0 redirect=enemy src=base step=8 tile=3 tile_color=blue
 art=riposte cause_i=24 depth=0 dir=1 i=25 k=fire lap=0 order=2 src=riposte step=8 tile=3 trigger=strike
-amount=11.0 depth=0 dir=1 hp_after=76.0 i=26 k=hit lap=0 src=base step=8 target=enemy tile=3 via=reflect
+amount=10.0 depth=0 dir=1 hp_after=77.0 i=26 k=hit lap=0 src=base step=8 target=enemy tile=3 via=reflect
 depth=0 dir=1 i=27 k=shield_break lap=0 left=0 src=base step=8 tile=3
 depth=0 dir=1 i=28 k=reach_end lap=0 src=base step=8 tile=3
 art=mirror cause_i=28 depth=0 dir=1 i=29 k=fire lap=0 order=3 src=mirror step=8 tile=3 trigger=reach_end
@@ -5876,33 +5873,33 @@ depth=0 dir=-1 i=30 k=bounce lap=1 src=base step=8 tile=3
 depth=0 dir=-1 i=31 k=pass lap=1 src=base step=9 tile=3
 base=3 cause=pass color=blue depth=0 dir=-1 i=32 k=pop kept=false lap=1 nth=9 src=base step=9 temp=false tile=3 tile_pops=2
 amount=3 depth=0 dir=-1 i=33 k=shield lap=1 src=base step=9 tile=3 total=3
-block=3 dealt=7.58 depth=0 dir=-1 dmg=10.58 excess=0.0 i=34 k=strike lap=1 redirect= src=base step=9 tile=3 tile_color=blue
-amount=7.58 depth=0 dir=-1 hp_after=32.42 i=35 k=hit lap=1 src=base step=9 target=hero tile=3 via=strike
+block=3 dealt=7.0 depth=0 dir=-1 dmg=10.0 excess=0.0 i=34 k=strike lap=1 redirect= src=base step=9 tile=3 tile_color=blue
+amount=7.0 depth=0 dir=-1 hp_after=33.0 i=35 k=hit lap=1 src=base step=9 target=hero tile=3 via=strike
 depth=0 dir=-1 i=36 k=shield_break lap=1 left=0 src=base step=9 tile=3
 depth=0 dir=-1 i=37 k=pass lap=1 src=base step=10 tile=2
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=38 k=pop kept=false lap=1 nth=10 src=base step=10 temp=false tile=2 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=72.0 i=39 k=hit lap=1 src=base step=10 target=enemy tile=2 via=pop
+amount=4.0 depth=0 dir=-1 hp_after=73.0 i=39 k=hit lap=1 src=base step=10 target=enemy tile=2 via=pop
 depth=0 dir=-1 i=40 k=pass lap=1 src=base step=11 tile=1
 base=3 cause=pass color=blue depth=0 dir=-1 i=41 k=pop kept=false lap=1 nth=11 src=base step=11 temp=false tile=1 tile_pops=2
 amount=3 depth=0 dir=-1 i=42 k=shield lap=1 src=base step=11 tile=1 total=3
 depth=0 dir=-1 i=43 k=pass lap=1 src=base step=12 tile=0
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=44 k=pop kept=false lap=1 nth=12 src=base step=12 temp=false tile=0 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=68.0 i=45 k=hit lap=1 src=base step=12 target=enemy tile=0 via=pop
+amount=4.0 depth=0 dir=-1 hp_after=69.0 i=45 k=hit lap=1 src=base step=12 target=enemy tile=0 via=pop
 depth=0 dir=-1 i=46 k=pass lap=1 src=base step=13 tile=7
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=47 k=pop kept=false lap=1 nth=13 src=base step=13 temp=false tile=7 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=64.0 i=48 k=hit lap=1 src=base step=13 target=enemy tile=7 via=pop
+amount=4.0 depth=0 dir=-1 hp_after=65.0 i=48 k=hit lap=1 src=base step=13 target=enemy tile=7 via=pop
 depth=0 dir=-1 i=49 k=pass lap=1 src=base step=14 tile=6
 base=3 cause=pass color=blue depth=0 dir=-1 i=50 k=pop kept=false lap=1 nth=14 src=base step=14 temp=false tile=6 tile_pops=2
 amount=3 depth=0 dir=-1 i=51 k=shield lap=1 src=base step=14 tile=6 total=6
 depth=0 dir=-1 i=52 k=pass lap=1 src=base step=15 tile=5
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=53 k=pop kept=false lap=1 nth=15 src=base step=15 temp=false tile=5 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=60.0 i=54 k=hit lap=1 src=base step=15 target=enemy tile=5 via=pop
+amount=4.0 depth=0 dir=-1 hp_after=61.0 i=54 k=hit lap=1 src=base step=15 target=enemy tile=5 via=pop
 depth=0 dir=-1 i=55 k=pass lap=1 src=base step=16 tile=4
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=56 k=pop kept=false lap=1 nth=16 src=base step=16 temp=false tile=4 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=56.0 i=57 k=hit lap=1 src=base step=16 target=enemy tile=4 via=pop
+amount=4.0 depth=0 dir=-1 hp_after=57.0 i=57 k=hit lap=1 src=base step=16 target=enemy tile=4 via=pop
 depth=0 dir=-1 i=58 k=reach_end lap=1 src=base step=16 tile=4
 depth=0 dir=-1 i=59 k=walk_end kept_tiles=[] lap=1 src=base step=16 tile=4
-== p5 twin_flag [push,ring] walk 1: 36 events, hp 36.304, enemy 79, kept []
+== p5 twin_flag [push,ring] walk 1: 35 events, hp 37.0, enemy 79, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 art=ring cause_i=0 depth=0 dir=1 i=1 k=fire lap=0 order=1 src=ring step=0 tile=0 trigger=ignite
 depth=0 dir=1 i=2 k=pass lap=0 src=base step=1 tile=4
@@ -5915,8 +5912,8 @@ depth=0 dir=1 i=8 k=pass lap=0 src=base step=3 tile=6
 base=3 cause=pass color=blue depth=0 dir=1 i=9 k=pop kept=false lap=0 nth=3 src=base step=3 temp=false tile=6 tile_pops=1
 amount=3 depth=0 dir=1 i=10 k=shield lap=0 src=base step=3 tile=6 total=3
 art=push cause_i=9 depth=0 dir=1 i=11 k=fire lap=0 order=2 src=push step=3 tile=6 trigger=pop
-block=3 dealt=3.348 depth=0 dir=1 dmg=6.348 excess=0.0 i=12 k=strike lap=0 redirect= src=base step=3 tile=6 tile_color=blue
-amount=3.348 depth=0 dir=1 hp_after=36.652 i=13 k=hit lap=0 src=base step=3 target=hero tile=6 via=strike
+block=3 dealt=3.0 depth=0 dir=1 dmg=6.0 excess=0.0 i=12 k=strike lap=0 redirect= src=base step=3 tile=6 tile_color=blue
+amount=3.0 depth=0 dir=1 hp_after=37.0 i=13 k=hit lap=0 src=base step=3 target=hero tile=6 via=strike
 depth=0 dir=1 i=14 k=shield_break lap=0 left=0 src=base step=3 tile=6
 depth=0 dir=1 i=15 k=pass lap=0 src=base step=4 tile=7
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=16 k=pop kept=false lap=0 nth=4 src=base step=4 temp=false tile=7 tile_pops=1
@@ -5934,12 +5931,11 @@ amount=4.0 depth=0 dir=1 hp_after=79.0 i=27 k=hit lap=0 src=base step=7 target=e
 depth=0 dir=1 i=28 k=pass lap=0 src=base step=8 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=29 k=pop kept=false lap=0 nth=8 src=base step=8 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=30 k=shield lap=0 src=base step=8 tile=3 total=6
-block=6 dealt=0.348 depth=0 dir=1 dmg=6.348 excess=0.0 i=31 k=strike lap=0 redirect= src=base step=8 tile=3 tile_color=blue
-amount=0.348 depth=0 dir=1 hp_after=36.304 i=32 k=hit lap=0 src=base step=8 target=hero tile=3 via=strike
-depth=0 dir=1 i=33 k=shield_break lap=0 left=0 src=base step=8 tile=3
-depth=0 dir=1 i=34 k=reach_end lap=0 src=base step=8 tile=3
-depth=0 dir=1 i=35 k=walk_end kept_tiles=[] lap=0 src=base step=8 tile=3
-== p5 drifter [push,ring] walk 1: 34 events, hp 39.478, enemy 79, kept []
+block=6 dealt=0.0 depth=0 dir=1 dmg=6.0 excess=0.0 i=31 k=strike lap=0 redirect= src=base step=8 tile=3 tile_color=blue
+depth=0 dir=1 i=32 k=shield_break lap=0 left=0 src=base step=8 tile=3
+depth=0 dir=1 i=33 k=reach_end lap=0 src=base step=8 tile=3
+depth=0 dir=1 i=34 k=walk_end kept_tiles=[] lap=0 src=base step=8 tile=3
+== p5 drifter [push,ring] walk 1: 33 events, hp 40.0, enemy 79, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 art=ring cause_i=0 depth=0 dir=1 i=1 k=fire lap=0 order=1 src=ring step=0 tile=0 trigger=ignite
 depth=0 dir=1 i=2 k=pass lap=0 src=base step=1 tile=4
@@ -5968,13 +5964,12 @@ amount=4.0 depth=0 dir=1 hp_after=79.0 i=24 k=hit lap=0 src=base step=7 target=e
 depth=0 dir=1 i=25 k=pass lap=0 src=base step=8 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=26 k=pop kept=false lap=0 nth=8 src=base step=8 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=27 k=shield lap=0 src=base step=8 tile=3 total=9
-block=9 dealt=0.522 depth=0 dir=1 dmg=9.522 excess=0.0 i=28 k=strike lap=0 redirect= src=base step=8 tile=3 tile_color=blue
+block=9 dealt=0.0 depth=0 dir=1 dmg=7.5 excess=1.5 i=28 k=strike lap=0 redirect= src=base step=8 tile=3 tile_color=blue
 art=enemy cause_i=28 depth=0 dir=1 i=29 k=fire lap=0 order=4 src=enemy step=8 tile=3 trigger=strike
-amount=0.522 depth=0 dir=1 hp_after=39.478 i=30 k=hit lap=0 src=base step=8 target=hero tile=3 via=strike
-depth=0 dir=1 i=31 k=shield_break lap=0 left=0 src=base step=8 tile=3
-depth=0 dir=1 i=32 k=reach_end lap=0 src=base step=8 tile=3
-depth=0 dir=1 i=33 k=walk_end kept_tiles=[] lap=0 src=base step=8 tile=3
-== p5 obsidian [push,ring] walk 1: 33 events, hp 38.42, enemy 79, kept []
+depth=0 dir=1 i=30 k=shield_break lap=0 left=1 src=base step=8 tile=3
+depth=0 dir=1 i=31 k=reach_end lap=0 src=base step=8 tile=3
+depth=0 dir=1 i=32 k=walk_end kept_tiles=[] lap=0 src=base step=8 tile=3
+== p5 obsidian [push,ring] walk 1: 33 events, hp 39.0, enemy 79, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 art=ring cause_i=0 depth=0 dir=1 i=1 k=fire lap=0 order=1 src=ring step=0 tile=0 trigger=ignite
 depth=0 dir=1 i=2 k=pass lap=0 src=base step=1 tile=4
@@ -6003,12 +5998,12 @@ amount=4.0 depth=0 dir=1 hp_after=79.0 i=24 k=hit lap=0 src=base step=7 target=e
 depth=0 dir=1 i=25 k=pass lap=0 src=base step=8 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=26 k=pop kept=false lap=0 nth=8 src=base step=8 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=27 k=shield lap=0 src=base step=8 tile=3 total=9
-block=9 dealt=1.58 depth=0 dir=1 dmg=10.58 excess=0.0 i=28 k=strike lap=0 redirect= src=base step=8 tile=3 tile_color=blue
-amount=1.58 depth=0 dir=1 hp_after=38.42 i=29 k=hit lap=0 src=base step=8 target=hero tile=3 via=strike
+block=9 dealt=1.0 depth=0 dir=1 dmg=10.0 excess=0.0 i=28 k=strike lap=0 redirect= src=base step=8 tile=3 tile_color=blue
+amount=1.0 depth=0 dir=1 hp_after=39.0 i=29 k=hit lap=0 src=base step=8 target=hero tile=3 via=strike
 depth=0 dir=1 i=30 k=shield_break lap=0 left=0 src=base step=8 tile=3
 depth=0 dir=1 i=31 k=reach_end lap=0 src=base step=8 tile=3
 depth=0 dir=1 i=32 k=walk_end kept_tiles=[] lap=0 src=base step=8 tile=3
-== p5 smoke [push,ring] walk 1: 33 events, hp 38.42, enemy 79, kept []
+== p5 smoke [push,ring] walk 1: 33 events, hp 39.0, enemy 79, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 art=ring cause_i=0 depth=0 dir=1 i=1 k=fire lap=0 order=1 src=ring step=0 tile=0 trigger=ignite
 depth=0 dir=1 i=2 k=pass lap=0 src=base step=1 tile=4
@@ -6037,12 +6032,12 @@ amount=4.0 depth=0 dir=1 hp_after=79.0 i=24 k=hit lap=0 src=base step=7 target=e
 depth=0 dir=1 i=25 k=pass lap=0 src=base step=8 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=26 k=pop kept=false lap=0 nth=8 src=base step=8 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=27 k=shield lap=0 src=base step=8 tile=3 total=9
-block=9 dealt=1.58 depth=0 dir=1 dmg=10.58 excess=0.0 i=28 k=strike lap=0 redirect= src=base step=8 tile=3 tile_color=blue
-amount=1.58 depth=0 dir=1 hp_after=38.42 i=29 k=hit lap=0 src=base step=8 target=hero tile=3 via=strike
+block=9 dealt=1.0 depth=0 dir=1 dmg=10.0 excess=0.0 i=28 k=strike lap=0 redirect= src=base step=8 tile=3 tile_color=blue
+amount=1.0 depth=0 dir=1 hp_after=39.0 i=29 k=hit lap=0 src=base step=8 target=hero tile=3 via=strike
 depth=0 dir=1 i=30 k=shield_break lap=0 left=0 src=base step=8 tile=3
 depth=0 dir=1 i=31 k=reach_end lap=0 src=base step=8 tile=3
 depth=0 dir=1 i=32 k=walk_end kept_tiles=[] lap=0 src=base step=8 tile=3
-== p5 bulwark [push,ring] walk 1: 31 events, hp 38.42, enemy 87, kept []
+== p5 bulwark [push,ring] walk 1: 31 events, hp 39.0, enemy 87, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 art=ring cause_i=0 depth=0 dir=1 i=1 k=fire lap=0 order=1 src=ring step=0 tile=0 trigger=ignite
 depth=0 dir=1 i=2 k=pass lap=0 src=base step=1 tile=4
@@ -6069,12 +6064,12 @@ amount=4.0 depth=0 dir=1 hp_after=87.0 i=22 k=hit lap=0 src=base step=7 target=e
 depth=0 dir=1 i=23 k=pass lap=0 src=base step=8 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=24 k=pop kept=false lap=0 nth=8 src=base step=8 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=25 k=shield lap=0 src=base step=8 tile=3 total=9
-block=9 dealt=1.58 depth=0 dir=1 dmg=10.58 excess=0.0 i=26 k=strike lap=0 redirect= src=base step=8 tile=3 tile_color=blue
-amount=1.58 depth=0 dir=1 hp_after=38.42 i=27 k=hit lap=0 src=base step=8 target=hero tile=3 via=strike
+block=9 dealt=1.0 depth=0 dir=1 dmg=10.0 excess=0.0 i=26 k=strike lap=0 redirect= src=base step=8 tile=3 tile_color=blue
+amount=1.0 depth=0 dir=1 hp_after=39.0 i=27 k=hit lap=0 src=base step=8 target=hero tile=3 via=strike
 depth=0 dir=1 i=28 k=shield_break lap=0 left=0 src=base step=8 tile=3
 depth=0 dir=1 i=29 k=reach_end lap=0 src=base step=8 tile=3
 depth=0 dir=1 i=30 k=walk_end kept_tiles=[] lap=0 src=base step=8 tile=3
-== p5 twin_flag [push,mirror] walk 1: 71 events, hp 26.608, enemy 59, kept []
+== p5 twin_flag [push,mirror] walk 1: 70 events, hp 28.0, enemy 59, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=2 k=pop kept=false lap=0 nth=1 src=base step=1 temp=false tile=0 tile_pops=1
@@ -6098,55 +6093,54 @@ amount=4.0 depth=0 dir=1 hp_after=87.0 i=19 k=hit lap=0 src=base step=5 target=e
 depth=0 dir=1 i=20 k=pass lap=0 src=base step=6 tile=5
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=21 k=pop kept=false lap=0 nth=6 src=base step=6 temp=false tile=5 tile_pops=1
 amount=4.0 depth=0 dir=1 hp_after=83.0 i=22 k=hit lap=0 src=base step=6 target=enemy tile=5 via=pop
-block=6 dealt=0.348 depth=0 dir=1 dmg=6.348 excess=0.0 i=23 k=strike lap=0 redirect= src=base step=6 tile=5 tile_color=red
-amount=0.348 depth=0 dir=1 hp_after=39.652 i=24 k=hit lap=0 src=base step=6 target=hero tile=5 via=strike
-depth=0 dir=1 i=25 k=shield_break lap=0 left=0 src=base step=6 tile=5
-depth=0 dir=1 i=26 k=pass lap=0 src=base step=7 tile=6
-base=3 cause=pass color=blue depth=0 dir=1 i=27 k=pop kept=false lap=0 nth=7 src=base step=7 temp=false tile=6 tile_pops=1
-amount=3 depth=0 dir=1 i=28 k=shield lap=0 src=base step=7 tile=6 total=3
-block=3 dealt=3.348 depth=0 dir=1 dmg=6.348 excess=0.0 i=29 k=strike lap=0 redirect= src=base step=7 tile=6 tile_color=blue
-amount=3.348 depth=0 dir=1 hp_after=36.304 i=30 k=hit lap=0 src=base step=7 target=hero tile=6 via=strike
-depth=0 dir=1 i=31 k=shield_break lap=0 left=0 src=base step=7 tile=6
-depth=0 dir=1 i=32 k=pass lap=0 src=base step=8 tile=7
-base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=33 k=pop kept=false lap=0 nth=8 src=base step=8 temp=false tile=7 tile_pops=1
-amount=4.0 depth=0 dir=1 hp_after=79.0 i=34 k=hit lap=0 src=base step=8 target=enemy tile=7 via=pop
-depth=0 dir=1 i=35 k=reach_end lap=0 src=base step=8 tile=7
-art=mirror cause_i=35 depth=0 dir=1 i=36 k=fire lap=0 order=3 src=mirror step=8 tile=7 trigger=reach_end
-depth=0 dir=-1 i=37 k=bounce lap=1 src=base step=8 tile=7
-depth=0 dir=-1 i=38 k=pass lap=1 src=base step=9 tile=7
-base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=39 k=pop kept=false lap=1 nth=9 src=base step=9 temp=false tile=7 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=75.0 i=40 k=hit lap=1 src=base step=9 target=enemy tile=7 via=pop
-depth=0 dir=-1 i=41 k=pass lap=1 src=base step=10 tile=6
-base=3 cause=pass color=blue depth=0 dir=-1 i=42 k=pop kept=false lap=1 nth=10 src=base step=10 temp=false tile=6 tile_pops=2
-amount=3 depth=0 dir=-1 i=43 k=shield lap=1 src=base step=10 tile=6 total=3
-art=push cause_i=42 depth=0 dir=-1 i=44 k=fire lap=1 order=4 src=push step=10 tile=6 trigger=pop
-block=3 dealt=3.348 depth=0 dir=-1 dmg=6.348 excess=0.0 i=45 k=strike lap=1 redirect= src=base step=10 tile=6 tile_color=blue
-amount=3.348 depth=0 dir=-1 hp_after=32.956 i=46 k=hit lap=1 src=base step=10 target=hero tile=6 via=strike
-depth=0 dir=-1 i=47 k=shield_break lap=1 left=0 src=base step=10 tile=6
-depth=0 dir=-1 i=48 k=pass lap=1 src=base step=11 tile=5
-base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=49 k=pop kept=false lap=1 nth=11 src=base step=11 temp=false tile=5 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=71.0 i=50 k=hit lap=1 src=base step=11 target=enemy tile=5 via=pop
-block=0 dealt=6.348 depth=0 dir=-1 dmg=6.348 excess=0.0 i=51 k=strike lap=1 redirect= src=base step=11 tile=5 tile_color=red
-amount=6.348 depth=0 dir=-1 hp_after=26.608 i=52 k=hit lap=1 src=base step=11 target=hero tile=5 via=strike
-depth=0 dir=-1 i=53 k=shield_break lap=1 left=0 src=base step=11 tile=5
-depth=0 dir=-1 i=54 k=pass lap=1 src=base step=12 tile=4
-base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=55 k=pop kept=false lap=1 nth=12 src=base step=12 temp=false tile=4 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=67.0 i=56 k=hit lap=1 src=base step=12 target=enemy tile=4 via=pop
-depth=0 dir=-1 i=57 k=pass lap=1 src=base step=13 tile=3
-base=3 cause=pass color=blue depth=0 dir=-1 i=58 k=pop kept=false lap=1 nth=13 src=base step=13 temp=false tile=3 tile_pops=2
-amount=3 depth=0 dir=-1 i=59 k=shield lap=1 src=base step=13 tile=3 total=3
-depth=0 dir=-1 i=60 k=pass lap=1 src=base step=14 tile=2
-base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=61 k=pop kept=false lap=1 nth=14 src=base step=14 temp=false tile=2 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=63.0 i=62 k=hit lap=1 src=base step=14 target=enemy tile=2 via=pop
-depth=0 dir=-1 i=63 k=pass lap=1 src=base step=15 tile=1
-base=3 cause=pass color=blue depth=0 dir=-1 i=64 k=pop kept=false lap=1 nth=15 src=base step=15 temp=false tile=1 tile_pops=2
-amount=3 depth=0 dir=-1 i=65 k=shield lap=1 src=base step=15 tile=1 total=6
-depth=0 dir=-1 i=66 k=pass lap=1 src=base step=16 tile=0
-base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=67 k=pop kept=false lap=1 nth=16 src=base step=16 temp=false tile=0 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=59.0 i=68 k=hit lap=1 src=base step=16 target=enemy tile=0 via=pop
-depth=0 dir=-1 i=69 k=reach_end lap=1 src=base step=16 tile=0
-depth=0 dir=-1 i=70 k=walk_end kept_tiles=[] lap=1 src=base step=16 tile=0
-== p5 drifter [push,mirror] walk 1: 67 events, hp 23.434, enemy 59, kept []
+block=6 dealt=0.0 depth=0 dir=1 dmg=6.0 excess=0.0 i=23 k=strike lap=0 redirect= src=base step=6 tile=5 tile_color=red
+depth=0 dir=1 i=24 k=shield_break lap=0 left=0 src=base step=6 tile=5
+depth=0 dir=1 i=25 k=pass lap=0 src=base step=7 tile=6
+base=3 cause=pass color=blue depth=0 dir=1 i=26 k=pop kept=false lap=0 nth=7 src=base step=7 temp=false tile=6 tile_pops=1
+amount=3 depth=0 dir=1 i=27 k=shield lap=0 src=base step=7 tile=6 total=3
+block=3 dealt=3.0 depth=0 dir=1 dmg=6.0 excess=0.0 i=28 k=strike lap=0 redirect= src=base step=7 tile=6 tile_color=blue
+amount=3.0 depth=0 dir=1 hp_after=37.0 i=29 k=hit lap=0 src=base step=7 target=hero tile=6 via=strike
+depth=0 dir=1 i=30 k=shield_break lap=0 left=0 src=base step=7 tile=6
+depth=0 dir=1 i=31 k=pass lap=0 src=base step=8 tile=7
+base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=32 k=pop kept=false lap=0 nth=8 src=base step=8 temp=false tile=7 tile_pops=1
+amount=4.0 depth=0 dir=1 hp_after=79.0 i=33 k=hit lap=0 src=base step=8 target=enemy tile=7 via=pop
+depth=0 dir=1 i=34 k=reach_end lap=0 src=base step=8 tile=7
+art=mirror cause_i=34 depth=0 dir=1 i=35 k=fire lap=0 order=3 src=mirror step=8 tile=7 trigger=reach_end
+depth=0 dir=-1 i=36 k=bounce lap=1 src=base step=8 tile=7
+depth=0 dir=-1 i=37 k=pass lap=1 src=base step=9 tile=7
+base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=38 k=pop kept=false lap=1 nth=9 src=base step=9 temp=false tile=7 tile_pops=2
+amount=4.0 depth=0 dir=-1 hp_after=75.0 i=39 k=hit lap=1 src=base step=9 target=enemy tile=7 via=pop
+depth=0 dir=-1 i=40 k=pass lap=1 src=base step=10 tile=6
+base=3 cause=pass color=blue depth=0 dir=-1 i=41 k=pop kept=false lap=1 nth=10 src=base step=10 temp=false tile=6 tile_pops=2
+amount=3 depth=0 dir=-1 i=42 k=shield lap=1 src=base step=10 tile=6 total=3
+art=push cause_i=41 depth=0 dir=-1 i=43 k=fire lap=1 order=4 src=push step=10 tile=6 trigger=pop
+block=3 dealt=3.0 depth=0 dir=-1 dmg=6.0 excess=0.0 i=44 k=strike lap=1 redirect= src=base step=10 tile=6 tile_color=blue
+amount=3.0 depth=0 dir=-1 hp_after=34.0 i=45 k=hit lap=1 src=base step=10 target=hero tile=6 via=strike
+depth=0 dir=-1 i=46 k=shield_break lap=1 left=0 src=base step=10 tile=6
+depth=0 dir=-1 i=47 k=pass lap=1 src=base step=11 tile=5
+base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=48 k=pop kept=false lap=1 nth=11 src=base step=11 temp=false tile=5 tile_pops=2
+amount=4.0 depth=0 dir=-1 hp_after=71.0 i=49 k=hit lap=1 src=base step=11 target=enemy tile=5 via=pop
+block=0 dealt=6.0 depth=0 dir=-1 dmg=6.0 excess=0.0 i=50 k=strike lap=1 redirect= src=base step=11 tile=5 tile_color=red
+amount=6.0 depth=0 dir=-1 hp_after=28.0 i=51 k=hit lap=1 src=base step=11 target=hero tile=5 via=strike
+depth=0 dir=-1 i=52 k=shield_break lap=1 left=0 src=base step=11 tile=5
+depth=0 dir=-1 i=53 k=pass lap=1 src=base step=12 tile=4
+base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=54 k=pop kept=false lap=1 nth=12 src=base step=12 temp=false tile=4 tile_pops=2
+amount=4.0 depth=0 dir=-1 hp_after=67.0 i=55 k=hit lap=1 src=base step=12 target=enemy tile=4 via=pop
+depth=0 dir=-1 i=56 k=pass lap=1 src=base step=13 tile=3
+base=3 cause=pass color=blue depth=0 dir=-1 i=57 k=pop kept=false lap=1 nth=13 src=base step=13 temp=false tile=3 tile_pops=2
+amount=3 depth=0 dir=-1 i=58 k=shield lap=1 src=base step=13 tile=3 total=3
+depth=0 dir=-1 i=59 k=pass lap=1 src=base step=14 tile=2
+base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=60 k=pop kept=false lap=1 nth=14 src=base step=14 temp=false tile=2 tile_pops=2
+amount=4.0 depth=0 dir=-1 hp_after=63.0 i=61 k=hit lap=1 src=base step=14 target=enemy tile=2 via=pop
+depth=0 dir=-1 i=62 k=pass lap=1 src=base step=15 tile=1
+base=3 cause=pass color=blue depth=0 dir=-1 i=63 k=pop kept=false lap=1 nth=15 src=base step=15 temp=false tile=1 tile_pops=2
+amount=3 depth=0 dir=-1 i=64 k=shield lap=1 src=base step=15 tile=1 total=6
+depth=0 dir=-1 i=65 k=pass lap=1 src=base step=16 tile=0
+base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=66 k=pop kept=false lap=1 nth=16 src=base step=16 temp=false tile=0 tile_pops=2
+amount=4.0 depth=0 dir=-1 hp_after=59.0 i=67 k=hit lap=1 src=base step=16 target=enemy tile=0 via=pop
+depth=0 dir=-1 i=68 k=reach_end lap=1 src=base step=16 tile=0
+depth=0 dir=-1 i=69 k=walk_end kept_tiles=[] lap=1 src=base step=16 tile=0
+== p5 drifter [push,mirror] walk 1: 67 events, hp 29.5, enemy 59, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=2 k=pop kept=false lap=0 nth=1 src=base step=1 temp=false tile=0 tile_pops=1
@@ -6161,10 +6155,10 @@ amount=4.0 depth=0 dir=1 hp_after=91.0 i=10 k=hit lap=0 src=base step=3 target=e
 depth=0 dir=1 i=11 k=pass lap=0 src=base step=4 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=12 k=pop kept=false lap=0 nth=4 src=base step=4 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=13 k=shield lap=0 src=base step=4 tile=3 total=6
-block=6 dealt=3.522 depth=0 dir=1 dmg=9.522 excess=0.0 i=14 k=strike lap=0 redirect= src=base step=4 tile=3 tile_color=blue
+block=6 dealt=1.5 depth=0 dir=1 dmg=7.5 excess=0.0 i=14 k=strike lap=0 redirect= src=base step=4 tile=3 tile_color=blue
 art=enemy cause_i=14 depth=0 dir=1 i=15 k=fire lap=0 order=2 src=enemy step=4 tile=3 trigger=strike
 depth=1 dir=1 from=3 i=16 k=flag_move lap=0 src=enemy step=4 tile=3 to=5
-amount=3.522 depth=0 dir=1 hp_after=36.478 i=17 k=hit lap=0 src=base step=4 target=hero tile=3 via=strike
+amount=1.5 depth=0 dir=1 hp_after=38.5 i=17 k=hit lap=0 src=base step=4 target=hero tile=3 via=strike
 depth=0 dir=1 i=18 k=shield_break lap=0 left=0 src=base step=4 tile=3
 depth=0 dir=1 i=19 k=pass lap=0 src=base step=5 tile=4
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=20 k=pop kept=false lap=0 nth=5 src=base step=5 temp=false tile=4 tile_pops=1
@@ -6172,8 +6166,8 @@ amount=4.0 depth=0 dir=1 hp_after=87.0 i=21 k=hit lap=0 src=base step=5 target=e
 depth=0 dir=1 i=22 k=pass lap=0 src=base step=6 tile=5
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=23 k=pop kept=false lap=0 nth=6 src=base step=6 temp=false tile=5 tile_pops=1
 amount=4.0 depth=0 dir=1 hp_after=83.0 i=24 k=hit lap=0 src=base step=6 target=enemy tile=5 via=pop
-block=0 dealt=9.522 depth=0 dir=1 dmg=9.522 excess=0.0 i=25 k=strike lap=0 redirect= src=base step=6 tile=5 tile_color=red
-amount=9.522 depth=0 dir=1 hp_after=26.956 i=26 k=hit lap=0 src=base step=6 target=hero tile=5 via=strike
+block=0 dealt=7.5 depth=0 dir=1 dmg=7.5 excess=0.0 i=25 k=strike lap=0 redirect= src=base step=6 tile=5 tile_color=red
+amount=7.5 depth=0 dir=1 hp_after=31.0 i=26 k=hit lap=0 src=base step=6 target=hero tile=5 via=strike
 depth=0 dir=1 i=27 k=shield_break lap=0 left=0 src=base step=6 tile=5
 depth=0 dir=1 i=28 k=pass lap=0 src=base step=7 tile=6
 base=3 cause=pass color=blue depth=0 dir=1 i=29 k=pop kept=false lap=0 nth=7 src=base step=7 temp=false tile=6 tile_pops=1
@@ -6194,8 +6188,8 @@ art=push cause_i=41 depth=0 dir=-1 i=43 k=fire lap=1 order=4 src=push step=10 ti
 depth=0 dir=-1 i=44 k=pass lap=1 src=base step=11 tile=5
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=45 k=pop kept=false lap=1 nth=11 src=base step=11 temp=false tile=5 tile_pops=2
 amount=4.0 depth=0 dir=-1 hp_after=71.0 i=46 k=hit lap=1 src=base step=11 target=enemy tile=5 via=pop
-block=6 dealt=3.522 depth=0 dir=-1 dmg=9.522 excess=0.0 i=47 k=strike lap=1 redirect= src=base step=11 tile=5 tile_color=red
-amount=3.522 depth=0 dir=-1 hp_after=23.434 i=48 k=hit lap=1 src=base step=11 target=hero tile=5 via=strike
+block=6 dealt=1.5 depth=0 dir=-1 dmg=7.5 excess=0.0 i=47 k=strike lap=1 redirect= src=base step=11 tile=5 tile_color=red
+amount=1.5 depth=0 dir=-1 hp_after=29.5 i=48 k=hit lap=1 src=base step=11 target=hero tile=5 via=strike
 depth=0 dir=-1 i=49 k=shield_break lap=1 left=0 src=base step=11 tile=5
 depth=0 dir=-1 i=50 k=pass lap=1 src=base step=12 tile=4
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=51 k=pop kept=false lap=1 nth=12 src=base step=12 temp=false tile=4 tile_pops=2
@@ -6214,7 +6208,7 @@ base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=63 k=pop kept=false lap=
 amount=4.0 depth=0 dir=-1 hp_after=59.0 i=64 k=hit lap=1 src=base step=16 target=enemy tile=0 via=pop
 depth=0 dir=-1 i=65 k=reach_end lap=1 src=base step=16 tile=0
 depth=0 dir=-1 i=66 k=walk_end kept_tiles=[] lap=1 src=base step=16 tile=0
-== p5 obsidian [push,mirror] walk 1: 65 events, hp 30.84, enemy 59, kept []
+== p5 obsidian [push,mirror] walk 1: 65 events, hp 32.0, enemy 59, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=2 k=pop kept=false lap=0 nth=1 src=base step=1 temp=false tile=0 tile_pops=1
@@ -6238,8 +6232,8 @@ amount=4.0 depth=0 dir=1 hp_after=87.0 i=19 k=hit lap=0 src=base step=5 target=e
 depth=0 dir=1 i=20 k=pass lap=0 src=base step=6 tile=5
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=21 k=pop kept=false lap=0 nth=6 src=base step=6 temp=false tile=5 tile_pops=1
 amount=4.0 depth=0 dir=1 hp_after=83.0 i=22 k=hit lap=0 src=base step=6 target=enemy tile=5 via=pop
-block=6 dealt=4.58 depth=0 dir=1 dmg=10.58 excess=0.0 i=23 k=strike lap=0 redirect= src=base step=6 tile=5 tile_color=red
-amount=4.58 depth=0 dir=1 hp_after=35.42 i=24 k=hit lap=0 src=base step=6 target=hero tile=5 via=strike
+block=6 dealt=4.0 depth=0 dir=1 dmg=10.0 excess=0.0 i=23 k=strike lap=0 redirect= src=base step=6 tile=5 tile_color=red
+amount=4.0 depth=0 dir=1 hp_after=36.0 i=24 k=hit lap=0 src=base step=6 target=hero tile=5 via=strike
 depth=0 dir=1 i=25 k=shield_break lap=0 left=0 src=base step=6 tile=5
 depth=0 dir=1 i=26 k=pass lap=0 src=base step=7 tile=6
 base=3 cause=pass color=blue depth=0 dir=1 i=27 k=pop kept=false lap=0 nth=7 src=base step=7 temp=false tile=6 tile_pops=1
@@ -6260,8 +6254,8 @@ art=push cause_i=39 depth=0 dir=-1 i=41 k=fire lap=1 order=4 src=push step=10 ti
 depth=0 dir=-1 i=42 k=pass lap=1 src=base step=11 tile=5
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=43 k=pop kept=false lap=1 nth=11 src=base step=11 temp=false tile=5 tile_pops=2
 amount=4.0 depth=0 dir=-1 hp_after=71.0 i=44 k=hit lap=1 src=base step=11 target=enemy tile=5 via=pop
-block=6 dealt=4.58 depth=0 dir=-1 dmg=10.58 excess=0.0 i=45 k=strike lap=1 redirect= src=base step=11 tile=5 tile_color=red
-amount=4.58 depth=0 dir=-1 hp_after=30.84 i=46 k=hit lap=1 src=base step=11 target=hero tile=5 via=strike
+block=6 dealt=4.0 depth=0 dir=-1 dmg=10.0 excess=0.0 i=45 k=strike lap=1 redirect= src=base step=11 tile=5 tile_color=red
+amount=4.0 depth=0 dir=-1 hp_after=32.0 i=46 k=hit lap=1 src=base step=11 target=hero tile=5 via=strike
 depth=0 dir=-1 i=47 k=shield_break lap=1 left=0 src=base step=11 tile=5
 depth=0 dir=-1 i=48 k=pass lap=1 src=base step=12 tile=4
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=49 k=pop kept=false lap=1 nth=12 src=base step=12 temp=false tile=4 tile_pops=2
@@ -6280,7 +6274,7 @@ base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=61 k=pop kept=false lap=
 amount=4.0 depth=0 dir=-1 hp_after=59.0 i=62 k=hit lap=1 src=base step=16 target=enemy tile=0 via=pop
 depth=0 dir=-1 i=63 k=reach_end lap=1 src=base step=16 tile=0
 depth=0 dir=-1 i=64 k=walk_end kept_tiles=[] lap=1 src=base step=16 tile=0
-== p5 smoke [push,mirror] walk 1: 65 events, hp 30.84, enemy 59, kept []
+== p5 smoke [push,mirror] walk 1: 65 events, hp 32.0, enemy 59, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=2 k=pop kept=false lap=0 nth=1 src=base step=1 temp=false tile=0 tile_pops=1
@@ -6304,8 +6298,8 @@ amount=4.0 depth=0 dir=1 hp_after=87.0 i=19 k=hit lap=0 src=base step=5 target=e
 depth=0 dir=1 i=20 k=pass lap=0 src=base step=6 tile=5
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=21 k=pop kept=false lap=0 nth=6 src=base step=6 temp=false tile=5 tile_pops=1
 amount=4.0 depth=0 dir=1 hp_after=83.0 i=22 k=hit lap=0 src=base step=6 target=enemy tile=5 via=pop
-block=6 dealt=4.58 depth=0 dir=1 dmg=10.58 excess=0.0 i=23 k=strike lap=0 redirect= src=base step=6 tile=5 tile_color=red
-amount=4.58 depth=0 dir=1 hp_after=35.42 i=24 k=hit lap=0 src=base step=6 target=hero tile=5 via=strike
+block=6 dealt=4.0 depth=0 dir=1 dmg=10.0 excess=0.0 i=23 k=strike lap=0 redirect= src=base step=6 tile=5 tile_color=red
+amount=4.0 depth=0 dir=1 hp_after=36.0 i=24 k=hit lap=0 src=base step=6 target=hero tile=5 via=strike
 depth=0 dir=1 i=25 k=shield_break lap=0 left=0 src=base step=6 tile=5
 depth=0 dir=1 i=26 k=pass lap=0 src=base step=7 tile=6
 base=3 cause=pass color=blue depth=0 dir=1 i=27 k=pop kept=false lap=0 nth=7 src=base step=7 temp=false tile=6 tile_pops=1
@@ -6326,8 +6320,8 @@ art=push cause_i=39 depth=0 dir=-1 i=41 k=fire lap=1 order=4 src=push step=10 ti
 depth=0 dir=-1 i=42 k=pass lap=1 src=base step=11 tile=5
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=43 k=pop kept=false lap=1 nth=11 src=base step=11 temp=false tile=5 tile_pops=2
 amount=4.0 depth=0 dir=-1 hp_after=71.0 i=44 k=hit lap=1 src=base step=11 target=enemy tile=5 via=pop
-block=6 dealt=4.58 depth=0 dir=-1 dmg=10.58 excess=0.0 i=45 k=strike lap=1 redirect= src=base step=11 tile=5 tile_color=red
-amount=4.58 depth=0 dir=-1 hp_after=30.84 i=46 k=hit lap=1 src=base step=11 target=hero tile=5 via=strike
+block=6 dealt=4.0 depth=0 dir=-1 dmg=10.0 excess=0.0 i=45 k=strike lap=1 redirect= src=base step=11 tile=5 tile_color=red
+amount=4.0 depth=0 dir=-1 hp_after=32.0 i=46 k=hit lap=1 src=base step=11 target=hero tile=5 via=strike
 depth=0 dir=-1 i=47 k=shield_break lap=1 left=0 src=base step=11 tile=5
 depth=0 dir=-1 i=48 k=pass lap=1 src=base step=12 tile=4
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=49 k=pop kept=false lap=1 nth=12 src=base step=12 temp=false tile=4 tile_pops=2
@@ -6346,7 +6340,7 @@ base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=61 k=pop kept=false lap=
 amount=4.0 depth=0 dir=-1 hp_after=59.0 i=62 k=hit lap=1 src=base step=16 target=enemy tile=0 via=pop
 depth=0 dir=-1 i=63 k=reach_end lap=1 src=base step=16 tile=0
 depth=0 dir=-1 i=64 k=walk_end kept_tiles=[] lap=1 src=base step=16 tile=0
-== p5 bulwark [push,mirror] walk 1: 63 events, hp 30.84, enemy 67, kept []
+== p5 bulwark [push,mirror] walk 1: 63 events, hp 32.0, enemy 67, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
 base=0 cause=pass color=red depth=0 dir=1 i=2 k=pop kept=false lap=0 nth=1 nullified=true src=base step=1 temp=false tile=0 tile_pops=1
@@ -6368,8 +6362,8 @@ amount=4.0 depth=0 dir=1 hp_after=95.0 i=17 k=hit lap=0 src=base step=5 target=e
 depth=0 dir=1 i=18 k=pass lap=0 src=base step=6 tile=5
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=19 k=pop kept=false lap=0 nth=6 src=base step=6 temp=false tile=5 tile_pops=1
 amount=4.0 depth=0 dir=1 hp_after=91.0 i=20 k=hit lap=0 src=base step=6 target=enemy tile=5 via=pop
-block=6 dealt=4.58 depth=0 dir=1 dmg=10.58 excess=0.0 i=21 k=strike lap=0 redirect= src=base step=6 tile=5 tile_color=red
-amount=4.58 depth=0 dir=1 hp_after=35.42 i=22 k=hit lap=0 src=base step=6 target=hero tile=5 via=strike
+block=6 dealt=4.0 depth=0 dir=1 dmg=10.0 excess=0.0 i=21 k=strike lap=0 redirect= src=base step=6 tile=5 tile_color=red
+amount=4.0 depth=0 dir=1 hp_after=36.0 i=22 k=hit lap=0 src=base step=6 target=hero tile=5 via=strike
 depth=0 dir=1 i=23 k=shield_break lap=0 left=0 src=base step=6 tile=5
 depth=0 dir=1 i=24 k=pass lap=0 src=base step=7 tile=6
 base=3 cause=pass color=blue depth=0 dir=1 i=25 k=pop kept=false lap=0 nth=7 src=base step=7 temp=false tile=6 tile_pops=1
@@ -6390,8 +6384,8 @@ art=push cause_i=37 depth=0 dir=-1 i=39 k=fire lap=1 order=4 src=push step=10 ti
 depth=0 dir=-1 i=40 k=pass lap=1 src=base step=11 tile=5
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=41 k=pop kept=false lap=1 nth=11 src=base step=11 temp=false tile=5 tile_pops=2
 amount=4.0 depth=0 dir=-1 hp_after=79.0 i=42 k=hit lap=1 src=base step=11 target=enemy tile=5 via=pop
-block=6 dealt=4.58 depth=0 dir=-1 dmg=10.58 excess=0.0 i=43 k=strike lap=1 redirect= src=base step=11 tile=5 tile_color=red
-amount=4.58 depth=0 dir=-1 hp_after=30.84 i=44 k=hit lap=1 src=base step=11 target=hero tile=5 via=strike
+block=6 dealt=4.0 depth=0 dir=-1 dmg=10.0 excess=0.0 i=43 k=strike lap=1 redirect= src=base step=11 tile=5 tile_color=red
+amount=4.0 depth=0 dir=-1 hp_after=32.0 i=44 k=hit lap=1 src=base step=11 target=hero tile=5 via=strike
 depth=0 dir=-1 i=45 k=shield_break lap=1 left=0 src=base step=11 tile=5
 depth=0 dir=-1 i=46 k=pass lap=1 src=base step=12 tile=4
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=47 k=pop kept=false lap=1 nth=12 src=base step=12 temp=false tile=4 tile_pops=2
@@ -6410,7 +6404,7 @@ base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=59 k=pop kept=false lap=
 amount=4.0 depth=0 dir=-1 hp_after=67.0 i=60 k=hit lap=1 src=base step=16 target=enemy tile=0 via=pop
 depth=0 dir=-1 i=61 k=reach_end lap=1 src=base step=16 tile=0
 depth=0 dir=-1 i=62 k=walk_end kept_tiles=[] lap=1 src=base step=16 tile=0
-== p5 twin_flag [thorns,riposte] walk 1: 34 events, hp 36.652, enemy 73, kept []
+== p5 twin_flag [thorns,riposte] walk 1: 36 events, hp 37.0, enemy 73, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=2 k=pop kept=false lap=0 nth=1 src=base step=1 temp=false tile=0 tile_pops=1
@@ -6424,62 +6418,64 @@ amount=4.0 depth=0 dir=1 hp_after=91.0 i=9 k=hit lap=0 src=base step=3 target=en
 depth=0 dir=1 i=10 k=pass lap=0 src=base step=4 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=11 k=pop kept=false lap=0 nth=4 src=base step=4 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=12 k=shield lap=0 src=base step=4 tile=3 total=6
-block=6 dealt=6.348 depth=0 dir=1 dmg=6.348 excess=0.0 i=13 k=strike lap=0 mult=1.0 redirect=enemy src=base step=4 tile=3 tile_color=blue
-art=riposte cause_i=13 depth=0 dir=1 i=14 k=fire lap=0 order=1 src=riposte step=4 tile=3 trigger=strike
-amount=6.0 depth=0 dir=1 hp_after=85.0 i=15 k=hit lap=0 src=base step=4 target=enemy tile=3 via=reflect
-depth=0 dir=1 i=16 k=shield_break lap=0 left=0 src=base step=4 tile=3
-depth=0 dir=1 i=17 k=pass lap=0 src=base step=5 tile=4
-base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=18 k=pop kept=false lap=0 nth=5 src=base step=5 temp=false tile=4 tile_pops=1
-amount=4.0 depth=0 dir=1 hp_after=81.0 i=19 k=hit lap=0 src=base step=5 target=enemy tile=4 via=pop
-depth=0 dir=1 i=20 k=pass lap=0 src=base step=6 tile=5
-base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=21 k=pop kept=false lap=0 nth=6 src=base step=6 temp=false tile=5 tile_pops=1
-amount=4.0 depth=0 dir=1 hp_after=77.0 i=22 k=hit lap=0 src=base step=6 target=enemy tile=5 via=pop
-depth=0 dir=1 i=23 k=pass lap=0 src=base step=7 tile=6
-base=3 cause=pass color=blue depth=0 dir=1 i=24 k=pop kept=false lap=0 nth=7 src=base step=7 temp=false tile=6 tile_pops=1
-amount=3 depth=0 dir=1 i=25 k=shield lap=0 src=base step=7 tile=6 total=3
-block=3 dealt=3.348 depth=0 dir=1 dmg=6.348 excess=0.0 i=26 k=strike lap=0 redirect= src=base step=7 tile=6 tile_color=blue
-amount=3.348 depth=0 dir=1 hp_after=36.652 i=27 k=hit lap=0 src=base step=7 target=hero tile=6 via=strike
-depth=0 dir=1 i=28 k=shield_break lap=0 left=0 src=base step=7 tile=6
-depth=0 dir=1 i=29 k=pass lap=0 src=base step=8 tile=7
-base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=30 k=pop kept=false lap=0 nth=8 src=base step=8 temp=false tile=7 tile_pops=1
-amount=4.0 depth=0 dir=1 hp_after=73.0 i=31 k=hit lap=0 src=base step=8 target=enemy tile=7 via=pop
-depth=0 dir=1 i=32 k=reach_end lap=0 src=base step=8 tile=7
-depth=0 dir=1 i=33 k=walk_end kept_tiles=[] lap=0 src=base step=8 tile=7
-== p5 drifter [thorns,riposte] walk 1: 36 events, hp 30.478, enemy 69, kept []
-block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
-depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
-base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=2 k=pop kept=false lap=0 nth=1 src=base step=1 temp=false tile=0 tile_pops=1
-amount=4.0 depth=0 dir=1 hp_after=95.0 i=3 k=hit lap=0 src=base step=1 target=enemy tile=0 via=pop
-depth=0 dir=1 i=4 k=pass lap=0 src=base step=2 tile=1
-base=3 cause=pass color=blue depth=0 dir=1 i=5 k=pop kept=false lap=0 nth=2 src=base step=2 temp=false tile=1 tile_pops=1
-amount=3 depth=0 dir=1 i=6 k=shield lap=0 src=base step=2 tile=1 total=3
-depth=0 dir=1 i=7 k=pass lap=0 src=base step=3 tile=2
-base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=8 k=pop kept=false lap=0 nth=3 src=base step=3 temp=false tile=2 tile_pops=1
-amount=4.0 depth=0 dir=1 hp_after=91.0 i=9 k=hit lap=0 src=base step=3 target=enemy tile=2 via=pop
-depth=0 dir=1 i=10 k=pass lap=0 src=base step=4 tile=3
-base=3 cause=pass color=blue depth=0 dir=1 i=11 k=pop kept=false lap=0 nth=4 src=base step=4 temp=false tile=3 tile_pops=1
-amount=3 depth=0 dir=1 i=12 k=shield lap=0 src=base step=4 tile=3 total=6
-block=6 dealt=9.522 depth=0 dir=1 dmg=9.522 excess=0.0 i=13 k=strike lap=0 mult=1.0 redirect=enemy src=base step=4 tile=3 tile_color=blue
-art=enemy cause_i=13 depth=0 dir=1 i=14 k=fire lap=0 order=1 src=enemy step=4 tile=3 trigger=strike
-depth=1 dir=1 from=3 i=15 k=flag_move lap=0 src=enemy step=4 tile=3 to=5
+block=6 dealt=6.0 depth=0 dir=1 dmg=6.0 excess=0.0 i=13 k=strike lap=0 mult=1.0 redirect=enemy src=base step=4 tile=3 tile_color=blue
+art=thorns cause_i=13 depth=0 dir=1 i=14 k=fire lap=0 order=1 src=thorns step=4 tile=3 trigger=strike
+amount=0.0 depth=1 dir=1 hp_after=91.0 i=15 k=hit lap=0 src=thorns step=4 target=enemy tile=3 via=thorns
 art=riposte cause_i=13 depth=0 dir=1 i=16 k=fire lap=0 order=2 src=riposte step=4 tile=3 trigger=strike
-amount=10.0 depth=0 dir=1 hp_after=81.0 i=17 k=hit lap=0 src=base step=4 target=enemy tile=3 via=reflect
+amount=6.0 depth=0 dir=1 hp_after=85.0 i=17 k=hit lap=0 src=base step=4 target=enemy tile=3 via=reflect
 depth=0 dir=1 i=18 k=shield_break lap=0 left=0 src=base step=4 tile=3
 depth=0 dir=1 i=19 k=pass lap=0 src=base step=5 tile=4
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=20 k=pop kept=false lap=0 nth=5 src=base step=5 temp=false tile=4 tile_pops=1
-amount=4.0 depth=0 dir=1 hp_after=77.0 i=21 k=hit lap=0 src=base step=5 target=enemy tile=4 via=pop
+amount=4.0 depth=0 dir=1 hp_after=81.0 i=21 k=hit lap=0 src=base step=5 target=enemy tile=4 via=pop
 depth=0 dir=1 i=22 k=pass lap=0 src=base step=6 tile=5
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=23 k=pop kept=false lap=0 nth=6 src=base step=6 temp=false tile=5 tile_pops=1
-amount=4.0 depth=0 dir=1 hp_after=73.0 i=24 k=hit lap=0 src=base step=6 target=enemy tile=5 via=pop
-block=0 dealt=9.522 depth=0 dir=1 dmg=9.522 excess=0.0 i=25 k=strike lap=0 redirect= src=base step=6 tile=5 tile_color=red
-amount=9.522 depth=0 dir=1 hp_after=30.478 i=26 k=hit lap=0 src=base step=6 target=hero tile=5 via=strike
+amount=4.0 depth=0 dir=1 hp_after=77.0 i=24 k=hit lap=0 src=base step=6 target=enemy tile=5 via=pop
+depth=0 dir=1 i=25 k=pass lap=0 src=base step=7 tile=6
+base=3 cause=pass color=blue depth=0 dir=1 i=26 k=pop kept=false lap=0 nth=7 src=base step=7 temp=false tile=6 tile_pops=1
+amount=3 depth=0 dir=1 i=27 k=shield lap=0 src=base step=7 tile=6 total=3
+block=3 dealt=3.0 depth=0 dir=1 dmg=6.0 excess=0.0 i=28 k=strike lap=0 redirect= src=base step=7 tile=6 tile_color=blue
+amount=3.0 depth=0 dir=1 hp_after=37.0 i=29 k=hit lap=0 src=base step=7 target=hero tile=6 via=strike
+depth=0 dir=1 i=30 k=shield_break lap=0 left=0 src=base step=7 tile=6
+depth=0 dir=1 i=31 k=pass lap=0 src=base step=8 tile=7
+base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=32 k=pop kept=false lap=0 nth=8 src=base step=8 temp=false tile=7 tile_pops=1
+amount=4.0 depth=0 dir=1 hp_after=73.0 i=33 k=hit lap=0 src=base step=8 target=enemy tile=7 via=pop
+depth=0 dir=1 i=34 k=reach_end lap=0 src=base step=8 tile=7
+depth=0 dir=1 i=35 k=walk_end kept_tiles=[] lap=0 src=base step=8 tile=7
+== p5 drifter [thorns,riposte] walk 1: 36 events, hp 32.5, enemy 71, kept []
+block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
+depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
+base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=2 k=pop kept=false lap=0 nth=1 src=base step=1 temp=false tile=0 tile_pops=1
+amount=4.0 depth=0 dir=1 hp_after=95.0 i=3 k=hit lap=0 src=base step=1 target=enemy tile=0 via=pop
+depth=0 dir=1 i=4 k=pass lap=0 src=base step=2 tile=1
+base=3 cause=pass color=blue depth=0 dir=1 i=5 k=pop kept=false lap=0 nth=2 src=base step=2 temp=false tile=1 tile_pops=1
+amount=3 depth=0 dir=1 i=6 k=shield lap=0 src=base step=2 tile=1 total=3
+depth=0 dir=1 i=7 k=pass lap=0 src=base step=3 tile=2
+base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=8 k=pop kept=false lap=0 nth=3 src=base step=3 temp=false tile=2 tile_pops=1
+amount=4.0 depth=0 dir=1 hp_after=91.0 i=9 k=hit lap=0 src=base step=3 target=enemy tile=2 via=pop
+depth=0 dir=1 i=10 k=pass lap=0 src=base step=4 tile=3
+base=3 cause=pass color=blue depth=0 dir=1 i=11 k=pop kept=false lap=0 nth=4 src=base step=4 temp=false tile=3 tile_pops=1
+amount=3 depth=0 dir=1 i=12 k=shield lap=0 src=base step=4 tile=3 total=6
+block=6 dealt=7.5 depth=0 dir=1 dmg=7.5 excess=0.0 i=13 k=strike lap=0 mult=1.0 redirect=enemy src=base step=4 tile=3 tile_color=blue
+art=enemy cause_i=13 depth=0 dir=1 i=14 k=fire lap=0 order=1 src=enemy step=4 tile=3 trigger=strike
+depth=1 dir=1 from=3 i=15 k=flag_move lap=0 src=enemy step=4 tile=3 to=5
+art=riposte cause_i=13 depth=0 dir=1 i=16 k=fire lap=0 order=2 src=riposte step=4 tile=3 trigger=strike
+amount=8.0 depth=0 dir=1 hp_after=83.0 i=17 k=hit lap=0 src=base step=4 target=enemy tile=3 via=reflect
+depth=0 dir=1 i=18 k=shield_break lap=0 left=0 src=base step=4 tile=3
+depth=0 dir=1 i=19 k=pass lap=0 src=base step=5 tile=4
+base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=20 k=pop kept=false lap=0 nth=5 src=base step=5 temp=false tile=4 tile_pops=1
+amount=4.0 depth=0 dir=1 hp_after=79.0 i=21 k=hit lap=0 src=base step=5 target=enemy tile=4 via=pop
+depth=0 dir=1 i=22 k=pass lap=0 src=base step=6 tile=5
+base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=23 k=pop kept=false lap=0 nth=6 src=base step=6 temp=false tile=5 tile_pops=1
+amount=4.0 depth=0 dir=1 hp_after=75.0 i=24 k=hit lap=0 src=base step=6 target=enemy tile=5 via=pop
+block=0 dealt=7.5 depth=0 dir=1 dmg=7.5 excess=0.0 i=25 k=strike lap=0 redirect= src=base step=6 tile=5 tile_color=red
+amount=7.5 depth=0 dir=1 hp_after=32.5 i=26 k=hit lap=0 src=base step=6 target=hero tile=5 via=strike
 depth=0 dir=1 i=27 k=shield_break lap=0 left=0 src=base step=6 tile=5
 depth=0 dir=1 i=28 k=pass lap=0 src=base step=7 tile=6
 base=3 cause=pass color=blue depth=0 dir=1 i=29 k=pop kept=false lap=0 nth=7 src=base step=7 temp=false tile=6 tile_pops=1
 amount=3 depth=0 dir=1 i=30 k=shield lap=0 src=base step=7 tile=6 total=3
 depth=0 dir=1 i=31 k=pass lap=0 src=base step=8 tile=7
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=32 k=pop kept=false lap=0 nth=8 src=base step=8 temp=false tile=7 tile_pops=1
-amount=4.0 depth=0 dir=1 hp_after=69.0 i=33 k=hit lap=0 src=base step=8 target=enemy tile=7 via=pop
+amount=4.0 depth=0 dir=1 hp_after=71.0 i=33 k=hit lap=0 src=base step=8 target=enemy tile=7 via=pop
 depth=0 dir=1 i=34 k=reach_end lap=0 src=base step=8 tile=7
 depth=0 dir=1 i=35 k=walk_end kept_tiles=[] lap=0 src=base step=8 tile=7
 == p5 obsidian [thorns,riposte] walk 1: 31 events, hp 40.0, enemy 74, kept []
@@ -6496,7 +6492,7 @@ amount=4.0 depth=0 dir=1 hp_after=91.0 i=9 k=hit lap=0 src=base step=3 target=en
 depth=0 dir=1 i=10 k=pass lap=0 src=base step=4 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=11 k=pop kept=false lap=0 nth=4 src=base step=4 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=12 k=shield lap=0 src=base step=4 tile=3 total=6
-block=6 dealt=5.29 depth=0 dir=1 dmg=10.58 excess=0.0 i=13 k=strike lap=0 mult=1.0 redirect=enemy src=base step=4 tile=3 tile_color=blue
+block=6 dealt=5.0 depth=0 dir=1 dmg=10.0 excess=0.0 i=13 k=strike lap=0 mult=1.0 redirect=enemy src=base step=4 tile=3 tile_color=blue
 art=riposte cause_i=13 depth=0 dir=1 i=14 k=fire lap=0 order=1 src=riposte step=4 tile=3 trigger=strike
 amount=5.0 depth=0 dir=1 hp_after=86.0 i=15 k=hit lap=0 src=base step=4 target=enemy tile=3 via=reflect
 depth=0 dir=1 i=16 k=shield_break lap=0 left=0 src=base step=4 tile=3
@@ -6514,7 +6510,7 @@ base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=27 k=pop kept=false lap=0
 amount=4.0 depth=0 dir=1 hp_after=74.0 i=28 k=hit lap=0 src=base step=8 target=enemy tile=7 via=pop
 depth=0 dir=1 i=29 k=reach_end lap=0 src=base step=8 tile=7
 depth=0 dir=1 i=30 k=walk_end kept_tiles=[] lap=0 src=base step=8 tile=7
-== p5 smoke [thorns,riposte] walk 1: 31 events, hp 40.0, enemy 68, kept []
+== p5 smoke [thorns,riposte] walk 1: 31 events, hp 40.0, enemy 69, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=2 k=pop kept=false lap=0 nth=1 src=base step=1 temp=false tile=0 tile_pops=1
@@ -6528,25 +6524,25 @@ amount=4.0 depth=0 dir=1 hp_after=91.0 i=9 k=hit lap=0 src=base step=3 target=en
 depth=0 dir=1 i=10 k=pass lap=0 src=base step=4 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=11 k=pop kept=false lap=0 nth=4 src=base step=4 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=12 k=shield lap=0 src=base step=4 tile=3 total=6
-block=6 dealt=10.58 depth=0 dir=1 dmg=10.58 excess=0.0 i=13 k=strike lap=0 mult=1.0 redirect=enemy src=base step=4 tile=3 tile_color=blue
+block=6 dealt=10.0 depth=0 dir=1 dmg=10.0 excess=0.0 i=13 k=strike lap=0 mult=1.0 redirect=enemy src=base step=4 tile=3 tile_color=blue
 art=riposte cause_i=13 depth=0 dir=1 i=14 k=fire lap=0 order=1 src=riposte step=4 tile=3 trigger=strike
-amount=11.0 depth=0 dir=1 hp_after=80.0 i=15 k=hit lap=0 src=base step=4 target=enemy tile=3 via=reflect
+amount=10.0 depth=0 dir=1 hp_after=81.0 i=15 k=hit lap=0 src=base step=4 target=enemy tile=3 via=reflect
 depth=0 dir=1 i=16 k=shield_break lap=0 left=0 src=base step=4 tile=3
 depth=0 dir=1 i=17 k=pass lap=0 src=base step=5 tile=4
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=18 k=pop kept=false lap=0 nth=5 src=base step=5 temp=false tile=4 tile_pops=1
-amount=4.0 depth=0 dir=1 hp_after=76.0 i=19 k=hit lap=0 src=base step=5 target=enemy tile=4 via=pop
+amount=4.0 depth=0 dir=1 hp_after=77.0 i=19 k=hit lap=0 src=base step=5 target=enemy tile=4 via=pop
 depth=0 dir=1 i=20 k=pass lap=0 src=base step=6 tile=5
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=21 k=pop kept=false lap=0 nth=6 src=base step=6 temp=false tile=5 tile_pops=1
-amount=4.0 depth=0 dir=1 hp_after=72.0 i=22 k=hit lap=0 src=base step=6 target=enemy tile=5 via=pop
+amount=4.0 depth=0 dir=1 hp_after=73.0 i=22 k=hit lap=0 src=base step=6 target=enemy tile=5 via=pop
 depth=0 dir=1 i=23 k=pass lap=0 src=base step=7 tile=6
 base=3 cause=pass color=blue depth=0 dir=1 i=24 k=pop kept=false lap=0 nth=7 src=base step=7 temp=false tile=6 tile_pops=1
 amount=3 depth=0 dir=1 i=25 k=shield lap=0 src=base step=7 tile=6 total=3
 depth=0 dir=1 i=26 k=pass lap=0 src=base step=8 tile=7
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=27 k=pop kept=false lap=0 nth=8 src=base step=8 temp=false tile=7 tile_pops=1
-amount=4.0 depth=0 dir=1 hp_after=68.0 i=28 k=hit lap=0 src=base step=8 target=enemy tile=7 via=pop
+amount=4.0 depth=0 dir=1 hp_after=69.0 i=28 k=hit lap=0 src=base step=8 target=enemy tile=7 via=pop
 depth=0 dir=1 i=29 k=reach_end lap=0 src=base step=8 tile=7
 depth=0 dir=1 i=30 k=walk_end kept_tiles=[] lap=0 src=base step=8 tile=7
-== p5 bulwark [thorns,riposte] walk 1: 29 events, hp 40.0, enemy 76, kept []
+== p5 bulwark [thorns,riposte] walk 1: 29 events, hp 40.0, enemy 77, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
 base=0 cause=pass color=red depth=0 dir=1 i=2 k=pop kept=false lap=0 nth=1 nullified=true src=base step=1 temp=false tile=0 tile_pops=1
@@ -6558,25 +6554,25 @@ base=0 cause=pass color=red depth=0 dir=1 i=7 k=pop kept=false lap=0 nth=3 nulli
 depth=0 dir=1 i=8 k=pass lap=0 src=base step=4 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=9 k=pop kept=false lap=0 nth=4 src=base step=4 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=10 k=shield lap=0 src=base step=4 tile=3 total=6
-block=6 dealt=10.58 depth=0 dir=1 dmg=10.58 excess=0.0 i=11 k=strike lap=0 mult=1.0 redirect=enemy src=base step=4 tile=3 tile_color=blue
+block=6 dealt=10.0 depth=0 dir=1 dmg=10.0 excess=0.0 i=11 k=strike lap=0 mult=1.0 redirect=enemy src=base step=4 tile=3 tile_color=blue
 art=riposte cause_i=11 depth=0 dir=1 i=12 k=fire lap=0 order=1 src=riposte step=4 tile=3 trigger=strike
-amount=11.0 depth=0 dir=1 hp_after=88.0 i=13 k=hit lap=0 src=base step=4 target=enemy tile=3 via=reflect
+amount=10.0 depth=0 dir=1 hp_after=89.0 i=13 k=hit lap=0 src=base step=4 target=enemy tile=3 via=reflect
 depth=0 dir=1 i=14 k=shield_break lap=0 left=0 src=base step=4 tile=3
 depth=0 dir=1 i=15 k=pass lap=0 src=base step=5 tile=4
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=16 k=pop kept=false lap=0 nth=5 src=base step=5 temp=false tile=4 tile_pops=1
-amount=4.0 depth=0 dir=1 hp_after=84.0 i=17 k=hit lap=0 src=base step=5 target=enemy tile=4 via=pop
+amount=4.0 depth=0 dir=1 hp_after=85.0 i=17 k=hit lap=0 src=base step=5 target=enemy tile=4 via=pop
 depth=0 dir=1 i=18 k=pass lap=0 src=base step=6 tile=5
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=19 k=pop kept=false lap=0 nth=6 src=base step=6 temp=false tile=5 tile_pops=1
-amount=4.0 depth=0 dir=1 hp_after=80.0 i=20 k=hit lap=0 src=base step=6 target=enemy tile=5 via=pop
+amount=4.0 depth=0 dir=1 hp_after=81.0 i=20 k=hit lap=0 src=base step=6 target=enemy tile=5 via=pop
 depth=0 dir=1 i=21 k=pass lap=0 src=base step=7 tile=6
 base=3 cause=pass color=blue depth=0 dir=1 i=22 k=pop kept=false lap=0 nth=7 src=base step=7 temp=false tile=6 tile_pops=1
 amount=3 depth=0 dir=1 i=23 k=shield lap=0 src=base step=7 tile=6 total=3
 depth=0 dir=1 i=24 k=pass lap=0 src=base step=8 tile=7
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=25 k=pop kept=false lap=0 nth=8 src=base step=8 temp=false tile=7 tile_pops=1
-amount=4.0 depth=0 dir=1 hp_after=76.0 i=26 k=hit lap=0 src=base step=8 target=enemy tile=7 via=pop
+amount=4.0 depth=0 dir=1 hp_after=77.0 i=26 k=hit lap=0 src=base step=8 target=enemy tile=7 via=pop
 depth=0 dir=1 i=27 k=reach_end lap=0 src=base step=8 tile=7
 depth=0 dir=1 i=28 k=walk_end kept_tiles=[] lap=0 src=base step=8 tile=7
-== p5 twin_flag [echo,twin,mirror] walk 1: 79 events, hp 29.608, enemy 47, kept []
+== p5 twin_flag [echo,twin,mirror] walk 1: 78 events, hp 31.0, enemy 47, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=2 k=pop kept=false lap=0 nth=1 src=base step=1 temp=false tile=0 tile_pops=1
@@ -6593,70 +6589,69 @@ amount=4.0 depth=0 dir=1 hp_after=87.0 i=12 k=hit lap=0 src=base step=3 target=e
 depth=0 dir=1 i=13 k=pass lap=0 src=base step=4 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=14 k=pop kept=false lap=0 nth=5 src=base step=4 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=15 k=shield lap=0 src=base step=4 tile=3 total=6
-block=6 dealt=0.348 depth=0 dir=1 dmg=6.348 excess=0.0 i=16 k=strike lap=0 redirect= src=base step=4 tile=3 tile_color=blue
-amount=0.348 depth=0 dir=1 hp_after=39.652 i=17 k=hit lap=0 src=base step=4 target=hero tile=3 via=strike
-depth=0 dir=1 i=18 k=shield_break lap=0 left=0 src=base step=4 tile=3
-depth=0 dir=1 i=19 k=pass lap=0 src=base step=5 tile=4
-base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=20 k=pop kept=false lap=0 nth=6 src=base step=5 temp=false tile=4 tile_pops=1
-amount=4.0 depth=0 dir=1 hp_after=83.0 i=21 k=hit lap=0 src=base step=5 target=enemy tile=4 via=pop
-art=twin cause_i=20 depth=0 dir=1 i=22 k=fire lap=0 order=2 src=twin step=5 tile=4 trigger=pop
-base=4 cause=twin color=red damage=4.0 depth=1 dir=1 i=23 k=pop kept=false lap=0 nth=7 src=twin step=5 temp=false tile=4 tile_pops=2
-amount=4.0 depth=1 dir=1 hp_after=79.0 i=24 k=hit lap=0 src=base step=5 target=enemy tile=4 via=pop
-depth=0 dir=1 i=25 k=pass lap=0 src=base step=6 tile=5
-base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=26 k=pop kept=false lap=0 nth=8 src=base step=6 temp=false tile=5 tile_pops=1
-amount=4.0 depth=0 dir=1 hp_after=75.0 i=27 k=hit lap=0 src=base step=6 target=enemy tile=5 via=pop
-art=twin cause_i=26 depth=0 dir=1 i=28 k=fire lap=0 order=3 src=twin step=6 tile=5 trigger=pop
-base=4 cause=twin color=red damage=4.0 depth=1 dir=1 i=29 k=pop kept=false lap=0 nth=9 src=twin step=6 temp=false tile=5 tile_pops=2
-amount=4.0 depth=1 dir=1 hp_after=71.0 i=30 k=hit lap=0 src=base step=6 target=enemy tile=5 via=pop
-depth=0 dir=1 i=31 k=pass lap=0 src=base step=7 tile=6
-base=3 cause=pass color=blue depth=0 dir=1 i=32 k=pop kept=false lap=0 nth=10 src=base step=7 temp=false tile=6 tile_pops=1
-amount=3 depth=0 dir=1 i=33 k=shield lap=0 src=base step=7 tile=6 total=3
-block=3 dealt=3.348 depth=0 dir=1 dmg=6.348 excess=0.0 i=34 k=strike lap=0 redirect= src=base step=7 tile=6 tile_color=blue
-amount=3.348 depth=0 dir=1 hp_after=36.304 i=35 k=hit lap=0 src=base step=7 target=hero tile=6 via=strike
-depth=0 dir=1 i=36 k=shield_break lap=0 left=0 src=base step=7 tile=6
-depth=0 dir=1 i=37 k=pass lap=0 src=base step=8 tile=7
-base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=38 k=pop kept=false lap=0 nth=11 src=base step=8 temp=false tile=7 tile_pops=1
-amount=4.0 depth=0 dir=1 hp_after=67.0 i=39 k=hit lap=0 src=base step=8 target=enemy tile=7 via=pop
-depth=0 dir=1 i=40 k=reach_end lap=0 src=base step=8 tile=7
-art=mirror cause_i=40 depth=0 dir=1 i=41 k=fire lap=0 order=4 src=mirror step=8 tile=7 trigger=reach_end
-depth=0 dir=-1 i=42 k=bounce lap=1 src=base step=8 tile=7
-depth=0 dir=-1 i=43 k=pass lap=1 src=base step=9 tile=7
-base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=44 k=pop kept=false lap=1 nth=12 src=base step=9 temp=false tile=7 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=63.0 i=45 k=hit lap=1 src=base step=9 target=enemy tile=7 via=pop
-depth=0 dir=-1 i=46 k=pass lap=1 src=base step=10 tile=6
-base=3 cause=pass color=blue depth=0 dir=-1 i=47 k=pop kept=false lap=1 nth=13 src=base step=10 temp=false tile=6 tile_pops=2
-amount=3 depth=0 dir=-1 i=48 k=shield lap=1 src=base step=10 tile=6 total=3
-block=3 dealt=3.348 depth=0 dir=-1 dmg=6.348 excess=0.0 i=49 k=strike lap=1 redirect= src=base step=10 tile=6 tile_color=blue
-amount=3.348 depth=0 dir=-1 hp_after=32.956 i=50 k=hit lap=1 src=base step=10 target=hero tile=6 via=strike
-depth=0 dir=-1 i=51 k=shield_break lap=1 left=0 src=base step=10 tile=6
-depth=0 dir=-1 i=52 k=pass lap=1 src=base step=11 tile=5
-base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=53 k=pop kept=false lap=1 nth=14 src=base step=11 temp=false tile=5 tile_pops=3
-amount=4.0 depth=0 dir=-1 hp_after=59.0 i=54 k=hit lap=1 src=base step=11 target=enemy tile=5 via=pop
-art=twin cause_i=53 depth=0 dir=-1 i=55 k=fire lap=1 order=5 src=twin step=11 tile=5 trigger=pop
-depth=1 dir=-1 i=56 k=capped lap=1 src=base step=11 tile=5 what=pop
-depth=0 dir=-1 i=57 k=pass lap=1 src=base step=12 tile=4
-base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=58 k=pop kept=false lap=1 nth=15 src=base step=12 temp=false tile=4 tile_pops=3
-amount=4.0 depth=0 dir=-1 hp_after=55.0 i=59 k=hit lap=1 src=base step=12 target=enemy tile=4 via=pop
-art=twin cause_i=58 depth=0 dir=-1 i=60 k=fire lap=1 order=6 src=twin step=12 tile=4 trigger=pop
-depth=1 dir=-1 i=61 k=capped lap=1 src=base step=12 tile=4 what=pop
-depth=0 dir=-1 i=62 k=pass lap=1 src=base step=13 tile=3
-base=3 cause=pass color=blue depth=0 dir=-1 i=63 k=pop kept=false lap=1 nth=16 src=base step=13 temp=false tile=3 tile_pops=2
-amount=3 depth=0 dir=-1 i=64 k=shield lap=1 src=base step=13 tile=3 total=3
-block=3 dealt=3.348 depth=0 dir=-1 dmg=6.348 excess=0.0 i=65 k=strike lap=1 redirect= src=base step=13 tile=3 tile_color=blue
-amount=3.348 depth=0 dir=-1 hp_after=29.608 i=66 k=hit lap=1 src=base step=13 target=hero tile=3 via=strike
-depth=0 dir=-1 i=67 k=shield_break lap=1 left=0 src=base step=13 tile=3
-depth=0 dir=-1 i=68 k=pass lap=1 src=base step=14 tile=2
-base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=69 k=pop kept=false lap=1 nth=17 src=base step=14 temp=false tile=2 tile_pops=2
-amount=4.0 depth=0 dir=-1 hp_after=51.0 i=70 k=hit lap=1 src=base step=14 target=enemy tile=2 via=pop
-depth=0 dir=-1 i=71 k=pass lap=1 src=base step=15 tile=1
-base=3 cause=pass color=blue depth=0 dir=-1 i=72 k=pop kept=false lap=1 nth=18 src=base step=15 temp=false tile=1 tile_pops=2
-amount=3 depth=0 dir=-1 i=73 k=shield lap=1 src=base step=15 tile=1 total=3
-depth=0 dir=-1 i=74 k=pass lap=1 src=base step=16 tile=0
-base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=75 k=pop kept=false lap=1 nth=19 src=base step=16 temp=false tile=0 tile_pops=3
-amount=4.0 depth=0 dir=-1 hp_after=47.0 i=76 k=hit lap=1 src=base step=16 target=enemy tile=0 via=pop
-depth=0 dir=-1 i=77 k=reach_end lap=1 src=base step=16 tile=0
-depth=0 dir=-1 i=78 k=walk_end kept_tiles=[] lap=1 src=base step=16 tile=0
-== p5 drifter [echo,twin,mirror] walk 1: 78 events, hp 23.434, enemy 47, kept []
+block=6 dealt=0.0 depth=0 dir=1 dmg=6.0 excess=0.0 i=16 k=strike lap=0 redirect= src=base step=4 tile=3 tile_color=blue
+depth=0 dir=1 i=17 k=shield_break lap=0 left=0 src=base step=4 tile=3
+depth=0 dir=1 i=18 k=pass lap=0 src=base step=5 tile=4
+base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=19 k=pop kept=false lap=0 nth=6 src=base step=5 temp=false tile=4 tile_pops=1
+amount=4.0 depth=0 dir=1 hp_after=83.0 i=20 k=hit lap=0 src=base step=5 target=enemy tile=4 via=pop
+art=twin cause_i=19 depth=0 dir=1 i=21 k=fire lap=0 order=2 src=twin step=5 tile=4 trigger=pop
+base=4 cause=twin color=red damage=4.0 depth=1 dir=1 i=22 k=pop kept=false lap=0 nth=7 src=twin step=5 temp=false tile=4 tile_pops=2
+amount=4.0 depth=1 dir=1 hp_after=79.0 i=23 k=hit lap=0 src=base step=5 target=enemy tile=4 via=pop
+depth=0 dir=1 i=24 k=pass lap=0 src=base step=6 tile=5
+base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=25 k=pop kept=false lap=0 nth=8 src=base step=6 temp=false tile=5 tile_pops=1
+amount=4.0 depth=0 dir=1 hp_after=75.0 i=26 k=hit lap=0 src=base step=6 target=enemy tile=5 via=pop
+art=twin cause_i=25 depth=0 dir=1 i=27 k=fire lap=0 order=3 src=twin step=6 tile=5 trigger=pop
+base=4 cause=twin color=red damage=4.0 depth=1 dir=1 i=28 k=pop kept=false lap=0 nth=9 src=twin step=6 temp=false tile=5 tile_pops=2
+amount=4.0 depth=1 dir=1 hp_after=71.0 i=29 k=hit lap=0 src=base step=6 target=enemy tile=5 via=pop
+depth=0 dir=1 i=30 k=pass lap=0 src=base step=7 tile=6
+base=3 cause=pass color=blue depth=0 dir=1 i=31 k=pop kept=false lap=0 nth=10 src=base step=7 temp=false tile=6 tile_pops=1
+amount=3 depth=0 dir=1 i=32 k=shield lap=0 src=base step=7 tile=6 total=3
+block=3 dealt=3.0 depth=0 dir=1 dmg=6.0 excess=0.0 i=33 k=strike lap=0 redirect= src=base step=7 tile=6 tile_color=blue
+amount=3.0 depth=0 dir=1 hp_after=37.0 i=34 k=hit lap=0 src=base step=7 target=hero tile=6 via=strike
+depth=0 dir=1 i=35 k=shield_break lap=0 left=0 src=base step=7 tile=6
+depth=0 dir=1 i=36 k=pass lap=0 src=base step=8 tile=7
+base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=37 k=pop kept=false lap=0 nth=11 src=base step=8 temp=false tile=7 tile_pops=1
+amount=4.0 depth=0 dir=1 hp_after=67.0 i=38 k=hit lap=0 src=base step=8 target=enemy tile=7 via=pop
+depth=0 dir=1 i=39 k=reach_end lap=0 src=base step=8 tile=7
+art=mirror cause_i=39 depth=0 dir=1 i=40 k=fire lap=0 order=4 src=mirror step=8 tile=7 trigger=reach_end
+depth=0 dir=-1 i=41 k=bounce lap=1 src=base step=8 tile=7
+depth=0 dir=-1 i=42 k=pass lap=1 src=base step=9 tile=7
+base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=43 k=pop kept=false lap=1 nth=12 src=base step=9 temp=false tile=7 tile_pops=2
+amount=4.0 depth=0 dir=-1 hp_after=63.0 i=44 k=hit lap=1 src=base step=9 target=enemy tile=7 via=pop
+depth=0 dir=-1 i=45 k=pass lap=1 src=base step=10 tile=6
+base=3 cause=pass color=blue depth=0 dir=-1 i=46 k=pop kept=false lap=1 nth=13 src=base step=10 temp=false tile=6 tile_pops=2
+amount=3 depth=0 dir=-1 i=47 k=shield lap=1 src=base step=10 tile=6 total=3
+block=3 dealt=3.0 depth=0 dir=-1 dmg=6.0 excess=0.0 i=48 k=strike lap=1 redirect= src=base step=10 tile=6 tile_color=blue
+amount=3.0 depth=0 dir=-1 hp_after=34.0 i=49 k=hit lap=1 src=base step=10 target=hero tile=6 via=strike
+depth=0 dir=-1 i=50 k=shield_break lap=1 left=0 src=base step=10 tile=6
+depth=0 dir=-1 i=51 k=pass lap=1 src=base step=11 tile=5
+base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=52 k=pop kept=false lap=1 nth=14 src=base step=11 temp=false tile=5 tile_pops=3
+amount=4.0 depth=0 dir=-1 hp_after=59.0 i=53 k=hit lap=1 src=base step=11 target=enemy tile=5 via=pop
+art=twin cause_i=52 depth=0 dir=-1 i=54 k=fire lap=1 order=5 src=twin step=11 tile=5 trigger=pop
+depth=1 dir=-1 i=55 k=capped lap=1 src=base step=11 tile=5 what=pop
+depth=0 dir=-1 i=56 k=pass lap=1 src=base step=12 tile=4
+base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=57 k=pop kept=false lap=1 nth=15 src=base step=12 temp=false tile=4 tile_pops=3
+amount=4.0 depth=0 dir=-1 hp_after=55.0 i=58 k=hit lap=1 src=base step=12 target=enemy tile=4 via=pop
+art=twin cause_i=57 depth=0 dir=-1 i=59 k=fire lap=1 order=6 src=twin step=12 tile=4 trigger=pop
+depth=1 dir=-1 i=60 k=capped lap=1 src=base step=12 tile=4 what=pop
+depth=0 dir=-1 i=61 k=pass lap=1 src=base step=13 tile=3
+base=3 cause=pass color=blue depth=0 dir=-1 i=62 k=pop kept=false lap=1 nth=16 src=base step=13 temp=false tile=3 tile_pops=2
+amount=3 depth=0 dir=-1 i=63 k=shield lap=1 src=base step=13 tile=3 total=3
+block=3 dealt=3.0 depth=0 dir=-1 dmg=6.0 excess=0.0 i=64 k=strike lap=1 redirect= src=base step=13 tile=3 tile_color=blue
+amount=3.0 depth=0 dir=-1 hp_after=31.0 i=65 k=hit lap=1 src=base step=13 target=hero tile=3 via=strike
+depth=0 dir=-1 i=66 k=shield_break lap=1 left=0 src=base step=13 tile=3
+depth=0 dir=-1 i=67 k=pass lap=1 src=base step=14 tile=2
+base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=68 k=pop kept=false lap=1 nth=17 src=base step=14 temp=false tile=2 tile_pops=2
+amount=4.0 depth=0 dir=-1 hp_after=51.0 i=69 k=hit lap=1 src=base step=14 target=enemy tile=2 via=pop
+depth=0 dir=-1 i=70 k=pass lap=1 src=base step=15 tile=1
+base=3 cause=pass color=blue depth=0 dir=-1 i=71 k=pop kept=false lap=1 nth=18 src=base step=15 temp=false tile=1 tile_pops=2
+amount=3 depth=0 dir=-1 i=72 k=shield lap=1 src=base step=15 tile=1 total=3
+depth=0 dir=-1 i=73 k=pass lap=1 src=base step=16 tile=0
+base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=74 k=pop kept=false lap=1 nth=19 src=base step=16 temp=false tile=0 tile_pops=3
+amount=4.0 depth=0 dir=-1 hp_after=47.0 i=75 k=hit lap=1 src=base step=16 target=enemy tile=0 via=pop
+depth=0 dir=-1 i=76 k=reach_end lap=1 src=base step=16 tile=0
+depth=0 dir=-1 i=77 k=walk_end kept_tiles=[] lap=1 src=base step=16 tile=0
+== p5 drifter [echo,twin,mirror] walk 1: 78 events, hp 29.5, enemy 47, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=2 k=pop kept=false lap=0 nth=1 src=base step=1 temp=false tile=0 tile_pops=1
@@ -6673,10 +6668,10 @@ amount=4.0 depth=0 dir=1 hp_after=87.0 i=12 k=hit lap=0 src=base step=3 target=e
 depth=0 dir=1 i=13 k=pass lap=0 src=base step=4 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=14 k=pop kept=false lap=0 nth=5 src=base step=4 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=15 k=shield lap=0 src=base step=4 tile=3 total=6
-block=6 dealt=3.522 depth=0 dir=1 dmg=9.522 excess=0.0 i=16 k=strike lap=0 redirect= src=base step=4 tile=3 tile_color=blue
+block=6 dealt=1.5 depth=0 dir=1 dmg=7.5 excess=0.0 i=16 k=strike lap=0 redirect= src=base step=4 tile=3 tile_color=blue
 art=enemy cause_i=16 depth=0 dir=1 i=17 k=fire lap=0 order=2 src=enemy step=4 tile=3 trigger=strike
 depth=1 dir=1 from=3 i=18 k=flag_move lap=0 src=enemy step=4 tile=3 to=5
-amount=3.522 depth=0 dir=1 hp_after=36.478 i=19 k=hit lap=0 src=base step=4 target=hero tile=3 via=strike
+amount=1.5 depth=0 dir=1 hp_after=38.5 i=19 k=hit lap=0 src=base step=4 target=hero tile=3 via=strike
 depth=0 dir=1 i=20 k=shield_break lap=0 left=0 src=base step=4 tile=3
 depth=0 dir=1 i=21 k=pass lap=0 src=base step=5 tile=4
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=22 k=pop kept=false lap=0 nth=6 src=base step=5 temp=false tile=4 tile_pops=1
@@ -6690,8 +6685,8 @@ amount=4.0 depth=0 dir=1 hp_after=75.0 i=29 k=hit lap=0 src=base step=6 target=e
 art=twin cause_i=28 depth=0 dir=1 i=30 k=fire lap=0 order=4 src=twin step=6 tile=5 trigger=pop
 base=4 cause=twin color=red damage=4.0 depth=1 dir=1 i=31 k=pop kept=false lap=0 nth=9 src=twin step=6 temp=false tile=5 tile_pops=2
 amount=4.0 depth=1 dir=1 hp_after=71.0 i=32 k=hit lap=0 src=base step=6 target=enemy tile=5 via=pop
-block=0 dealt=9.522 depth=0 dir=1 dmg=9.522 excess=0.0 i=33 k=strike lap=0 redirect= src=base step=6 tile=5 tile_color=red
-amount=9.522 depth=0 dir=1 hp_after=26.956 i=34 k=hit lap=0 src=base step=6 target=hero tile=5 via=strike
+block=0 dealt=7.5 depth=0 dir=1 dmg=7.5 excess=0.0 i=33 k=strike lap=0 redirect= src=base step=6 tile=5 tile_color=red
+amount=7.5 depth=0 dir=1 hp_after=31.0 i=34 k=hit lap=0 src=base step=6 target=hero tile=5 via=strike
 depth=0 dir=1 i=35 k=shield_break lap=0 left=0 src=base step=6 tile=5
 depth=0 dir=1 i=36 k=pass lap=0 src=base step=7 tile=6
 base=3 cause=pass color=blue depth=0 dir=1 i=37 k=pop kept=false lap=0 nth=10 src=base step=7 temp=false tile=6 tile_pops=1
@@ -6713,8 +6708,8 @@ base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=52 k=pop kept=false lap=
 amount=4.0 depth=0 dir=-1 hp_after=59.0 i=53 k=hit lap=1 src=base step=11 target=enemy tile=5 via=pop
 art=twin cause_i=52 depth=0 dir=-1 i=54 k=fire lap=1 order=6 src=twin step=11 tile=5 trigger=pop
 depth=1 dir=-1 i=55 k=capped lap=1 src=base step=11 tile=5 what=pop
-block=6 dealt=3.522 depth=0 dir=-1 dmg=9.522 excess=0.0 i=56 k=strike lap=1 redirect= src=base step=11 tile=5 tile_color=red
-amount=3.522 depth=0 dir=-1 hp_after=23.434 i=57 k=hit lap=1 src=base step=11 target=hero tile=5 via=strike
+block=6 dealt=1.5 depth=0 dir=-1 dmg=7.5 excess=0.0 i=56 k=strike lap=1 redirect= src=base step=11 tile=5 tile_color=red
+amount=1.5 depth=0 dir=-1 hp_after=29.5 i=57 k=hit lap=1 src=base step=11 target=hero tile=5 via=strike
 depth=0 dir=-1 i=58 k=shield_break lap=1 left=0 src=base step=11 tile=5
 depth=0 dir=-1 i=59 k=pass lap=1 src=base step=12 tile=4
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=60 k=pop kept=false lap=1 nth=15 src=base step=12 temp=false tile=4 tile_pops=3
@@ -6735,7 +6730,7 @@ base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=74 k=pop kept=false lap=
 amount=4.0 depth=0 dir=-1 hp_after=47.0 i=75 k=hit lap=1 src=base step=16 target=enemy tile=0 via=pop
 depth=0 dir=-1 i=76 k=reach_end lap=1 src=base step=16 tile=0
 depth=0 dir=-1 i=77 k=walk_end kept_tiles=[] lap=1 src=base step=16 tile=0
-== p5 obsidian [echo,twin,mirror] walk 1: 73 events, hp 33.84, enemy 47, kept []
+== p5 obsidian [echo,twin,mirror] walk 1: 73 events, hp 35.0, enemy 47, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=2 k=pop kept=false lap=0 nth=1 src=base step=1 temp=false tile=0 tile_pops=1
@@ -6752,8 +6747,8 @@ amount=4.0 depth=0 dir=1 hp_after=87.0 i=12 k=hit lap=0 src=base step=3 target=e
 depth=0 dir=1 i=13 k=pass lap=0 src=base step=4 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=14 k=pop kept=false lap=0 nth=5 src=base step=4 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=15 k=shield lap=0 src=base step=4 tile=3 total=6
-block=6 dealt=4.58 depth=0 dir=1 dmg=10.58 excess=0.0 i=16 k=strike lap=0 redirect= src=base step=4 tile=3 tile_color=blue
-amount=4.58 depth=0 dir=1 hp_after=35.42 i=17 k=hit lap=0 src=base step=4 target=hero tile=3 via=strike
+block=6 dealt=4.0 depth=0 dir=1 dmg=10.0 excess=0.0 i=16 k=strike lap=0 redirect= src=base step=4 tile=3 tile_color=blue
+amount=4.0 depth=0 dir=1 hp_after=36.0 i=17 k=hit lap=0 src=base step=4 target=hero tile=3 via=strike
 depth=0 dir=1 i=18 k=shield_break lap=0 left=0 src=base step=4 tile=3
 depth=0 dir=1 i=19 k=pass lap=0 src=base step=5 tile=4
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=20 k=pop kept=false lap=0 nth=6 src=base step=5 temp=false tile=4 tile_pops=1
@@ -6795,8 +6790,8 @@ depth=1 dir=-1 i=55 k=capped lap=1 src=base step=12 tile=4 what=pop
 depth=0 dir=-1 i=56 k=pass lap=1 src=base step=13 tile=3
 base=3 cause=pass color=blue depth=0 dir=-1 i=57 k=pop kept=false lap=1 nth=16 src=base step=13 temp=false tile=3 tile_pops=2
 amount=3 depth=0 dir=-1 i=58 k=shield lap=1 src=base step=13 tile=3 total=9
-block=9 dealt=1.58 depth=0 dir=-1 dmg=10.58 excess=0.0 i=59 k=strike lap=1 redirect= src=base step=13 tile=3 tile_color=blue
-amount=1.58 depth=0 dir=-1 hp_after=33.84 i=60 k=hit lap=1 src=base step=13 target=hero tile=3 via=strike
+block=9 dealt=1.0 depth=0 dir=-1 dmg=10.0 excess=0.0 i=59 k=strike lap=1 redirect= src=base step=13 tile=3 tile_color=blue
+amount=1.0 depth=0 dir=-1 hp_after=35.0 i=60 k=hit lap=1 src=base step=13 target=hero tile=3 via=strike
 depth=0 dir=-1 i=61 k=shield_break lap=1 left=0 src=base step=13 tile=3
 depth=0 dir=-1 i=62 k=pass lap=1 src=base step=14 tile=2
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=63 k=pop kept=false lap=1 nth=17 src=base step=14 temp=false tile=2 tile_pops=2
@@ -6809,7 +6804,7 @@ base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=69 k=pop kept=false lap=
 amount=4.0 depth=0 dir=-1 hp_after=47.0 i=70 k=hit lap=1 src=base step=16 target=enemy tile=0 via=pop
 depth=0 dir=-1 i=71 k=reach_end lap=1 src=base step=16 tile=0
 depth=0 dir=-1 i=72 k=walk_end kept_tiles=[] lap=1 src=base step=16 tile=0
-== p5 smoke [echo,twin,mirror] walk 1: 73 events, hp 33.84, enemy 47, kept []
+== p5 smoke [echo,twin,mirror] walk 1: 73 events, hp 35.0, enemy 47, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=2 k=pop kept=false lap=0 nth=1 src=base step=1 temp=false tile=0 tile_pops=1
@@ -6826,8 +6821,8 @@ amount=4.0 depth=0 dir=1 hp_after=87.0 i=12 k=hit lap=0 src=base step=3 target=e
 depth=0 dir=1 i=13 k=pass lap=0 src=base step=4 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=14 k=pop kept=false lap=0 nth=5 src=base step=4 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=15 k=shield lap=0 src=base step=4 tile=3 total=6
-block=6 dealt=4.58 depth=0 dir=1 dmg=10.58 excess=0.0 i=16 k=strike lap=0 redirect= src=base step=4 tile=3 tile_color=blue
-amount=4.58 depth=0 dir=1 hp_after=35.42 i=17 k=hit lap=0 src=base step=4 target=hero tile=3 via=strike
+block=6 dealt=4.0 depth=0 dir=1 dmg=10.0 excess=0.0 i=16 k=strike lap=0 redirect= src=base step=4 tile=3 tile_color=blue
+amount=4.0 depth=0 dir=1 hp_after=36.0 i=17 k=hit lap=0 src=base step=4 target=hero tile=3 via=strike
 depth=0 dir=1 i=18 k=shield_break lap=0 left=0 src=base step=4 tile=3
 depth=0 dir=1 i=19 k=pass lap=0 src=base step=5 tile=4
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=20 k=pop kept=false lap=0 nth=6 src=base step=5 temp=false tile=4 tile_pops=1
@@ -6869,8 +6864,8 @@ depth=1 dir=-1 i=55 k=capped lap=1 src=base step=12 tile=4 what=pop
 depth=0 dir=-1 i=56 k=pass lap=1 src=base step=13 tile=3
 base=3 cause=pass color=blue depth=0 dir=-1 i=57 k=pop kept=false lap=1 nth=16 src=base step=13 temp=false tile=3 tile_pops=2
 amount=3 depth=0 dir=-1 i=58 k=shield lap=1 src=base step=13 tile=3 total=9
-block=9 dealt=1.58 depth=0 dir=-1 dmg=10.58 excess=0.0 i=59 k=strike lap=1 redirect= src=base step=13 tile=3 tile_color=blue
-amount=1.58 depth=0 dir=-1 hp_after=33.84 i=60 k=hit lap=1 src=base step=13 target=hero tile=3 via=strike
+block=9 dealt=1.0 depth=0 dir=-1 dmg=10.0 excess=0.0 i=59 k=strike lap=1 redirect= src=base step=13 tile=3 tile_color=blue
+amount=1.0 depth=0 dir=-1 hp_after=35.0 i=60 k=hit lap=1 src=base step=13 target=hero tile=3 via=strike
 depth=0 dir=-1 i=61 k=shield_break lap=1 left=0 src=base step=13 tile=3
 depth=0 dir=-1 i=62 k=pass lap=1 src=base step=14 tile=2
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=63 k=pop kept=false lap=1 nth=17 src=base step=14 temp=false tile=2 tile_pops=2
@@ -6883,7 +6878,7 @@ base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=69 k=pop kept=false lap=
 amount=4.0 depth=0 dir=-1 hp_after=47.0 i=70 k=hit lap=1 src=base step=16 target=enemy tile=0 via=pop
 depth=0 dir=-1 i=71 k=reach_end lap=1 src=base step=16 tile=0
 depth=0 dir=-1 i=72 k=walk_end kept_tiles=[] lap=1 src=base step=16 tile=0
-== p5 bulwark [echo,twin,mirror] walk 1: 71 events, hp 33.84, enemy 55, kept []
+== p5 bulwark [echo,twin,mirror] walk 1: 71 events, hp 35.0, enemy 55, kept []
 block=0 depth=0 dir=1 i=0 k=ignite lap=0 src=base step=0 tile=0 walk=1
 depth=0 dir=1 i=1 k=pass lap=0 src=base step=1 tile=0
 base=0 cause=pass color=red depth=0 dir=1 i=2 k=pop kept=false lap=0 nth=1 nullified=true src=base step=1 temp=false tile=0 tile_pops=1
@@ -6898,8 +6893,8 @@ amount=4.0 depth=0 dir=1 hp_after=95.0 i=10 k=hit lap=0 src=base step=3 target=e
 depth=0 dir=1 i=11 k=pass lap=0 src=base step=4 tile=3
 base=3 cause=pass color=blue depth=0 dir=1 i=12 k=pop kept=false lap=0 nth=5 src=base step=4 temp=false tile=3 tile_pops=1
 amount=3 depth=0 dir=1 i=13 k=shield lap=0 src=base step=4 tile=3 total=6
-block=6 dealt=4.58 depth=0 dir=1 dmg=10.58 excess=0.0 i=14 k=strike lap=0 redirect= src=base step=4 tile=3 tile_color=blue
-amount=4.58 depth=0 dir=1 hp_after=35.42 i=15 k=hit lap=0 src=base step=4 target=hero tile=3 via=strike
+block=6 dealt=4.0 depth=0 dir=1 dmg=10.0 excess=0.0 i=14 k=strike lap=0 redirect= src=base step=4 tile=3 tile_color=blue
+amount=4.0 depth=0 dir=1 hp_after=36.0 i=15 k=hit lap=0 src=base step=4 target=hero tile=3 via=strike
 depth=0 dir=1 i=16 k=shield_break lap=0 left=0 src=base step=4 tile=3
 depth=0 dir=1 i=17 k=pass lap=0 src=base step=5 tile=4
 base=4 cause=pass color=red damage=4.0 depth=0 dir=1 i=18 k=pop kept=false lap=0 nth=6 src=base step=5 temp=false tile=4 tile_pops=1
@@ -6941,8 +6936,8 @@ depth=1 dir=-1 i=53 k=capped lap=1 src=base step=12 tile=4 what=pop
 depth=0 dir=-1 i=54 k=pass lap=1 src=base step=13 tile=3
 base=3 cause=pass color=blue depth=0 dir=-1 i=55 k=pop kept=false lap=1 nth=16 src=base step=13 temp=false tile=3 tile_pops=2
 amount=3 depth=0 dir=-1 i=56 k=shield lap=1 src=base step=13 tile=3 total=9
-block=9 dealt=1.58 depth=0 dir=-1 dmg=10.58 excess=0.0 i=57 k=strike lap=1 redirect= src=base step=13 tile=3 tile_color=blue
-amount=1.58 depth=0 dir=-1 hp_after=33.84 i=58 k=hit lap=1 src=base step=13 target=hero tile=3 via=strike
+block=9 dealt=1.0 depth=0 dir=-1 dmg=10.0 excess=0.0 i=57 k=strike lap=1 redirect= src=base step=13 tile=3 tile_color=blue
+amount=1.0 depth=0 dir=-1 hp_after=35.0 i=58 k=hit lap=1 src=base step=13 target=hero tile=3 via=strike
 depth=0 dir=-1 i=59 k=shield_break lap=1 left=0 src=base step=13 tile=3
 depth=0 dir=-1 i=60 k=pass lap=1 src=base step=14 tile=2
 base=4 cause=pass color=red damage=4.0 depth=0 dir=-1 i=61 k=pop kept=false lap=1 nth=17 src=base step=14 temp=false tile=2 tile_pops=2
@@ -7011,14 +7006,20 @@ amount=2 depth=1 dir=1 i=15 k=gold lap=0 src=piggy step=4 tile=3 total=16
 depth=0 dir=1 i=16 k=walk_end kept_tiles=[] lap=0 src=base step=4 tile=3
 gold now 16, claim_win 7, gold 23
 stage 1 boss - enemy 18 strike 8.0
-stage 2 boss - enemy 23 strike 9.2
-stage 3 boss bulwark enemy 44 strike 10.58
-stage 4 boss - enemy 36 strike 12.167
-stage 5 boss - enemy 45 strike 13.992
-stage 6 boss twin_flag enemy 78 strike 16.091
-stage 7 boss - enemy 70 strike 18.504
-stage 8 boss - enemy 88 strike 21.28
-stage 9 boss drifter enemy 154 strike 22.025
+stage 2 boss - enemy 23 strike 9.0
+stage 3 boss - enemy 28 strike 10.0
+stage 4 boss - enemy 42 strike 12.0
+stage 5 boss twin_flag enemy 50 strike 11.0
+stage 6 boss - enemy 42 strike 11.0
+stage 7 boss - enemy 48 strike 12.0
+stage 8 boss - enemy 71 strike 14.4
+stage 9 boss - enemy 59 strike 13.0
+stage 10 boss drifter enemy 90 strike 10.5
+stage 11 boss - enemy 70 strike 14.0
+stage 12 boss - enemy 101 strike 16.8
+stage 13 boss - enemy 83 strike 15.0
+stage 14 boss - enemy 118 strike 18.0
+stage 15 boss obsidian enemy 154 strike 17.0
 chaos deck { "red": 20, "orange": 10, "blue": 15 } total 45
 chaos to_red 2 orange: true gold 17 deck { "red": 22, "orange": 8, "blue": 15 }
 chaos to_red on red refused: false gold 17
@@ -7158,10 +7159,18 @@ chaos destroy below min refused: false total 15
 chaos too poor refused: false
 chaos built deck size 15
 plan 1: fight - hp 18 dmg 8.0
-plan 2: fight - hp 23 dmg 9.2
-plan 3: boss drifter hp 41 dmg 9.522
-plan 4: fight - hp 36 dmg 12.167
-plan 5: elite - hp 63 dmg 16.79
-plan 6: boss bulwark hp 84 dmg 16.091
-plan 7: fight - hp 70 dmg 18.504
-elite 2: kind elite enemy 32 strike 11.04
+plan 2: fight - hp 23 dmg 9.0
+plan 3: fight - hp 28 dmg 10.0
+plan 4: elite - hp 42 dmg 12.0
+plan 5: boss drifter hp 50 dmg 8.25
+plan 6: fight - hp 42 dmg 11.0
+plan 7: fight - hp 48 dmg 12.0
+plan 8: elite - hp 71 dmg 14.4
+plan 9: fight - hp 59 dmg 13.0
+plan 10: boss obsidian hp 102 dmg 14.0
+plan 11: fight - hp 70 dmg 14.0
+plan 12: elite - hp 101 dmg 16.8
+plan 13: fight - hp 83 dmg 15.0
+plan 14: elite - hp 118 dmg 18.0
+plan 15: boss bulwark hp 144 dmg 17.0
+elite 2: kind elite enemy 32 strike 10.8

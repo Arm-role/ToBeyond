@@ -1,7 +1,7 @@
 extends SceneTree
 ## Actual Domino scene + actual button signals + sim events.
 ## Deterministic QA fixture only: reorder existing deck cards (no free cards or
-## altered rules), choose a map RNG seed for an elite second stage.
+## altered rules), pin encounters for the short reward test.
 const SHOP := preload("res://scripts/domino/domino_shop.gd")
 var game: Control
 var failed := false
@@ -100,19 +100,10 @@ func _verify() -> void:
 	game.sim.rng.seed = 77321
 	game.sim.start_fight(1)
 	game.hand.clear()
-	# Choose a seed whose first map roll produces an elite. This is a fixture,
-	# not a change to the elite probability or the combat simulation.
-	var seed_value := 1
-	while true:
-		game.sim.map_rng.seed = seed_value
-		game.sim._plan.erase(2)
-		var plan: Dictionary = game.sim.plan(2)
-		if plan.kind == "elite":
-			break
-		seed_value += 1
-		if not _need(seed_value < 1000, "elite plan fixture"):
-			return
-	print("TB_FULL_RUN_PLAN_FIXTURE seed=", seed_value, " kind=", game.sim.plan(2).kind)
+	# Short combat fixture only. The 15-stage test covers the unmodified schedule.
+	game.sim.map_rng.seed = 1
+	game.sim._plan[2] = {"kind":"elite","boss":null}
+	game.sim._plan[3] = {"kind":"boss","boss":game.sim.plan(5).boss}
 	if not _need(not game._shop_debug_enabled(), "normal shop debug disabled"):
 		return
 	if not _deal_fixture("red", 8):
@@ -142,9 +133,9 @@ func _verify() -> void:
 		return
 	if not await _wait_until(func(): return _modal("สู้"), "stage 2 map"):
 		return
-	# All ten nodes exist, but inspecting a future node cannot advance progression.
+	# All five nodes exist, but inspecting a future node cannot advance progression.
 	var map = game.reward_ui
-	if not _need(map.name == "AdventureMap" and map.node_buttons.size() == 10 and map.first == 2, "map structure"):
+	if not _need(map.name == "AdventureMap" and map.node_buttons.size() == 5 and map.first == 2, "map structure"):
 		return
 	var plan_count: int = game.sim._plan.size()
 	var rng_state: int = game.sim.rng.state
@@ -157,7 +148,7 @@ func _verify() -> void:
 		return
 	if not _need(map.go.disabled and map.selected == 1, "completed node locked"):
 		return
-	if not _press(map.get_node_or_null("MapNode10"), "preview fogged future node"):
+	if not _press(map.get_node_or_null("MapNode5"), "preview fogged future node"):
 		return
 	if not _need(map.go.disabled and game.sim._plan.size() == plan_count and game.sim.rng.state == rng_state and game.sim.map_rng.state == map_rng_state, "preview never rolls RNG"):
 		return
@@ -165,7 +156,7 @@ func _verify() -> void:
 		return
 	if not _need(not map.go.disabled and map.selected == 2, "next node available"):
 		return
-	print("TB_MAP_FLOW_OK nodes=10 locked=completed/future preview=stable")
+	print("TB_MAP_FLOW_OK nodes=5 locked=completed/future preview=stable")
 	if not _press(_button("สู้", game.reward_ui), "stage 2 fight"):
 		return
 	if not await _wait_until(func(): return not game.busy and game.stage == 2, "stage 2 new turn"):
@@ -226,9 +217,9 @@ func _verify() -> void:
 		return
 	print("TB_FULL_RUN_LOSS_RESTART_OK")
 	# Terminal victory fixture: enter final stage and set remaining enemy HP
-	# to one normal Gem hit. Tests end-of-run UI, not a complete ten-stage run.
+	# to one normal Gem hit. Tests end-of-run UI, not a complete 15-stage run.
 	game.stage = game.MAX_STAGE
-	game.sim.start_fight(game.stage)
+	game.sim.start_fight(game.stage, game.sim.Catalog.get_boss("obsidian"))
 	game.hand.clear()
 	game.sim.enemy_hp = 4
 	if not _deal_fixture("red", 4):
@@ -238,6 +229,10 @@ func _verify() -> void:
 	if not _need(game.over and game.sim.enemy_hp <= 0 and game.msg.text.begins_with("ผ่านครบ") and _button("เริ่มใหม่", game) != null, "terminal victory"):
 		return
 	print("TB_FULL_RUN_FINAL_VICTORY_FIXTURE_OK")
+	# Let the audio mixer release the final win cue before shutting down.
+	game.queue_free()
+	await process_frame
+	await create_timer(0.25, true, false, true).timeout
 	Engine.time_scale = 1.0
 	print("TB_FULL_RUN_OK stage1 / shop / elite reward / boss entry / loss / restart / terminal fixture")
 	quit(0)

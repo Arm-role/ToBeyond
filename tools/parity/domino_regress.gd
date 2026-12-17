@@ -100,6 +100,7 @@ func _initialize() -> void:
 	# fights: stage scaling and heal
 	var f = Sim.new()
 	f.rng.seed = 3
+	f.map_rng.seed = 3
 	for s in [1, 2, 3, 5]:
 		f.hp = 10.0
 		f.start_fight(s)
@@ -252,10 +253,10 @@ func _phase5() -> void:
 		sim.gold = 12
 		_run("p5 gold [%s]" % ",".join(ids), sim)
 		print("gold now %d, claim_win %d, gold %d" % [sim.gold, sim.claim_win(), sim.gold])
-	# boss pick: stages 3, 6, 9 draw different bosses
+	# boss pick: stages 5, 10, 15 draw different bosses
 	var bs = Sim.new()
-	bs.rng.seed = 11
-	for s in range(1, 10):
+	bs.map_rng.seed = 11
+	for s in range(1, 16):
 		bs.start_fight(s)
 		print("stage %d boss %s enemy %d strike %s" % [s, bs.boss.id if bs.boss != null else "-", bs.enemy_max, str(snappedf(bs.strike_dmg, 0.001))])
 	# Chaos cards on the run deck: convert / destroy (floor of MIN_DECK) / clone, price paid, bad picks refused
@@ -300,7 +301,7 @@ func _phase5() -> void:
 	# stage plan (own rng) and elite scaling
 	var ds = Sim.new()
 	ds.map_rng.seed = 5
-	for s in range(1, 8):
+	for s in range(1, 16):
 		var pl: Dictionary = ds.plan(s)
 		var st: Dictionary = ds.enemy_stats(s, pl.kind, pl.boss)
 		print("plan %d: %s %s hp %d dmg %s" % [s, pl.kind, pl.boss.id if pl.boss != null else "-", st.hp, str(snappedf(st.dmg, 0.001))])
