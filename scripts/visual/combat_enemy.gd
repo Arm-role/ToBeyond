@@ -220,12 +220,37 @@ func _attack_pose(key: String, t: float, rest: Transform2D) -> Transform2D:
      m *= joint(pieces["left-arm"][1], -34.0 * coil_arm + 16.0 * cleave_arm + 8.0 * follow_sway)
      if key == "left-hand":
       m *= joint(pieces["left-hand"][1], -18.0 * coil_arm + 12.0 * cleave_arm)
-  6: # Twin gauntlets drive down together.
-   if key!="legs" and key!="foot": m = move(-44*hit,30*hit-14*wind)*m
-   if "arm" in key or "hand" in key:
-    var side := key.split("-")[0]
-    m *= joint(pieces[side+"-arm"][1],(1 if side=="right" else -1)*(36*wind+3*hit))
-   if key=="core": m *= joint(pieces.core[1],0,1+0.38*wind,1+0.38*wind)
+  6: # Heavy rune-gauntlet crush: shifts weight onto planted foot/legs (never burying foot), raises right gauntlet high while keeping shoulders locked to torso, slams forward clear of the ground.
+   var coil_legs := _bell(0.02, 0.36, 0.50, t)
+   var coil_body := _bell(0.04, 0.39, 0.52, t)
+   var coil_arm := _bell(0.06, 0.42, 0.54, t)
+   var lunge_legs := _bell(0.36, 0.56, 1.32, t)
+   var lunge_body := _bell(0.38, 0.58, 1.28, t)
+   var slam_arm := smoothstep(0.43, 0.58, t) * (1.0 - smoothstep(0.74, 1.32, t))
+   var follow_sway := _bell(0.56, 0.72, 1.10, t)
+   var ankle: Vector2 = pieces.foot[1]
+   if key == "foot":
+    m = joint(Vector2(447.0, 962.0), 0.0, 1.0 + 0.02 * lunge_legs, 1.0 - 0.03 * lunge_legs) * m
+   elif key == "legs":
+    m = joint(ankle, 7.0 * coil_legs - 12.0 * lunge_legs, 1.0, 1.0 - 0.05 * lunge_legs - 0.04 * coil_legs) * m
+   else:
+    var pelvis_dx := 18.0 * coil_legs - 28.0 * lunge_legs
+    var pelvis_dy := 6.0 * coil_legs + 6.0 * lunge_legs
+    m = move(pelvis_dx, pelvis_dy) * joint(pieces.torso[1], 10.0 * coil_body - 13.0 * lunge_body) * m
+    if key == "core":
+     m *= joint(pieces.core[1], 0.0, 1.0 + 0.32 * coil_arm + 0.12 * follow_sway, 1.0 + 0.32 * coil_arm + 0.12 * follow_sway)
+    elif key in ["head", "cap"]:
+     m *= joint(pieces.head[1], -7.0 * coil_body + 5.0 * lunge_body + 5.0 * follow_sway)
+     if key == "cap":
+      m *= joint(pieces.cap[1], -3.0 * coil_body + 4.0 * follow_sway)
+    elif key in ["right-arm", "right-hand"]:
+     m *= move(14.0 * coil_arm, 8.0 * coil_arm - 16.0 * follow_sway) * joint(pieces["right-arm"][1], 68.0 * coil_arm + 8.0 * slam_arm - 6.0 * follow_sway)
+     if key == "right-hand":
+      m *= joint(pieces["right-hand"][1], 14.0 * coil_arm + 22.0 * slam_arm + 6.0 * follow_sway)
+    elif key in ["left-arm", "left-hand"]:
+     m *= move(-10.0 * coil_arm - 6.0 * slam_arm, 4.0 * coil_arm) * joint(pieces["left-arm"][1], -20.0 * coil_arm + 16.0 * slam_arm + 4.0 * follow_sway)
+     if key == "left-hand":
+      m *= joint(pieces["left-hand"][1], -16.0 * coil_arm + 10.0 * slam_arm)
   8: # Cut from high guard with a counter-rotating shield.
    if key in ["sword","right-hand","right-arm"]:
     m = joint(pieces["right-arm"][1],69*wind+13*hit-4*follow)*m
