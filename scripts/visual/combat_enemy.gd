@@ -184,11 +184,42 @@ func _attack_pose(key: String, t: float, rest: Transform2D) -> Transform2D:
      m *= joint(pieces["right-arm"][1], 24.0 * coil_arm - 34.0 * recoil_lead)
      if key == "right-hand":
       m *= joint(pieces["right-hand"][1], 12.0 * coil_arm - 22.0 * recoil_lead)
-  5: # Rooted overhead branch strike.
-   if "leg" not in key: m = joint(pieces.trunk[1],4*wind-7*hit)*m
-   if key in ["right-arm","right-hand"]: m *= joint(pieces["right-arm"][1],52*wind+8*hit)
-   if key in ["canopy","antlers"]: m *= joint(pieces.canopy[1],-5*wind+7*follow)
-   if key in ["beard","moustache"]: m *= joint(pieces.face[1],-12*follow)
+  5: # Rooted overhead branch cleave: shifts weight back onto rear root, raises right branch high overhead, slams outward at release then sweeps through without knee clipping.
+   var coil_legs := _bell(0.02, 0.36, 0.50, t)
+   var coil_body := _bell(0.04, 0.39, 0.52, t)
+   var coil_arm := _bell(0.05, 0.42, 0.54, t)
+   var lunge_legs := _bell(0.36, 0.56, 1.32, t)
+   var lunge_body := _bell(0.38, 0.58, 1.28, t)
+   var cleave_arm := smoothstep(0.45, 0.58, t) * (1.0 - smoothstep(0.76, 1.32, t))
+   var follow_sway := _bell(0.58, 0.74, 1.14, t)
+   var canopy_drag := _bell(0.40, 0.56, 0.70, t)
+   var canopy_whip := _bell(0.60, 0.76, 1.22, t)
+   var r_root := Vector2(290.0, 968.0)
+   var l_root := Vector2(700.0, 972.0)
+   if key == "right-leg":
+    m = joint(r_root, 5.5 * coil_legs - 10.0 * lunge_legs, 1.0, 1.0 - 0.05 * lunge_legs) * m
+   elif key == "left-leg":
+    m = joint(l_root, 5.5 * coil_legs - 9.0 * lunge_legs, 1.0, 1.0 - 0.03 * coil_legs) * m
+   else:
+    var pelvis_dx := 26.0 * coil_legs - 46.0 * lunge_legs
+    var pelvis_dy := 10.0 * coil_legs + 15.0 * lunge_legs
+    m = move(pelvis_dx, pelvis_dy) * joint(pieces.trunk[1], 11.0 * coil_body - 14.0 * lunge_body) * m
+    if key == "canopy":
+     m *= joint(pieces.canopy[1], -4.0 * coil_body + 7.0 * canopy_drag - 7.0 * canopy_whip, 1.0 + 0.03 * canopy_whip, 1.0 - 0.03 * canopy_whip)
+    elif key in ["face", "antlers", "beard", "moustache"]:
+     m *= joint(pieces.face[1], -6.0 * coil_body + 4.0 * lunge_body + 4.0 * follow_sway)
+     if key == "beard":
+      m *= joint(pieces.beard[1], -5.0 * follow_sway + 4.0 * canopy_whip)
+     elif key == "moustache":
+      m *= joint(pieces.moustache[1], -4.0 * follow_sway)
+    elif key in ["right-arm", "right-hand"]:
+     m *= joint(pieces["right-arm"][1], 92.0 * coil_arm + 32.0 * cleave_arm - 26.0 * follow_sway)
+     if key == "right-hand":
+      m *= joint(pieces["right-hand"][1], 24.0 * coil_arm + 4.0 * cleave_arm - 16.0 * follow_sway)
+    elif key in ["left-arm", "left-hand"]:
+     m *= joint(pieces["left-arm"][1], -34.0 * coil_arm + 16.0 * cleave_arm + 8.0 * follow_sway)
+     if key == "left-hand":
+      m *= joint(pieces["left-hand"][1], -18.0 * coil_arm + 12.0 * cleave_arm)
   6: # Twin gauntlets drive down together.
    if key!="legs" and key!="foot": m = move(-44*hit,30*hit-14*wind)*m
    if "arm" in key or "hand" in key:
