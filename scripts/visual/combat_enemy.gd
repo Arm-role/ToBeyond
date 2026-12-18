@@ -126,15 +126,54 @@ func _attack_pose(key: String, t: float, rest: Transform2D) -> Transform2D:
     m *= joint(pieces["left-arm"][1],23*wind-17*hit)
    if key in ["hood","head"]: m *= joint(pieces.head[1],9*wind-8*hit)
    if key in ["scarf","tail"]: m *= joint(pieces[key][1],-9*wind+12*follow)
-  12:
-   # Rotate the fist around the shoulder; legs stay planted.
-   if key!="legs":
-    m = move(15*wind-24*hit,-17*wind+41*hit)*m
-   if key in ["right-arm","right-hand"]:
-    m *= joint(pieces["right-arm"][1],57*wind-8*hit+6*follow)
-   if key in ["left-arm","left-hand"]:
-    m *= joint(pieces["left-arm"][1],-19*wind+9*hit)
-   if key=="head": m *= joint(pieces.head[1],8*wind-10*hit)
+  12: # Heavy grounded magma brute slam: legs anchor and drive hip weight into a torso crunch that slings the molten fist forward.
+   var ground_pivot := Vector2(520.0, 968.0)
+   var hip_pivot := Vector2(519.0, 685.0)
+   var torso_pivot: Vector2 = pieces.torso[1]
+   var core_pivot: Vector2 = pieces.core[1]
+   var head_pivot: Vector2 = pieces.head[1]
+   var r_shoulder: Vector2 = pieces["right-arm"][1]
+   var r_wrist: Vector2 = pieces["right-hand"][1]
+   var l_shoulder: Vector2 = pieces["left-arm"][1]
+   var l_wrist: Vector2 = pieces["left-hand"][1]
+   var coil_legs := _bell(0.02, 0.35, 0.50, t)
+   var lunge_legs := _bell(0.36, 0.58, 1.05, t)
+   var impact_squat := _bell(0.54, 0.68, 0.92, t)
+   var coil_body := _bell(0.04, 0.39, 0.52, t)
+   var crunch_body := _bell(0.38, 0.60, 1.00, t)
+   var coil_arm := _bell(0.06, 0.41, 0.53, t)
+   var smash_arm := _bell(0.41, 0.59, 0.94, t)
+   var punch_follow := _bell(0.60, 0.78, 1.15, t)
+   var core_flare := _bell(0.52, 0.68, 1.08, t)
+   var leg_rot := 2.5 * coil_legs - 4.5 * lunge_legs
+   var leg_sx := 1.0 + 0.03 * coil_legs + 0.05 * impact_squat
+   var leg_sy := 1.0 - 0.05 * coil_legs - 0.02 * lunge_legs - 0.04 * impact_squat
+   var leg_lift := -8.0 * coil_legs - 12.0 * lunge_legs
+   var leg_m: Transform2D = move(-42.0 * lunge_legs + 20.0 * coil_legs, leg_lift) * joint(ground_pivot, leg_rot, leg_sx, leg_sy)
+   var hip_delta: Vector2 = leg_m * hip_pivot - hip_pivot
+   var torso_rot := 16.0 * coil_body - 22.0 * crunch_body - 3.0 * punch_follow
+   var torso_sx := 1.0 + 0.05 * impact_squat
+   var torso_sy := 1.0 + 0.04 * coil_body - 0.06 * impact_squat
+   var torso_m: Transform2D = move(hip_delta.x - 18.0 * crunch_body, hip_delta.y) * joint(torso_pivot, torso_rot, torso_sx, torso_sy)
+   if key == "legs":
+    m = leg_m * m
+   else:
+    m = torso_m * m
+    if key == "core":
+     var flare := 1.0 + 0.15 * core_flare + 0.05 * coil_body
+     m *= joint(core_pivot, 8.0 * coil_arm - 10.0 * smash_arm + 12.0 * punch_follow, flare, flare)
+    elif key == "head":
+     m *= joint(head_pivot, 10.0 * coil_body - 12.0 * crunch_body - 4.0 * impact_squat)
+    elif key in ["right-arm", "right-hand"]:
+     var r_arm_rot := 70.0 * coil_arm + 44.0 * smash_arm + 6.0 * punch_follow
+     m *= joint(r_shoulder, r_arm_rot)
+     if key == "right-hand":
+      m *= joint(r_wrist, 20.0 * coil_arm - 6.0 * smash_arm - 4.0 * punch_follow)
+    elif key in ["left-arm", "left-hand"]:
+     var l_arm_rot := -38.0 * coil_arm + 28.0 * smash_arm + 6.0 * punch_follow
+     m *= joint(l_shoulder, l_arm_rot)
+     if key == "left-hand":
+      m *= joint(l_wrist, -16.0 * coil_arm + 12.0 * smash_arm)
   2: # Horn rush, then a quick upward hook.
    m = move(68*wind-298*hit,17*wind-25*hit)*m
    if key in ["head","mandibles","left-horn","right-horn"]:
