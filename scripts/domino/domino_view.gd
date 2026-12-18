@@ -23,11 +23,24 @@ const ARCH_TH := {"route": "เส้นทาง", "guard": "ป้องกั
 const RARITY_TH := {"common": "สามัญ", "uncommon": "พบน้อย", "rare": "หายาก"}
 const N := Sim.N
 const MAX_HAND := Sim.MAX_HAND
-const HAND_D := 200.0   # diamond hand card: side of the square it fits in
-const TILE := 164.0
-const GAP := 20.0
-const TAB_H := 43.0        # height of the flag tab above each tile
-const ROW_Y := 587.0       # gameplay half starts at PREVIEW_H
+const HAND_D := 162.0   # diamond hand card: side of the square it fits in
+const HAND_STEP := 182.0
+const HAND_Y := 868.0
+const DECK_Y := 932.0
+const DISCARD_Y := 944.0
+const GO_Y := 924.0
+const SLIDE_HIDE_DY := 220.0
+const TILE := 142.0
+const GAP := 16.0
+const TAB_W := 66.0
+const TAB_H := 60.0
+const TAB_DY := -56.0
+const FLAG_W := 76.0
+const FLAG_H := 82.0
+const FLAG_DY := -76.0
+const ROW_Y := 656.0       # planning timeline Y
+const COMBAT_ROW_Y := 874.0
+const BOARD_FRAME_DY := -90.0
 const PREVIEW_H := 500.0   # top half: the fight preview (same split as the main game)
 const COL := {"red": Color("#e5484d"), "redcrit": Color("#ff6a3d"), "blue": Color("#2f7fd6"), "orange": Color("#f08a24"),
 	"red2": Color("#b81d26"), "redcrit2": Color("#d9481a"), "blue2": Color("#1c55b3")}   # Lv2 Gems: deeper tone of the Lv1 colour
@@ -66,17 +79,24 @@ var speed_btn: Button
 var last_cause := -1   # `cause_i` of the previous fire: same value = the same pop
 var fired_arts: Dictionary = {}   # artifacts that already fired in this walk
 const RARITY_COL := {"common": "#8aa0b8", "uncommon": "#6fd08c", "rare": "#ffcf5a"}
-const CARD_W := 96.0           # artifact cards: portrait, centred in the preview
-const CARD_H := 133.0
-const CARD_GAP := 28.0
-const CARD_Y := 82.0
-const CARD_X0 := 664.0
+const CARD_W := 86.0           # Balatro-style playing-card proportions (~5:7)
+const CARD_H := 122.0
+const CARD_GAP := 14.0
+const CARD_Y := 408.0
+const CARD_X0 := 717.0
+const COMBAT_CARD_Y := 640.0
+const TRAY_PAD_X := 14.0
+const TRAY_PAD_TOP := 10.0
+const TRAY_PAD_BOT := 12.0
 const FIRE_HOLD := 0.35        # pause per artifact trigger so the order can be followed
 const FIRE_HOLD_MAX := 6.0     # total pause per walk
 var slot_sel: int = -1              # slot picked for a swap (tap two slots to swap them)
 var art_pop: Panel
 var art_pop_l: Dictionary = {}
+var joker_tray: Panel
+var board_frame: TextureRect
 var cards_lbl: Label
+var _joker_time: float = 0.0
 var reward_ui: Control
 
 # Characters: staged beside the row. Reactions always tween to/from these fixed
@@ -92,6 +112,7 @@ var tile_btns: Array[Button] = []
 var tile_tabs: Array[Panel] = []   # frame above each tile: where the enemy's attack flag can stand
 var tile_kept: Array[TextureRect] = []
 var tile_prev: Array[Panel] = []      # trace of the previous round: a Gem was placed on this tile
+var tile_active_rings: Array[Panel] = []
 var v_prev: Dictionary = {}
 var _tex_cache: Dictionary = {}   # path -> Texture2D / StyleBoxTexture (null = missing art)
 var hand_btns: Array[Button] = []
@@ -111,6 +132,15 @@ var hp_lbl: Label
 var hp_bar: FlatHP
 var msg: Label
 var go_btn: Button
+var exec_badge: Label
+var step_lbl: Label
+var artifact_fx_lbl: Label
+var combat_phase: bool = false
+var active_tile: int = -1
+var combat_step: int = 0
+var combat_total_steps: int = 0
+var _phase_tw: Tween
+var _fx_callout_tw: Tween
 
 
 ## Tab frame over a tile. `lit` = the enemy's flag stands here.
@@ -329,30 +359,33 @@ func _build() -> void:
 	var arena := _flat_picture("environment.svg", Rect2(0, 0, 1920, 1080))
 	arena.name = "FlatArena"
 	add_child(arena)
-	# Layout follows the wireframe (1672 px wide, scaled x1.148 to the 1920 canvas).
-	add_child(_flat_picture("stage.svg", Rect2(216, 21, 240, 67)))
-	stage_lbl = _card_label(self, 30, Vector2(298, 21), Vector2(130, 67), HORIZONTAL_ALIGNMENT_CENTER)
-	add_child(_flat_picture("intent.svg", Rect2(1440, 93, 355, 65)))
-	intent_lbl = _card_label(self, 24, Vector2(1517, 93), Vector2(250, 65), HORIZONTAL_ALIGNMENT_CENTER)
-	enemy_bar = _bar(Vector2(1370, 192), "enemy", 322.0)
-	enemy_lbl = _card_label(self, 26, Vector2(1370, 192), Vector2(322, 54), HORIZONTAL_ALIGNMENT_CENTER)
-	hp_bar = _bar(ArenaLayout.HERO_HP_RECT.position, "hero", ArenaLayout.HERO_HP_RECT.size.x)
-	hp_lbl = _card_label(self, 26, ArenaLayout.HERO_HP_RECT.position, ArenaLayout.HERO_HP_RECT.size, HORIZONTAL_ALIGNMENT_CENTER)
+	# Layout follows A3.3 Floating Artifact UX: top center remains open for combat VFX.
+	add_child(_flat_picture("stage.svg", Rect2(180, 20, 214, 56)))
+	stage_lbl = _card_label(self, 24, Vector2(254, 20), Vector2(118, 56), HORIZONTAL_ALIGNMENT_CENTER)
+	add_child(_flat_picture("intent.svg", Rect2(1510, 86, 378, 52)))
+	intent_lbl = _card_label(self, 21, Vector2(1588, 86), Vector2(276, 52), HORIZONTAL_ALIGNMENT_CENTER)
+	enemy_bar = _bar(Vector2(1379, 198), "enemy", 246.0)
+	enemy_bar.size = Vector2(246.0, 36.0)
+	enemy_lbl = _card_label(self, 20, Vector2(1379, 198), Vector2(246, 36), HORIZONTAL_ALIGNMENT_CENTER)
+	hp_bar = _bar(Vector2(290, 198), "hero", 246.0)
+	hp_bar.size = Vector2(246.0, 36.0)
+	hp_lbl = _card_label(self, 20, Vector2(290, 198), Vector2(246, 36), HORIZONTAL_ALIGNMENT_CENTER)
 	for l in [enemy_lbl, hp_lbl]:
 		l.add_theme_color_override("font_outline_color", Color.BLACK)
-		l.add_theme_constant_override("outline_size", 6)
-	var x0 := (1920.0 - (N * TILE + (N - 1) * GAP)) * 0.5
-	# Frame surrounds the existing hitboxes; all tile/fireball coordinates unchanged.
-	var board_frame := _flat_picture("board-frame.svg", Rect2(x0 - 49, ROW_Y - 61, N * TILE + (N - 1) * GAP + 98, 294))
+		l.add_theme_constant_override("outline_size", 5)
+	var frame_w := 1410.0
+	var frame_x := 960.0 - 691.0 * (frame_w / 1390.0)
+	# Board frame surrounds the 8-slot timeline and slides down with it in Combat Phase.
+	board_frame = _flat_picture("board-frame.svg", Rect2(frame_x, ROW_Y + BOARD_FRAME_DY, frame_w, 294.0))
 	board_frame.name = "FlatBoardFrame"
 	board_frame.stretch_mode = TextureRect.STRETCH_SCALE
 	add_child(board_frame)
 	for i in N:
 		var b := Button.new()
-		b.position = Vector2(x0 + i * (TILE + GAP), ROW_Y)
+		b.position = _tile_plan_pos(i)
 		b.size = Vector2(TILE, TILE)
 		b.pivot_offset = b.size * 0.5
-		b.add_theme_font_size_override("font_size", 22)
+		b.add_theme_font_size_override("font_size", 20)
 		b.add_theme_constant_override("outline_size", 8)
 		b.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 		b.pressed.connect(_on_tile.bind(i))
@@ -362,28 +395,41 @@ func _build() -> void:
 		gs.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		gs.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		gs.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		gs.size = Vector2(TILE - 30.0, TILE - 24.0)
-		gs.position = Vector2(15, 14)
+		gs.size = Vector2(TILE - 28.0, TILE - 22.0)
+		gs.position = Vector2(14, 13)
 		b.add_child(gs)
 		b.set_meta("gem", gs)
 		var gl := Label.new()   # value text over the sprite (the button's own text would sit under it)
-		gl.size = Vector2(TILE - 36.0, 34.0)   # score strip just below the tile (outside it), black background
-		gl.position = Vector2(18, TILE + 8.0)
+		gl.size = Vector2(TILE - 28.0, 28.0)   # score strip just below the tile (outside it), black background
+		gl.position = Vector2(14, TILE + 4.0)
 		var gbg := StyleBoxFlat.new()
-		gbg.bg_color = Color.BLACK
+		gbg.bg_color = Color(0.06, 0.05, 0.10, 0.88)
 		gbg.set_corner_radius_all(8)
 		gl.add_theme_stylebox_override("normal", gbg)
 		gl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		gl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		gl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		gl.add_theme_font_size_override("font_size", 24)
-		gl.add_theme_constant_override("outline_size", 8)
+		gl.add_theme_font_size_override("font_size", 22)
+		gl.add_theme_constant_override("outline_size", 6)
 		gl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 		b.add_child(gl)
 		b.set_meta("gem_lbl", gl)
+		var active_ring := Panel.new()
+		active_ring.position = Vector2(-4, -4)
+		active_ring.size = Vector2(TILE + 8.0, TILE + 8.0)
+		active_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var ar_sb := StyleBoxFlat.new()
+		ar_sb.bg_color = Color(1.0, 0.86, 0.35, 0.18)
+		ar_sb.set_border_width_all(6)
+		ar_sb.border_color = Color("#ffd966")
+		ar_sb.set_corner_radius_all(18)
+		active_ring.add_theme_stylebox_override("panel", ar_sb)
+		active_ring.visible = false
+		b.add_child(active_ring)
+		tile_active_rings.append(active_ring)
 		var tab := Panel.new()
-		tab.position = Vector2(b.position.x + (TILE - 78.0) * 0.5, ROW_Y - 73.0)
-		tab.size = Vector2(78, 74)
+		tab.position = Vector2(b.position.x + (TILE - TAB_W) * 0.5, ROW_Y + TAB_DY)
+		tab.size = Vector2(TAB_W, TAB_H)
 		tab.z_index = 2
 		tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tab.add_theme_stylebox_override("panel", _tab_style(false))
@@ -391,10 +437,10 @@ func _build() -> void:
 		tile_tabs.append(tab)
 		var n := Label.new()
 		n.text = str(i + 1)
-		n.add_theme_font_size_override("font_size", 22)   # sits in the art's top-left circle (centre 29,29)
+		n.add_theme_font_size_override("font_size", 20)   # sits in the art's top-left circle
 		n.add_theme_color_override("font_color", Color("#F0CF86"))
-		n.position = Vector2(29.0 - 15.0, 29.0 - 17.0)
-		n.size = Vector2(30, 34)
+		n.position = Vector2(13.0, 11.0)
+		n.size = Vector2(28, 32)
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -434,19 +480,19 @@ func _build() -> void:
 	badge.z_index = 8
 	badge.visible = false
 	badge.pivot_offset = Vector2(100, 40)
-	flag = _flat_picture("flag-threat.svg", Rect2(0, 0, 85, 91))
+	flag = _flat_picture("flag-threat.svg", Rect2(0, 0, FLAG_W, FLAG_H))
 	flag.pivot_offset = flag.size * 0.5
 	flag.z_index = 3
 	add_child(flag)
 	flag2 = flag.duplicate() as TextureRect
 	flag2.visible = false
 	add_child(flag2)
-	add_child(_flat_picture("gold.svg", Rect2(1720, 23, 160, 63)))
-	gold_lbl = _card_label(self, 30, Vector2(1784, 23), Vector2(76, 63), HORIZONTAL_ALIGNMENT_CENTER)
+	add_child(_flat_picture("gold.svg", Rect2(1734, 20, 152, 56)))
+	gold_lbl = _card_label(self, 26, Vector2(1795, 20), Vector2(72, 56), HORIZONTAL_ALIGNMENT_CENTER)
 	speed_btn = Button.new()   # walk speed: x1 -> x2 -> x3 (Engine.time_scale scales the timers and tweens of the replay)
-	speed_btn.position = Vector2(40, 25)
-	speed_btn.size = Vector2(158, 58)
-	speed_btn.add_theme_font_size_override("font_size", 30)
+	speed_btn.position = Vector2(32, 21)
+	speed_btn.size = Vector2(138, 54)
+	speed_btn.add_theme_font_size_override("font_size", 26)
 	speed_btn.z_index = 5
 	speed_btn.pressed.connect(func():
 		Engine.time_scale = {1.0: 2.0, 2.0: 3.0}.get(Engine.time_scale, 1.0)
@@ -454,10 +500,10 @@ func _build() -> void:
 	add_child(speed_btn)
 	for state in ["normal", "hover", "pressed", "disabled"]:
 		speed_btn.add_theme_stylebox_override(state, _flat_style("speed.svg"))
-	var speed_value := _card_label(speed_btn, 27, Vector2(78, 0), Vector2(65, 58), HORIZONTAL_ALIGNMENT_CENTER)
+	var speed_value := _card_label(speed_btn, 24, Vector2(68, 0), Vector2(56, 54), HORIZONTAL_ALIGNMENT_CENTER)
 	speed_btn.set_meta("flat_label", speed_value)
 	_speed_label()
-	boss_lbl = _label("", 18, Vector2(1380, 154), 480.0)
+	boss_lbl = _label("", 18, Vector2(1420, 142), 468.0)
 	fire = Label.new()
 	fire.text = "🔥"
 	fire.add_theme_font_size_override("font_size", 80)
@@ -468,8 +514,9 @@ func _build() -> void:
 	add_child(fire)
 	for i in MAX_HAND:
 		var h := Button.new()
-		h.position = Vector2(300 + i * 221, 824)
+		h.position = Vector2(300 + i * HAND_STEP, HAND_Y)
 		h.size = Vector2(HAND_D, HAND_D)
+		h.pivot_offset = Vector2(HAND_D * 0.5, HAND_D * 0.5)
 		h.add_theme_font_size_override("font_size", 40)
 		var dia := Polygon2D.new()   # the card is a diamond (a square turned 45°) drawn behind the button's text
 		dia.polygon = PackedVector2Array([Vector2(HAND_D * 0.5, 0), Vector2(HAND_D, HAND_D * 0.5), Vector2(HAND_D * 0.5, HAND_D), Vector2(0, HAND_D * 0.5)])
@@ -503,10 +550,11 @@ func _build() -> void:
 		hand_btns.append(h)
 	go_btn = Button.new()
 	go_btn.text = "เดิน ▶"
-	# Bottom row: pile tools on the left (info + hand action), the primary action big on the right.
-	go_btn.position = Vector2(1570, 928)
-	go_btn.size = Vector2(307, 125)
-	go_btn.add_theme_font_size_override("font_size", 44)
+	# Bottom row: deck bottom-left, hand centered, discard + prominent execute bottom-right.
+	go_btn.position = Vector2(1614, 924)
+	go_btn.size = Vector2(270, 116)
+	go_btn.pivot_offset = Vector2(135, 58)
+	go_btn.add_theme_font_size_override("font_size", 40)
 	var gsb := StyleBoxFlat.new()
 	gsb.bg_color = Color("#2e9e5b")
 	gsb.set_corner_radius_all(20)
@@ -518,19 +566,21 @@ func _build() -> void:
 	go_btn.add_theme_stylebox_override("disabled", gsd)
 	go_btn.pressed.connect(_on_go)
 	add_child(go_btn)
-	_flat_control(go_btn, "walk", Rect2(43, 0, 150, 125), 42, Color("#462508"))
+	_flat_control(go_btn, "walk", Rect2(38, 0, 134, 116), 38, Color("#462508"))
 	_flat_text(go_btn, "เดิน")
 	deck_btn = Button.new()
-	deck_btn.position = Vector2(52, 886)
-	deck_btn.size = Vector2(298, 122)
-	deck_btn.add_theme_font_size_override("font_size", 30)
+	deck_btn.position = Vector2(36, 932)
+	deck_btn.size = Vector2(268, 110)
+	deck_btn.pivot_offset = Vector2(134, 55)
+	deck_btn.add_theme_font_size_override("font_size", 26)
 	deck_btn.pressed.connect(_open_deck)
 	add_child(deck_btn)
-	_flat_control(deck_btn, "deck", Rect2(135, 10, 146, 103), 27, Color("#fff1d9"))
+	_flat_control(deck_btn, "deck", Rect2(120, 8, 132, 94), 24, Color("#fff1d9"))
 	discard_btn = Button.new()
-	discard_btn.position = Vector2(1578, 798)   # same size and weight as the go button: the two turn actions
-	discard_btn.size = Vector2(293, 112)
-	discard_btn.add_theme_font_size_override("font_size", 36)
+	discard_btn.position = Vector2(1386, 944)
+	discard_btn.size = Vector2(210, 92)
+	discard_btn.pivot_offset = Vector2(105, 46)
+	discard_btn.add_theme_font_size_override("font_size", 30)
 	var dsb := gsb.duplicate()
 	dsb.bg_color = Color("#c9822b")
 	var dsd := gsb.duplicate()
@@ -541,47 +591,116 @@ func _build() -> void:
 	discard_btn.add_theme_stylebox_override("disabled", dsd)
 	discard_btn.pressed.connect(_on_discard)
 	add_child(discard_btn)
-	_flat_control(discard_btn, "discard", Rect2(112, 0, 154, 112), 30, Color("#fff1d9"))
+	_flat_control(discard_btn, "discard", Rect2(80, 0, 112, 92), 25, Color("#fff1d9"))
+	exec_badge = _card_label(self, 22, Vector2(28, COMBAT_ROW_Y + 46.0), Vector2(198, 48), HORIZONTAL_ALIGNMENT_CENTER)
+	exec_badge.text = "กำลังเดิน"
+	var exec_sb := StyleBoxFlat.new()
+	exec_sb.bg_color = Color(0.10, 0.08, 0.16, 0.85)
+	exec_sb.set_border_width_all(2)
+	exec_sb.border_color = Color("#c9a24b")
+	exec_sb.set_corner_radius_all(12)
+	exec_badge.add_theme_stylebox_override("normal", exec_sb)
+	exec_badge.add_theme_color_override("font_color", Color("#f6dca0"))
+	exec_badge.visible = false
+	exec_badge.modulate.a = 0.0
+	step_lbl = _card_label(self, 24, Vector2(1692, COMBAT_ROW_Y + 46.0), Vector2(148, 48), HORIZONTAL_ALIGNMENT_CENTER)
+	step_lbl.add_theme_stylebox_override("normal", exec_sb)
+	step_lbl.add_theme_color_override("font_color", Color.WHITE)
+	step_lbl.visible = false
+	step_lbl.modulate.a = 0.0
+	artifact_fx_lbl = _card_label(self, 28, Vector2(650, 412), Vector2(620, 46), HORIZONTAL_ALIGNMENT_CENTER)
+	artifact_fx_lbl.add_theme_color_override("font_color", Color("#ffe08a"))
+	artifact_fx_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+	artifact_fx_lbl.add_theme_constant_override("outline_size", 7)
+	artifact_fx_lbl.z_index = 25
+	artifact_fx_lbl.visible = false
 	deck_ui = Control.new()
 	deck_ui.visible = false
 	deck_ui.z_index = 3000
 	deck_ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(deck_ui)
-	add_child(_flat_picture("artifact-frame.svg", Rect2(600, 0, 720, 231)))
-	cards_lbl = _card_label(self, 24, Vector2(805, 23), Vector2(300, 58), HORIZONTAL_ALIGNMENT_CENTER)
+	joker_tray = Panel.new()
+	joker_tray.position = Vector2(CARD_X0 - TRAY_PAD_X, CARD_Y - TRAY_PAD_TOP)
+	joker_tray.size = Vector2(SLOTS * CARD_W + (SLOTS - 1) * CARD_GAP + TRAY_PAD_X * 2.0, CARD_H + TRAY_PAD_TOP + TRAY_PAD_BOT)
+	joker_tray.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tray_sb := StyleBoxFlat.new()
+	tray_sb.bg_color = Color(0.06, 0.08, 0.13, 0.76)
+	tray_sb.set_corner_radius_all(16)
+	tray_sb.set_border_width_all(2)
+	tray_sb.border_color = Color(0.46, 0.56, 0.78, 0.42)
+	tray_sb.shadow_color = Color(0, 0, 0, 0.45)
+	tray_sb.shadow_size = 8
+	tray_sb.shadow_offset = Vector2(0, 5)
+	joker_tray.add_theme_stylebox_override("panel", tray_sb)
+	add_child(joker_tray)
+	cards_lbl = _card_label(self, 16, Vector2(CARD_X0 - TRAY_PAD_X, CARD_Y - TRAY_PAD_TOP - 28.0), Vector2(96, 24), HORIZONTAL_ALIGNMENT_CENTER)
+	var cnt_sb := StyleBoxFlat.new()
+	cnt_sb.bg_color = Color(0.07, 0.09, 0.15, 0.88)
+	cnt_sb.set_corner_radius_all(8)
+	cnt_sb.set_border_width_all(1)
+	cnt_sb.border_color = Color(0.55, 0.65, 0.85, 0.45)
+	cards_lbl.add_theme_stylebox_override("normal", cnt_sb)
+	cards_lbl.add_theme_color_override("font_color", Color("#f4efe2"))
 	for i in SLOTS:
 		slot_arr.append(null)
 		var ab := Button.new()
-		ab.position = Vector2(CARD_X0 + i * (CARD_W + CARD_GAP), CARD_Y)   # centred in the preview, between hero and enemy
+		ab.position = Vector2(CARD_X0 + i * (CARD_W + CARD_GAP), CARD_Y)   # Balatro Joker card inside the tray
 		ab.size = Vector2(CARD_W, CARD_H)
 		ab.pivot_offset = ab.size * 0.5
 		ab.pressed.connect(_on_slot.bind(i))
 		add_child(ab)
 		slot_btns.append(ab)
 		var card := {}
-		card["icon"] = _card_label(ab, 44, Vector2(0, 8), Vector2(CARD_W, 52), HORIZONTAL_ALIGNMENT_CENTER)
-		var icon_pic := _flat_picture("icon-echo.svg", Rect2(12, 4, CARD_W - 24, 62))
+		var art_win := Panel.new()
+		art_win.position = Vector2(9, 9)
+		art_win.size = Vector2(CARD_W - 18.0, 48.0)
+		art_win.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var win_sb := StyleBoxFlat.new()
+		win_sb.bg_color = Color(0, 0, 0, 0.25)
+		win_sb.set_corner_radius_all(7)
+		win_sb.set_border_width_all(1)
+		win_sb.border_color = Color(1, 1, 1, 0.16)
+		art_win.add_theme_stylebox_override("panel", win_sb)
+		ab.add_child(art_win)
+		card["art_win"] = art_win
+		var empty_mark := _card_label(ab, 26, Vector2(0, 0), Vector2(CARD_W, CARD_H), HORIZONTAL_ALIGNMENT_CENTER)
+		empty_mark.text = "+"
+		empty_mark.add_theme_color_override("font_color", Color(0.62, 0.72, 0.92, 0.26))
+		card["empty_mark"] = empty_mark
+		card["icon"] = _card_label(ab, 32, Vector2(9, 10), Vector2(CARD_W - 18.0, 46.0), HORIZONTAL_ALIGNMENT_CENTER)
+		var icon_pic := _flat_picture("icon-echo.svg", Rect2(14, 12, CARD_W - 28.0, 42.0))
 		icon_pic.hide()
 		ab.add_child(icon_pic)
 		card["icon_pic"] = icon_pic
 		for state in ["selected", "triggered"]:
-			var overlay := _flat_picture("state-" + state + ".svg", Rect2(Vector2.ZERO, ab.size))
-			overlay.stretch_mode = TextureRect.STRETCH_SCALE
+			var overlay := Panel.new()
+			overlay.position = Vector2.ZERO
+			overlay.size = ab.size
+			overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var ov_sb := StyleBoxFlat.new()
+			ov_sb.bg_color = Color(1.0, 0.85, 0.25, 0.10 if state == "selected" else 0.18)
+			ov_sb.set_corner_radius_all(11)
+			ov_sb.set_border_width_all(4)
+			ov_sb.border_color = Color("#ffd94a") if state == "selected" else Color("#ffae33")
+			overlay.add_theme_stylebox_override("panel", ov_sb)
 			overlay.hide()
 			overlay.z_index = 2 if state == "triggered" else 1
 			ab.add_child(overlay)
 			card[state] = overlay
-		card["name"] = _card_label(ab, 16, Vector2(4, 62), Vector2(CARD_W - 8, 44), HORIZONTAL_ALIGNMENT_CENTER)
+		card["name"] = _card_label(ab, 12, Vector2(6, 59), Vector2(CARD_W - 12, 36), HORIZONTAL_ALIGNMENT_CENTER)
 		card["name"].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		card["name"].clip_text = false
-		card["sub"] = _card_label(ab, 12, Vector2(0, CARD_H - 24), Vector2(CARD_W, 20), HORIZONTAL_ALIGNMENT_CENTER)
-		var badge := _card_label(ab, 16, Vector2(CARD_W - 46, -12), Vector2(54, 24), HORIZONTAL_ALIGNMENT_CENTER)
+		card["name"].add_theme_color_override("font_color", Color("#f8f4ec"))
+		var chip := _card_label(ab, 10, Vector2(8, CARD_H - 24), Vector2(CARD_W - 16, 16), HORIZONTAL_ALIGNMENT_CENTER)
+		chip.add_theme_color_override("font_color", Color.WHITE)
+		card["sub"] = chip
+		var badge := _card_label(ab, 14, Vector2(CARD_W - 42, -10), Vector2(48, 22), HORIZONTAL_ALIGNMENT_CENTER)
 		badge.z_index = 5
 		badge.visible = false
 		card["badge"] = badge
 		slot_cards.append(card)
-	art_pop = Panel.new()   # floating detail frame for a tapped artifact card (like the shop's panel)
-	art_pop.position = Vector2(651, 220)
+	art_pop = Panel.new()   # floating detail frame opens cleanly above the Joker tray
+	art_pop.position = Vector2(651, 104)
 	art_pop.size = Vector2(619, 250)
 	art_pop.z_index = 60
 	art_pop.visible = false
@@ -822,33 +941,260 @@ func _apply_slots() -> void:
 	sim.slots = owned
 
 
+func _tile_plan_x0() -> float:
+	return (1920.0 - (N * TILE + (N - 1) * GAP)) * 0.5
+
+
+func _tile_plan_pos(i: int) -> Vector2:
+	return Vector2(_tile_plan_x0() + i * (TILE + GAP), ROW_Y)
+
+
+func _tile_combat_pos(i: int) -> Vector2:
+	return Vector2(_tile_plan_x0() + i * (TILE + GAP), COMBAT_ROW_Y)
+
+
+func _tile_target_pos(i: int) -> Vector2:
+	return _tile_combat_pos(i) if combat_phase else _tile_plan_pos(i)
+
+
+func _tile_target_scale() -> Vector2:
+	return Vector2.ONE
+
+
+func _card_target_y(i: int) -> float:
+	if combat_phase:
+		return COMBAT_CARD_Y
+	var d = slot_arr[i]
+	return CARD_Y - (12.0 if i == slot_sel and d != null else 0.0)
+
+
+func _card_target_scale() -> Vector2:
+	return Vector2.ONE
+
+
+func _flag_target_pos(slot_idx: int) -> Vector2:
+	var tpos := _tile_target_pos(slot_idx)
+	var cx := tpos.x + TILE * 0.5
+	var base_y := COMBAT_ROW_Y if combat_phase else ROW_Y
+	return Vector2(cx - FLAG_W * 0.5, base_y + FLAG_DY)
+
+
+func _flag_target_scale() -> Vector2:
+	return Vector2.ONE
+
+
+func _set_active_tile(t: int) -> void:
+	active_tile = t
+	for i in tile_active_rings.size():
+		tile_active_rings[i].visible = combat_phase and i == active_tile
+
+
+func _show_artifact_fx(art: String, bonus_text: String = "") -> void:
+	if artifact_fx_lbl == null:
+		return
+	var title := ""
+	if art == "enemy":
+		title = v_boss.name_th if v_boss != null else "ศัตรู"
+	else:
+		for d in slot_arr:
+			if d != null and d.id == art:
+				title = d.name_th
+				break
+	if title == "":
+		return
+	artifact_fx_lbl.text = "✨ %s %s" % [title, bonus_text if bonus_text != "" else "ทำงาน"]
+	artifact_fx_lbl.visible = true
+	artifact_fx_lbl.modulate.a = 1.0
+	if _fx_callout_tw != null and _fx_callout_tw.is_valid():
+		_fx_callout_tw.kill()
+	_fx_callout_tw = create_tween()
+	_fx_callout_tw.tween_interval(0.55)
+	_fx_callout_tw.tween_property(artifact_fx_lbl, "modulate:a", 0.0, 0.25)
+	_fx_callout_tw.tween_callback(func(): if artifact_fx_lbl: artifact_fx_lbl.visible = false)
+
+
+func _set_combat_phase(active: bool, immediate: bool = false) -> void:
+	if combat_phase == active and not immediate:
+		return
+	combat_phase = active
+	if active:
+		slot_sel = -1
+		if art_pop != null:
+			art_pop.visible = false
+	if not active:
+		_set_active_tile(-1)
+		if artifact_fx_lbl != null:
+			artifact_fx_lbl.visible = false
+	if _phase_tw != null and _phase_tw.is_valid():
+		_phase_tw.kill()
+	var t_tile_scale := _tile_target_scale()
+	var t_card_scale := _card_target_scale()
+	var t_flag_scale := _flag_target_scale()
+	var hide_nodes: Array[Control] = [deck_btn, discard_btn, go_btn]
+	for h in hand_btns:
+		hide_nodes.append(h)
+	var row_top := COMBAT_ROW_Y if active else ROW_Y
+	if immediate:
+		board_frame.position.y = row_top + BOARD_FRAME_DY
+		for i in N:
+			tile_btns[i].position = _tile_target_pos(i)
+			tile_btns[i].scale = t_tile_scale
+			tile_tabs[i].position = Vector2(_tile_target_pos(i).x + (TILE - TAB_W) * 0.5, row_top + TAB_DY)
+		for i in SLOTS:
+			slot_btns[i].position.y = _card_target_y(i)
+			slot_btns[i].scale = t_card_scale
+		var tray_y := (COMBAT_CARD_Y if active else CARD_Y) - TRAY_PAD_TOP
+		joker_tray.position.y = tray_y
+		cards_lbl.position.y = tray_y - 28.0
+		cards_lbl.modulate.a = 0.90 if active else 0.96
+		flag.position = _flag_target_pos(v_flag)
+		flag.scale = t_flag_scale
+		if v_flag2 >= 0:
+			flag2.position = _flag_target_pos(v_flag2)
+			flag2.scale = t_flag_scale
+		for idx in hand_btns.size():
+			hand_btns[idx].visible = (not active) and idx < hand.size()
+			hand_btns[idx].modulate.a = 0.0 if active else 1.0
+			hand_btns[idx].position.y = HAND_Y + (SLIDE_HIDE_DY if active else 0.0)
+		deck_btn.position.y = DECK_Y + (SLIDE_HIDE_DY if active else 0.0)
+		discard_btn.position.y = DISCARD_Y + (SLIDE_HIDE_DY if active else 0.0)
+		go_btn.position.y = GO_Y + (SLIDE_HIDE_DY if active else 0.0)
+		for n in [deck_btn, discard_btn, go_btn]:
+			n.visible = not active
+			n.modulate.a = 0.0 if active else 1.0
+		exec_badge.visible = active
+		exec_badge.modulate.a = 1.0 if active else 0.0
+		step_lbl.visible = active
+		step_lbl.modulate.a = 1.0 if active else 0.0
+		return
+	_phase_tw = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_phase_tw.tween_property(board_frame, "position:y", row_top + BOARD_FRAME_DY, 0.28)
+	for i in N:
+		var tpos := _tile_target_pos(i)
+		_phase_tw.tween_property(tile_btns[i], "position", tpos, 0.28)
+		_phase_tw.tween_property(tile_tabs[i], "position", Vector2(tpos.x + (TILE - TAB_W) * 0.5, row_top + TAB_DY), 0.28)
+	for i in SLOTS:
+		_phase_tw.tween_property(slot_btns[i], "position:y", _card_target_y(i), 0.28)
+	var tray_y := (COMBAT_CARD_Y if active else CARD_Y) - TRAY_PAD_TOP
+	_phase_tw.tween_property(joker_tray, "position:y", tray_y, 0.28)
+	_phase_tw.tween_property(cards_lbl, "position:y", tray_y - 28.0, 0.28)
+	_phase_tw.tween_property(cards_lbl, "modulate:a", 0.90 if active else 0.96, 0.28)
+	_phase_tw.tween_property(flag, "position", _flag_target_pos(v_flag), 0.28)
+	if v_flag2 >= 0:
+		_phase_tw.tween_property(flag2, "position", _flag_target_pos(v_flag2), 0.28)
+	if active:
+		exec_badge.visible = true
+		step_lbl.visible = true
+		_phase_tw.tween_property(exec_badge, "modulate:a", 1.0, 0.22)
+		_phase_tw.tween_property(step_lbl, "modulate:a", 1.0, 0.22)
+		var base_y_map := {deck_btn: DECK_Y, discard_btn: DISCARD_Y, go_btn: GO_Y}
+		for n in [deck_btn, discard_btn, go_btn]:
+			_phase_tw.tween_property(n, "position:y", float(base_y_map[n]) + SLIDE_HIDE_DY, 0.24)
+			_phase_tw.tween_property(n, "modulate:a", 0.0, 0.20)
+		for h in hand_btns:
+			_phase_tw.tween_property(h, "position:y", HAND_Y + SLIDE_HIDE_DY, 0.24)
+			_phase_tw.tween_property(h, "modulate:a", 0.0, 0.20)
+		_phase_tw.chain().tween_callback(func():
+			if combat_phase:
+				for n in hide_nodes:
+					n.visible = false)
+	else:
+		for idx in hand_btns.size():
+			hand_btns[idx].visible = idx < hand.size()
+			hand_btns[idx].position.y = HAND_Y + SLIDE_HIDE_DY
+			_phase_tw.tween_property(hand_btns[idx], "position:y", HAND_Y, 0.26)
+			_phase_tw.tween_property(hand_btns[idx], "modulate:a", 1.0, 0.22)
+		var restore_y := {deck_btn: DECK_Y, discard_btn: DISCARD_Y, go_btn: GO_Y}
+		for n in [deck_btn, discard_btn, go_btn]:
+			n.visible = true
+			n.position.y = float(restore_y[n]) + SLIDE_HIDE_DY
+			_phase_tw.tween_property(n, "position:y", float(restore_y[n]), 0.26)
+			_phase_tw.tween_property(n, "modulate:a", 1.0, 0.22)
+		_phase_tw.tween_property(exec_badge, "modulate:a", 0.0, 0.16)
+		_phase_tw.tween_property(step_lbl, "modulate:a", 0.0, 0.16)
+		_phase_tw.chain().tween_callback(func():
+			if not combat_phase:
+				exec_badge.visible = false
+				step_lbl.visible = false)
+
+
+func _joker_card_style(rarity: String, filled: bool, picked: bool, st: String) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	if not filled:
+		sb.bg_color = Color(0.03, 0.04, 0.08, 0.45)
+		sb.set_corner_radius_all(10)
+		sb.set_border_width_all(2)
+		sb.border_color = Color(0.60, 0.70, 0.90, 0.20)
+		return sb
+	var interior: Color = {"common": Color("#26334d"), "uncommon": Color("#1c3f34"), "rare": Color("#402138")}.get(rarity, Color("#26334d"))
+	var rim: Color = Color("#ffe388") if rarity == "rare" else Color("#f6f0e4")
+	if picked:
+		rim = Color("#ffd94a")
+	if st == "hover":
+		interior = interior.lightened(0.10)
+	elif st == "pressed":
+		interior = interior.lightened(0.18)
+	sb.bg_color = interior
+	sb.set_corner_radius_all(11)
+	sb.set_border_width_all(4)
+	sb.border_color = rim
+	sb.shadow_color = Color(0, 0, 0, 0.55)
+	sb.shadow_size = 5
+	sb.shadow_offset = Vector2(0, 4)
+	return sb
+
+
+func _process(delta: float) -> void:
+	_joker_time += delta
+	for i in slot_btns.size():
+		var b := slot_btns[i]
+		if slot_arr.size() <= i or slot_arr[i] == null:
+			b.rotation = 0.0
+			continue
+		if _react_tw.has(b) and _react_tw[b].is_valid() and _react_tw[b].is_running():
+			continue
+		var sway := sin(_joker_time * 1.9 + float(i) * 1.25) * 0.022
+		b.rotation = (-0.06 if i == slot_sel and not busy else 0.0) + sway
+
+
 func _refresh_slots() -> void:
 	for i in SLOTS:
 		var d = slot_arr[i]
 		var b := slot_btns[i]
 		var c: Dictionary = slot_cards[i]
+		var filled := d != null
 		b.text = ""
-		b.tooltip_text = d.text_th if d != null else ""
+		b.tooltip_text = d.text_th if filled else ""
 		b.disabled = busy
-		b.position.y = CARD_Y - (14.0 if i == slot_sel and d != null else 0.0)
-		c.icon.text = d.icon if d != null else ""
-		c.icon_pic.texture = _artifact_icon(String(d.id)) if d != null else null
+		if _phase_tw == null or not _phase_tw.is_valid() or not _phase_tw.is_running():
+			b.position.y = _card_target_y(i)
+		c.art_win.visible = filled
+		c.empty_mark.visible = not filled
+		c.icon.text = d.icon if filled else ""
+		c.icon_pic.texture = _artifact_icon(String(d.id)) if filled else null
 		c.icon_pic.visible = c.icon_pic.texture != null
-		c.icon.visible = d != null and not c.icon_pic.visible
-		c.name.text = d.name_th if d != null else ""
+		c.icon.visible = filled and not c.icon_pic.visible
+		c.name.text = d.name_th if filled else ""
 		c.name.modulate = Color.WHITE
-		c.sub.text = ("%d · %s" % [i + 1, ARCH_TH.get(d.archetype, "")]) if d != null else ""
-		c.selected.visible = i == slot_sel and d != null and not busy
-		var sb := _artifact_style(String(d.rarity)) if d != null else _flat_style("artifact-empty.svg")
+		c.sub.visible = filled
+		c.sub.text = ("%d · %s" % [i + 1, ARCH_TH.get(d.archetype, "")]) if filled else ""
+		var rar := String(d.rarity) if filled else "common"
+		if filled:
+			var chip_sb := StyleBoxFlat.new()
+			chip_sb.bg_color = {"common": Color("#367bd6"), "uncommon": Color("#28aa63"), "rare": Color("#d98622")}.get(rar, Color("#367bd6"))
+			chip_sb.set_corner_radius_all(5)
+			c.sub.add_theme_stylebox_override("normal", chip_sb)
+		var picked := i == slot_sel and filled and not busy
+		c.selected.visible = picked
 		for st in ["normal", "hover", "pressed", "disabled"]:
-			b.add_theme_stylebox_override(st, sb)
-		var orders: Array = card_orders.get(String(d.id), []) if d != null else []
+			b.add_theme_stylebox_override(st, _joker_card_style(rar, filled, picked, st))
+		var orders: Array = card_orders.get(String(d.id), []) if filled else []
 		_show_art_orders(c, orders)
 	var owned := 0
 	for o in slot_arr:
 		if o != null:
 			owned += 1
-	cards_lbl.text = "การ์ด %d/%d" % [owned, SLOTS]
+	cards_lbl.text = "%d / %d" % [owned, SLOTS]
 	art_pop.visible = slot_sel >= 0 and slot_arr[slot_sel] != null and not busy
 
 
@@ -908,15 +1254,20 @@ func _card_fire(art: String, order: int) -> void:
 		card_orders[art] = list
 		_show_art_orders(slot_cards[i], list)
 		var b := slot_btns[i]
+		var base := _card_target_scale()
 		if _react_tw.has(b) and _react_tw[b].is_valid():
 			_react_tw[b].kill()
-		b.scale = Vector2.ONE
-		b.modulate = Color(1.6, 1.5, 1.0)
-		var tw := create_tween().set_parallel(true)
-		tw.tween_property(b, "scale", Vector2(1.08, 1.08), 0.07)
-		tw.chain().tween_property(b, "scale", Vector2.ONE, 0.10)
-		tw.tween_property(b, "modulate", Color.WHITE, 0.25)
+		b.scale = base
+		b.modulate = Color(1.5, 1.4, 1.0)
+		create_tween().tween_property(b, "modulate", Color.WHITE, 0.22)
+		var tw := create_tween()
+		tw.tween_property(b, "scale", base * 1.15, 0.08)
+		tw.parallel().tween_property(b, "rotation", 0.14, 0.08)
+		tw.tween_property(b, "scale", base, 0.11)
+		tw.parallel().tween_property(b, "rotation", -0.07, 0.07)
+		tw.tween_property(b, "rotation", 0.0, 0.08)
 		_react_tw[b] = tw
+		_show_artifact_fx(art)
 		return
 
 
@@ -970,6 +1321,7 @@ func _new_turn() -> void:
 	busy = false
 	msg.text = ""
 	_sync()
+	_set_combat_phase(false)
 	_refresh()
 	if trace_qa == "gold" and OS.has_feature("web"):
 		var state := {"walk": sim.walk_no, "gold": v_gold, "trace": int(v_trace_power.get(0, 0)), "label": tile_btns[0].text, "frame": tile_prev[0].visible, "hand": hand, "owned": sim.gold_trace_cap() > 0}
@@ -1121,12 +1473,12 @@ func _refresh() -> void:
 			tile_btns[i].remove_theme_color_override("font_color")
 		tile_btns[i].tooltip_text = ("รอยเดิม %s +%d · ใช้ Gem ชนิดเดิมเพื่อรับโบนัส"%[Sim.gem_color(mark_color),power]) if power>0 else ""
 		_style_tile(i, c, c != "" and g.get("kept", false))
-	var hx := 960.0 - (hand.size() * 221.0 - 21.0) * 0.5   # hand centred under the queue
+	var hx := 960.0 - (hand.size() * HAND_STEP - (HAND_STEP - HAND_D)) * 0.5   # hand centred under the queue
 	for i in hand_btns.size():
-		hand_btns[i].visible = i < hand.size()
+		hand_btns[i].visible = (not combat_phase) and i < hand.size()
 		if i >= hand.size():
 			continue
-		hand_btns[i].position.x = hx + i * 221.0
+		hand_btns[i].position.x = hx + i * HAND_STEP
 		var c: String = hand[i]
 		# Critical and level markers are now part of the candidate SVG.
 		hand_btns[i].text = ""
@@ -1135,12 +1487,15 @@ func _refresh() -> void:
 		_style_diamond(hand_btns[i], c, i == selected)
 	for i in tile_tabs.size():
 		var lit := not hidden and (i == v_flag or i == v_flag2)
-		tile_tabs[i].visible = not lit
-	flag.position = Vector2(tile_btns[v_flag].position.x + (TILE - 85.0) * 0.5, ROW_Y - 90.0)
+		tile_tabs[i].visible = (not lit) and not combat_phase
+	if _phase_tw == null or not _phase_tw.is_valid() or not _phase_tw.is_running():
+		flag.position = _flag_target_pos(v_flag)
+		flag.scale = _flag_target_scale()
+		if v_flag2 >= 0:
+			flag2.position = _flag_target_pos(v_flag2)
+			flag2.scale = _flag_target_scale()
 	flag.visible = not hidden
 	flag2.visible = v_flag2 >= 0 and not hidden
-	if v_flag2 >= 0:
-		flag2.position = Vector2(tile_btns[v_flag2].position.x + (TILE - 85.0) * 0.5, ROW_Y - 90.0)
 	go_btn.disabled = busy or over or sim.board.is_empty()
 	_flat_text(discard_btn, "ทิ้ง (%d)" % sim.discards_left)
 	discard_btn.disabled = busy or over or selected < 0 or sim.discards_left <= 0
@@ -1448,9 +1803,10 @@ func _strike_fx(_t: int, kind: String) -> Vector2:
 
 
 func _pop(b: Control, s: float) -> void:
+	var base := _tile_target_scale() if b in tile_btns else Vector2.ONE
 	var tw := create_tween()
-	tw.tween_property(b, "scale", Vector2(s, s), 0.07)
-	tw.tween_property(b, "scale", Vector2.ONE, 0.12)
+	tw.tween_property(b, "scale", base * s, 0.07)
+	tw.tween_property(b, "scale", base, 0.12)
 
 
 var _recent_floats: Array = []   # [position, time ms] of floating texts still on screen
@@ -1530,10 +1886,15 @@ const HIT_HOLD := 0.4   # pause after each hit so the attack lands before the fi
 
 
 func _play_walk(evs: Array) -> void:
+	_set_combat_phase(true)
 	var steps := 0
 	for ev in evs:
 		if ev.k == "pass":
 			steps += 1
+	combat_step = 0
+	combat_total_steps = N
+	if step_lbl != null:
+		step_lbl.text = "0 / %d" % N
 	var step_dur: float = minf(0.42, MAX_WALK_TIME / float(maxi(steps, 1)))
 	var seen := 0
 	var prev_tile := -1
@@ -1544,18 +1905,23 @@ func _play_walk(evs: Array) -> void:
 		match ev.k:
 			"ignite":
 				_cards_reset()
-				fire.position = Vector2(HERO_HOME.x + 20.0, ROW_Y - 20.0)
+				fire.position = Vector2(HERO_HOME.x + 20.0, COMBAT_ROW_Y - 26.0)
 				fire.visible = true
 				_badge(0)
 				_react(hero, HERO_HOME, 0.0, Color.WHITE, 1.15)
 			"pass":
 				seen += 1
+				_set_active_tile(ev.tile)
+				combat_step = ev.tile + 1
+				if step_lbl != null:
+					step_lbl.text = "%d / %d" % [combat_step, N]
 				if _smoke() and (absi(ev.tile - v_flag) <= 2 or (v_flag2 >= 0 and absi(ev.tile - v_flag2) <= 2)):
 					flag_seen = true
 					_refresh()
 				var np := _next_pass(evs, j)
 				if np >= 0 and _strike_after(evs, np):
 					_windup()
+				var fire_target := Vector2(_tile_target_pos(ev.tile).x, COMBAT_ROW_Y - 26.0)
 				if ev.tile == prev_tile:
 					await get_tree().create_timer(0.08).timeout   # bounce: enter the same tile again
 				elif _pass_is_empty(evs, j, prev_tile):
@@ -1563,7 +1929,7 @@ func _play_walk(evs: Array) -> void:
 				else:
 					var dur: float = lerpf(step_dur, step_dur * 0.6, float(seen) / float(maxi(steps, 1)))
 					var tw := create_tween()
-					tw.tween_property(fire, "position", Vector2(tile_btns[ev.tile].position.x, ROW_Y - 20.0), dur)
+					tw.tween_property(fire, "position", fire_target, dur)
 					await tw.finished
 				prev_tile = ev.tile
 			"fire":
@@ -1613,7 +1979,7 @@ func _play_walk(evs: Array) -> void:
 							var charge_time := _volley_time(roundi(ev.amount))
 							hero.prepare(charge_time)
 							_weapon_charge(hero, charge_time, Color("#ff9d65"))
-							await _charge_volley(tb.position + tb.size * 0.5, _fx_local(hero.weapon_position_at(hero.release_time())), roundi(ev.amount), Color("#ff3b3b"), Color("#ffc2a8"))
+							await _charge_volley(_tile_target_pos(ev.tile) + tb.size * 0.5, _fx_local(hero.weapon_position_at(hero.release_time())), roundi(ev.amount), Color("#ff3b3b"), Color("#ffc2a8"))
 						else:
 							hero.prepare(0.16)
 							_weapon_charge(hero, 0.16, Color("#ff9d65"))
@@ -1657,10 +2023,10 @@ func _play_walk(evs: Array) -> void:
 				var st: int = int(ev.get("tile", -1))
 				if st >= 0 and st < tile_btns.size() and ev.amount > 0:
 					var sb: Control = tile_btns[st]
-					await _charge_volley(sb.position + sb.size * 0.5, _hero_c(), roundi(ev.amount), Color("#3b8cff"), Color("#bfe0ff"))   # blue balls gather, then fly to the hero
+					await _charge_volley(_tile_target_pos(st) + sb.size * 0.5, _hero_c(), roundi(ev.amount), Color("#3b8cff"), Color("#bfe0ff"))   # blue balls gather, then fly to the hero
 				_badge(ev.total)
 				_impact(_hero_c() + Vector2(45, 0), Color("#7fb8ff"), true)
-				_float_text("🛡+%d" % ev.amount, tile_btns[ev.tile].position + Vector2(40, 0), Color("#7fb8ff"))
+				_float_text("🛡+%d" % ev.amount, _tile_target_pos(ev.tile) + Vector2(36, -30), Color("#7fb8ff"))
 			"strike":
 				if ev.redirect == "enemy" or ev.dealt <= 0.0:
 					enemy.release(HIT_HOLD)
@@ -1689,17 +2055,18 @@ func _play_walk(evs: Array) -> void:
 				v_board[ev.tile] = {"color": ev.color, "kept": false}
 				_refresh()
 			"capped":
-				_float_text("สุดทาง", Vector2(tile_btns[ev.tile].position.x, ROW_Y - 120.0), Color("#c8c8d0"))
+				_float_text("สุดทาง", Vector2(_tile_target_pos(ev.tile).x, COMBAT_ROW_Y - 120.0), Color("#c8c8d0"))
 			"gold":
 				var gt: int = int(ev.get("tile", -1))
 				if ev.src == "base" and gt >= 0 and gt < tile_btns.size() and ev.amount > 0:
 					var gb: Control = tile_btns[gt]
-					await _charge_volley(gb.position + gb.size * 0.5, _hero_c(), roundi(ev.amount), Color("#ffa733"), Color("#ffe0a0"))   # coin Gem: orange balls gather and fly at the hero like attack / shield (not at the coin counter)
+					await _charge_volley(_tile_target_pos(gt) + gb.size * 0.5, _hero_c(), roundi(ev.amount), Color("#ffa733"), Color("#ffe0a0"))   # coin Gem: orange balls gather and fly at the hero like attack / shield (not at the coin counter)
 				v_gold = ev.total
 				_float_text("+%d 🪙" % ev.amount, ENEMY_HOME + Vector2(40, 60), Color("#ffd966"))
 				_refresh()
 			"kill":
 				result = ev.target
+	_set_active_tile(-1)
 	fire.visible = false
 	if tally_lbl != null:
 		tally_lbl.visible = false
@@ -1722,12 +2089,12 @@ func _tally_add(src: String, amount: int) -> void:
 	for k in tally:
 		total += int(tally[k])
 	if tally_lbl == null:
-		tally_lbl = _label("", 56, Vector2(1040, 250), 400.0)
+		tally_lbl = _label("", 56, Vector2(980, 260), 340.0)
 		tally_lbl.add_theme_color_override("font_color", Color("#ffd966"))
 		tally_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
 		tally_lbl.add_theme_constant_override("outline_size", 10)
 		tally_lbl.z_index = 20
-		tally_lbl.pivot_offset = Vector2(200, 45)
+		tally_lbl.pivot_offset = Vector2(170, 45)
 	tally_lbl.text = "💥 %d" % total
 	tally_lbl.visible = true
 	tally_lbl.scale = Vector2(1.3, 1.3)
@@ -1735,7 +2102,8 @@ func _tally_add(src: String, amount: int) -> void:
 	if src != "base":
 		var c := _card_center(src)
 		if c != Vector2.ZERO:
-			_float_text("+%d" % amount, c + Vector2(-30, -60), Color("#ffd966"))
+			_float_text("+%d" % amount, c + Vector2(-24, -56), Color("#ffd966"))
+		_show_artifact_fx(src, " +%d" % amount)
 
 
 func _card_center(art: String) -> Vector2:
