@@ -383,7 +383,9 @@ func _build() -> void:
 	for i in N:
 		var b := Button.new()
 		b.position = _tile_plan_pos(i)
+		b.custom_minimum_size = Vector2(TILE, TILE)
 		b.size = Vector2(TILE, TILE)
+		b.clip_text = true
 		b.pivot_offset = b.size * 0.5
 		b.add_theme_font_size_override("font_size", 20)
 		b.add_theme_constant_override("outline_size", 8)
@@ -399,9 +401,21 @@ func _build() -> void:
 		gs.position = Vector2(14, 13)
 		b.add_child(gs)
 		b.set_meta("gem", gs)
+		var tile_lv2 := _card_label(b, 12, Vector2(TILE - 44.0, TILE - 25.0), Vector2(38, 20), HORIZONTAL_ALIGNMENT_CENTER)
+		tile_lv2.text = "Lv2"
+		var lv2_sb := StyleBoxFlat.new()
+		lv2_sb.bg_color = Color("#1a1428")
+		lv2_sb.set_border_width_all(2)
+		lv2_sb.border_color = Color("#ffd94a")
+		lv2_sb.set_corner_radius_all(6)
+		tile_lv2.add_theme_stylebox_override("normal", lv2_sb)
+		tile_lv2.add_theme_color_override("font_color", Color("#ffe373"))
+		tile_lv2.visible = false
+		b.set_meta("lv2_mark", tile_lv2)
 		var gl := Label.new()   # value text over the sprite (the button's own text would sit under it)
-		gl.size = Vector2(TILE - 28.0, 28.0)   # score strip just below the tile (outside it), black background
-		gl.position = Vector2(14, TILE + 4.0)
+		gl.size = Vector2(TILE - 24.0, 28.0)   # score strip just below the tile (outside it), black background
+		gl.position = Vector2(12, TILE + 4.0)
+		gl.clip_text = true
 		var gbg := StyleBoxFlat.new()
 		gbg.bg_color = Color(0.06, 0.05, 0.10, 0.88)
 		gbg.set_corner_radius_all(8)
@@ -409,7 +423,7 @@ func _build() -> void:
 		gl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		gl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		gl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		gl.add_theme_font_size_override("font_size", 22)
+		gl.add_theme_font_size_override("font_size", 20)
 		gl.add_theme_constant_override("outline_size", 6)
 		gl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 		b.add_child(gl)
@@ -537,6 +551,27 @@ func _build() -> void:
 		hs.show_behind_parent = true
 		h.add_child(hs)
 		h.set_meta("spr", hs)
+		var rim_lv2 := Line2D.new()
+		rim_lv2.points = dia.polygon
+		rim_lv2.closed = true
+		rim_lv2.default_color = Color("#ffe066")
+		rim_lv2.width = 4.5
+		rim_lv2.z_index = 2
+		rim_lv2.visible = false
+		h.add_child(rim_lv2)
+		h.set_meta("rim_lv2", rim_lv2)
+		var lv2_mark := _card_label(h, 13, Vector2(HAND_D - 54.0, 8.0), Vector2(50, 22), HORIZONTAL_ALIGNMENT_CENTER)
+		lv2_mark.text = "★ Lv2"
+		var h_lv2_sb := StyleBoxFlat.new()
+		h_lv2_sb.bg_color = Color("#1a1428")
+		h_lv2_sb.set_border_width_all(2)
+		h_lv2_sb.border_color = Color("#ffd94a")
+		h_lv2_sb.set_corner_radius_all(7)
+		lv2_mark.add_theme_stylebox_override("normal", h_lv2_sb)
+		lv2_mark.add_theme_color_override("font_color", Color("#ffe373"))
+		lv2_mark.z_index = 4
+		lv2_mark.visible = false
+		h.set_meta("lv2_mark", lv2_mark)
 		var mark := _card_label(h,22,Vector2(0,HAND_D-35),Vector2(HAND_D,34),HORIZONTAL_ALIGNMENT_CENTER)
 		mark.name = "TraceGemMark"
 		mark.add_theme_color_override("font_color",Color("#ffdb88"))
@@ -544,6 +579,7 @@ func _build() -> void:
 		mark.add_theme_constant_override("outline_size",8)
 		mark.visible = false
 		h.set_meta("trace_mark",mark)
+		rim.z_index = 3
 		h.set_meta("rim", rim)
 		h.pressed.connect(_on_hand.bind(i))
 		add_child(h)
@@ -1355,8 +1391,13 @@ func _tex(path: String) -> Texture2D:
 	return _tex_cache[path]
 
 
+func _is_lv2(c: String) -> bool:
+	return c.trim_suffix(Chaos.TRACE_SUFFIX).ends_with("2")
+
+
 ## Tile art from the old SVG set: empty slot art, or the placed-gem art of that slot.
 func _style_tile(i: int, c: String, kept: bool) -> void:
+	tile_btns[i].size = Vector2(TILE, TILE)
 	var hidden := _smoke() and not flag_seen
 	var threatened := not hidden and (i == v_flag or i == v_flag2)
 	var sb := _flat_style("slot-threat.svg" if threatened else "slot-normal.svg")
@@ -1366,6 +1407,8 @@ func _style_tile(i: int, c: String, kept: bool) -> void:
 	var gs: TextureRect = tile_btns[i].get_meta("gem")
 	gs.texture = gtex
 	gs.visible = gtex != null
+	var tile_lv2: Label = tile_btns[i].get_meta("lv2_mark")
+	tile_lv2.visible = gtex != null and _is_lv2(c)
 	var gl: Label = tile_btns[i].get_meta("gem_lbl")
 	gl.text = tile_btns[i].text.replace(" คริ 1/3", "")
 	gl.visible = gtex != null
@@ -1423,6 +1466,11 @@ func _style_diamond(b: Button, c: String, picked: bool) -> void:
 	var mark: Label = b.get_meta("trace_mark")
 	mark.text = "รอย +2" if sim.trace_enabled(c) else "รอยล็อก"
 	mark.visible = c.ends_with(Chaos.TRACE_SUFFIX)
+	var lv2 := _is_lv2(c) and tex != null
+	var lv2_mark: Label = b.get_meta("lv2_mark")
+	lv2_mark.visible = lv2
+	var rim_lv2: Line2D = b.get_meta("rim_lv2")
+	rim_lv2.visible = lv2 and not picked
 	dia.visible = false   # no slot frame behind the hand card; only the picked outline shows
 	rim.visible = picked and tex != null
 	rim.show_behind_parent = false   # drawn over the sprite so the picked outline is visible
