@@ -2429,6 +2429,9 @@ func _shop() -> void:
 		if not pending.is_empty():
 			screen.trade(pending)
 			pending = {}
+		if OS.has_feature("web") and bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('voucherqa') === '1'", true)):
+			var state := {"gold":sim.gold,"owned":sim.vouchers.owned,"offer":sim.vouchers.offer_id,"hand":sim.hand_size,"discards":sim.discard_per_turn,"discount":sim.vouchers.modifier("discount_percent")}
+			JavaScriptBridge.eval("window.voucherQA = " + JSON.stringify(state), true)
 		var action: Dictionary = await screen.chosen
 		var i: int = action.get("index",-1)
 		match String(action.action):
