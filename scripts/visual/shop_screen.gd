@@ -180,7 +180,7 @@ func render(stock: Array, chaos: Array, rerolls: int) -> void:
 	_text(self,"ARTIFACT",Rect2(239,548,740,42),25)
 	_text(self,"CHAOS",Rect2(990,548,554,42),25)
 	_text(self,"VOUCHER",Rect2(1560,548,280,42),25)
-	var rc := game.sim.vouchers.effective_price(Shop.reroll_cost(rerolls))
+	var rc: int = game.sim.vouchers.effective_price(Shop.reroll_cost(rerolls))
 	var rb := _button(self,"สุ่มใหม่\n◆ %d"%rc,Rect2(78,631,150,112),25)
 	rb.name = "Reroll"
 	rb.disabled = game.sim.gold < rc
@@ -193,7 +193,7 @@ func render(stock: Array, chaos: Array, rerolls: int) -> void:
 			_panel(self,r,Color("#55536d"))
 			_text(self,"ขายแล้ว",r,22)
 		else:
-			var cost := game.sim.vouchers.effective_price(Shop.price(d))
+			var cost: int = game.sim.vouchers.effective_price(Shop.price(d))
 			_card(_art(d,"buy",i,cost,free>=0 and game.sim.gold>=cost),r)
 	for i in range(chaos.size()):
 		var cc = chaos[i]
