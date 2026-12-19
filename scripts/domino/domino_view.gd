@@ -2437,7 +2437,7 @@ func _shop() -> void:
 			"buy":
 				var free := slot_arr.find(null)
 				if free>=0 and i>=0 and i<stock.size() and stock[i]!=null:
-					var cost := Shop.price(stock[i])
+					var cost := sim.vouchers.effective_price(Shop.price(stock[i]))
 					if sim.gold>=cost:
 						sim.gold -= cost
 						slot_arr[free] = stock[i]
@@ -2458,17 +2458,12 @@ func _shop() -> void:
 						chaos_stock[i] = null
 						pending = action
 						pending["target"] = Vector2(197,990)
-			"upgrade":
-				var bought := false
-				match i:
-					0: bought = Shop.buy_hp(sim)
-					1: bought = Shop.buy_hand(sim)
-					2: bought = Shop.buy_discard(sim)
-				if bought:
+			"voucher":
+				if sim.buy_voucher(String(action.get("id",""))):
 					pending = action
-					pending["target"] = ArenaLayout.HERO_HP_RECT.get_center() if i==0 else Vector2(197,990)
+					pending["target"] = Vector2(197,990)
 			"reroll":
-				var cost := Shop.reroll_cost(rerolls)
+				var cost := sim.vouchers.effective_price(Shop.reroll_cost(rerolls))
 				if sim.gold>=cost:
 					sim.gold -= cost
 					rerolls += 1
