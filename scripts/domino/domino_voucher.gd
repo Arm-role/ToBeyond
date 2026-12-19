@@ -1,6 +1,8 @@
 extends RefCounted
 ## Run-scoped voucher rules. No UI or simulator dependency.
 const DEFINITIONS := [
+	{"id":"artifact_1","name":"Artifact Belt","modifier":"artifact_slots","value":1,"cost":10,"requires":""},
+	{"id":"artifact_2","name":"Artifact Vault","modifier":"artifact_slots","value":1,"cost":10,"requires":"artifact_1"},
 	{"id":"hand_1","name":"Expanded Hand","modifier":"hand_size","value":1,"cost":10,"requires":""},
 	{"id":"hand_2","name":"Grand Hand","modifier":"hand_size","value":1,"cost":10,"requires":"hand_1"},
 	{"id":"discard_1","name":"Second Chance","modifier":"discards","value":1,"cost":10,"requires":""},
