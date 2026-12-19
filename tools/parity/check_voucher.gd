@@ -24,6 +24,21 @@ func _initialize() -> void:
 	v.reset()
 	if not v.owned.is_empty() or v.modifier("hand_size") != 0 or v.offer_region != -1:
 		errors.append("reset failed")
+	if v.eligible("artifact_2"):
+		errors.append("artifact tier II unlocked early")
+	v.offer_region = 0
+	v.offer_id = "artifact_1"
+	if not v.purchase("artifact_1", 30).ok or v.modifier("artifact_slots") != 1:
+		errors.append("artifact capacity tier I failed")
+	if not v.eligible("artifact_2"):
+		errors.append("artifact tier II not unlocked")
+	v.offer_region = 1
+	v.offer_id = "artifact_2"
+	if not v.purchase("artifact_2", 20).ok or v.modifier("artifact_slots") != 2:
+		errors.append("artifact capacity tier II failed")
+	v.reset()
+	if v.modifier("artifact_slots") != 0:
+		errors.append("artifact capacity reset failed")
 	if errors.is_empty():
 		print("TB_VOUCHER_PASS")
 	else:
