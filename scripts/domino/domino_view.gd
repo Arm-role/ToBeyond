@@ -17,7 +17,10 @@ const ArenaLayout := preload("res://scripts/visual/arena_layout.gd")
 const CombatFX := preload("res://scripts/vfx/combat_effect.gd")
 const ChargeOrb := preload("res://scripts/vfx/charge_orb.gd")
 const BeamFX := preload("res://scripts/vfx/laser_beam.gd")
-const SLOTS := 5
+const MAX_SLOTS := 7
+var SLOTS: int:
+	get:
+		return 5 + sim.vouchers.modifier("artifact_slots")
 const MAX_STAGE := Sim.MAX_STAGE
 const ARCH_TH := {"route": "เส้นทาง", "guard": "ป้องกัน", "ember": "ถ่าน", "blaze": "เปลวไฟ"}
 const RARITY_TH := {"common": "สามัญ", "uncommon": "พบน้อย", "rare": "หายาก"}
@@ -677,7 +680,7 @@ func _build() -> void:
 	cnt_sb.border_color = Color(0.55, 0.65, 0.85, 0.45)
 	cards_lbl.add_theme_stylebox_override("normal", cnt_sb)
 	cards_lbl.add_theme_color_override("font_color", Color("#f4efe2"))
-	for i in SLOTS:
+	for i in MAX_SLOTS:
 		slot_arr.append(null)
 		var ab := Button.new()
 		ab.position = Vector2(CARD_X0 + i * (CARD_W + CARD_GAP), CARD_Y)   # Balatro Joker card inside the tray
@@ -1194,6 +1197,14 @@ func _process(delta: float) -> void:
 
 
 func _refresh_slots() -> void:
+	var width: float = SLOTS * CARD_W + (SLOTS - 1) * CARD_GAP
+	var x0: float = (1920.0 - width) * 0.5
+	joker_tray.position.x = x0 - TRAY_PAD_X
+	joker_tray.size.x = width + TRAY_PAD_X * 2.0
+	cards_lbl.position.x = x0 - TRAY_PAD_X
+	for i in MAX_SLOTS:
+		slot_btns[i].visible = i < SLOTS
+		slot_btns[i].position.x = x0 + i * (CARD_W + CARD_GAP)
 	for i in SLOTS:
 		var d = slot_arr[i]
 		var b := slot_btns[i]
