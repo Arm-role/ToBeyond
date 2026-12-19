@@ -7,7 +7,7 @@ on:
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,11 +26,14 @@ jobs:
             const browser = await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
             const page = await browser.newPage({viewport:{width:1920,height:1080}});
             page.on('pageerror', e => console.log('PAGE ERROR', e.message));
+            page.on('console', m => console.log('BROWSER',m.type(),m.text()));
+            page.on('requestfailed', r => console.log('REQUEST FAILED',r.url(),r.failure()));
             try {
               const url = 'https://arm-role.github.io/ToBeyond/preview/map01-crystal-forest/?shop=1&voucherqa=1';
-              for(let i=0;i<12;i++){
+              for(let i=0;i<3;i++){
+                console.log('Loading QA shop attempt',i+1);
                 await page.goto(url+'&attempt='+i,{waitUntil:'domcontentloaded'});
-                try { await page.waitForFunction(()=>window.voucherQA?.offer,{},{timeout:30000}); break; } catch(e){ if(i===11) throw e; }
+                try { await page.waitForFunction(()=>window.voucherQA?.offer,{},{timeout:30000}); break; } catch(e){ console.log('QA state timeout',await page.evaluate(()=>({state:window.voucherQA, title:document.title, text:document.body.innerText.slice(0,500)}))); if(i===2) throw e; }
               }
               const before = await page.evaluate(()=>window.voucherQA);
               assert.equal(before.gold,30);
