@@ -142,7 +142,7 @@ func render(stock: Array, chaos: Array, rerolls: int) -> void:
 	_panel(self,Rect2(1693,28,185,68))
 	_text(self,"◆ %d"%game.sim.gold,Rect2(1693,28,185,68),38,Color("#ffd681"))
 	_picture(self,"artifact-frame.svg",Rect2(650,15,620,174)).stretch_mode = TextureRect.STRETCH_SCALE
-	_text(self,"Artifact %d/5"%game.sim.slots.size(),Rect2(805,22,310,40),25)
+	_text(self,"Artifact %d/%d"%[game.sim.slots.size(),game.SLOTS],Rect2(805,22,310,40),25)
 	for i in range(5):
 		var d = game.slot_arr[i]
 		var r := Rect2(720+i*99,78,84,83)
