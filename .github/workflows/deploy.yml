@@ -67,6 +67,19 @@ jobs:
         # reference not-yet-imported files; the export step below is the real check.
         run: godot --headless --import || true
 
+      - name: Voucher compile and runtime gate
+        if: github.ref_name == 'map01-crystal-forest'
+        shell: bash
+        run: |
+          set -o pipefail
+          for script in scripts/domino/domino_voucher.gd scripts/domino/domino_sim.gd scripts/visual/shop_screen.gd scripts/domino/domino_view.gd; do
+            timeout 60 godot --headless --path . --check-only --script "res://$script" 2>&1 | tee /tmp/voucher-compile.log
+            if grep -Eq 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/voucher-compile.log; then exit 1; fi
+          done
+          timeout 60 godot --headless --path . --script res://tools/parity/check_voucher.gd 2>&1 | tee /tmp/voucher-test.log
+          grep -q TB_VOUCHER_PASS /tmp/voucher-test.log
+          if grep -Eq 'SCRIPT ERROR|TB_VOUCHER_FAIL' /tmp/voucher-test.log; then exit 1; fi
+
       - name: Validate VFX branch
         if: github.ref_name == 'gpt-vfx'
         run: bash tools/parity/build.sh --regress
