@@ -7,7 +7,7 @@ extends RefCounted
 
 const N := 8
 const HAND_SIZE := 4
-const MAX_HAND := 5
+const MAX_HAND := 6
 const RED_DMG := 4
 const BLUE_BLOCK := 3
 const COIN_GEM := 1          # orange Gem: no attack or shield, pays this many coins each time it pops
@@ -18,7 +18,7 @@ const UPGRADED_TRACE_POWER := 2
 const ATTACK := ["red", "redcrit", "red2", "redcrit2"]   # "...2" = level 2 (Chaos upgrade): attack and shield x2, same status as the Lv1 kind
 const DECK_COUNTS := {"red": 20, "orange": 10, "blue": 15}   # attack 20, coin 10, shield 15
 const DISCARDS_PER_TURN := 3
-const MAX_DISCARDS := 4   # shop upgrades raise the discards per turn up to this
+const MAX_DISCARDS := 5   # shop upgrades raise the discards per turn up to this
 const BASE_ENEMY_HP := 18
 const BASE_STRIKE := 8.0
 const WIN_HEAL := 1.0   # full heal when the next fight starts
@@ -51,6 +51,18 @@ const ELITE_HP := 1.4        # elite fight: enemy HP and strike multipliers
 const ELITE_DMG := 1.2
 const Catalog := preload("res://scripts/domino/domino_catalog.gd")
 const TRIGGERS := ["ignite", "pass", "pop", "strike", "reach_end", "kill", "walk_end", "fight_start"]
+
+var vouchers := preload("res://scripts/domino/domino_voucher.gd").new()
+var voucher_rng := RandomNumberGenerator.new()
+
+func buy_voucher(id: String) -> bool:
+	var result: Dictionary = vouchers.purchase(id, gold)
+	if not result.ok:
+		return false
+	gold = result.gold
+	hand_size = HAND_SIZE + vouchers.modifier("hand_size")
+	discard_per_turn = DISCARDS_PER_TURN + vouchers.modifier("discards")
+	return true
 
 var hp: float = 30.0
 var max_hp: float = 30.0
