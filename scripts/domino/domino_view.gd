@@ -2429,6 +2429,10 @@ func _shop() -> void:
 		stock.resize(Shop.STOCK)
 	var chaos_stock: Array = Chaos.stock(sim)
 	var rerolls := 0
+	var artifact_qa: bool = OS.has_feature("web") and bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('voucherqa') === 'artifact' && new URLSearchParams(location.search).get('shop') === '1'", true))
+	if artifact_qa:
+		sim.vouchers.offer_region = floori(float(stage - 1) / Sim.REGION_SIZE)
+		sim.vouchers.offer_id = "artifact_1"
 	var pending: Dictionary = {}
 	while true:
 		_apply_slots()
@@ -2440,8 +2444,8 @@ func _shop() -> void:
 		if not pending.is_empty():
 			screen.trade(pending)
 			pending = {}
-		if OS.has_feature("web") and bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('voucherqa') === '1'", true)):
-			var state := {"gold":sim.gold,"owned":sim.vouchers.owned,"offer":sim.vouchers.offer_id,"hand":sim.hand_size,"discards":sim.discard_per_turn,"discount":sim.vouchers.modifier("discount_percent")}
+		if OS.has_feature("web") and bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('voucherqa') === '1' || new URLSearchParams(location.search).get('voucherqa') === 'artifact'", true)):
+			var state := {"gold":sim.gold,"owned":sim.vouchers.owned,"offer":sim.vouchers.offer_id,"hand":sim.hand_size,"discards":sim.discard_per_turn,"discount":sim.vouchers.modifier("discount_percent"),"capacity":SLOTS}
 			JavaScriptBridge.eval("window.voucherQA = " + JSON.stringify(state), true)
 		var action: Dictionary = await screen.chosen
 		var i: int = action.get("index",-1)
@@ -2450,7 +2454,7 @@ func _shop() -> void:
 				break
 			"buy":
 				var free := slot_arr.find(null)
-				if free>=0 and i>=0 and i<stock.size() and stock[i]!=null:
+				if free>=0 and free<SLOTS and i>=0 and i<stock.size() and stock[i]!=null:
 					var cost := sim.vouchers.effective_price(Shop.price(stock[i]))
 					if sim.gold>=cost:
 						sim.gold -= cost
@@ -2474,6 +2478,8 @@ func _shop() -> void:
 						pending["target"] = Vector2(197,990)
 			"voucher":
 				if sim.buy_voucher(String(action.get("id",""))):
+					if artifact_qa and sim.vouchers.owned.has("artifact_1") and not sim.vouchers.owned.has("artifact_2"):
+						sim.vouchers.offer_id = "artifact_2"
 					pending = action
 					pending["target"] = Vector2(197,990)
 			"reroll":
