@@ -179,8 +179,8 @@ func render(stock: Array, chaos: Array, rerolls: int) -> void:
 	shelf.name = "ShopShelf"
 	_text(self,"ARTIFACT",Rect2(239,548,740,42),25)
 	_text(self,"CHAOS",Rect2(990,548,554,42),25)
-	_text(self,"UPGRADE",Rect2(1560,548,280,42),25)
-	var rc := Shop.reroll_cost(rerolls)
+	_text(self,"VOUCHER",Rect2(1560,548,280,42),25)
+	var rc := game.sim.vouchers.effective_price(Shop.reroll_cost(rerolls))
 	var rb := _button(self,"สุ่มใหม่\n◆ %d"%rc,Rect2(78,631,150,112),25)
 	rb.name = "Reroll"
 	rb.disabled = game.sim.gold < rc
@@ -193,7 +193,7 @@ func render(stock: Array, chaos: Array, rerolls: int) -> void:
 			_panel(self,r,Color("#55536d"))
 			_text(self,"ขายแล้ว",r,22)
 		else:
-			var cost := Shop.price(d)
+			var cost := game.sim.vouchers.effective_price(Shop.price(d))
 			_card(_art(d,"buy",i,cost,free>=0 and game.sim.gold>=cost),r)
 	for i in range(chaos.size()):
 		var cc = chaos[i]
@@ -206,15 +206,16 @@ func render(stock: Array, chaos: Array, rerolls: int) -> void:
 			var data: Dictionary = game._chaos_info(cc,"◆ %d"%cost,"ใช้การ์ด %d"%cost,game.sim.gold>=cost,func():pass)
 			data.merge({"action":"chaos","index":i,"cost":cost,"node":"Chaos%d"%i})
 			_card(data,r)
-	var costs := [Shop.hp_up_cost(game.sim),Shop.hand_up_cost(game.sim),Shop.discard_up_cost(game.sim)]
-	var titles := ["HP สูงสุด +5","มือ +1 ช่อง","ทิ้ง +1 ครั้ง"]
-	var bodies := ["เพิ่ม HP สูงสุดและฟื้น HP เท่ากัน","เพิ่มจำนวน Gem ในมือ 1 ช่อง","เพิ่มจำนวนครั้งที่ทิ้งได้ต่อรอบ 1 ครั้ง"]
-	var allowed := [true,game.sim.hand_size<Sim.MAX_HAND,game.sim.discard_per_turn<Sim.MAX_DISCARDS]
-	for i in range(3):
-		var b := _button(self,"%s  ◆ %d"%[titles[i],costs[i]],Rect2(1560,596+i*93,280,81),23)
-		b.name = "Upgrade%d"%i
-		var data := {"kind":"util","title":titles[i],"sub":"อัปเกรด","body":bodies[i],"act":"ซื้อ %d"%costs[i],"ok":allowed[i] and game.sim.gold>=costs[i],"action":"upgrade","index":i,"cost":costs[i],"icon":"+"}
-		b.pressed.connect(_tooltip.bind(data,b))
+	var id: String = game.sim.vouchers.offer(floori(float(game.stage - 1) / Sim.REGION_SIZE), game.sim.voucher_rng)
+	var entry: Dictionary = game.sim.vouchers.definition(id)
+	if entry.is_empty():
+		_panel(self,Rect2(1560,596,280,266))
+		_text(self,"ไม่มี Voucher",Rect2(1560,596,280,266),24)
+	else:
+		var cost: int = entry.cost
+		var body: String = {"hand_size":"เพิ่ม Gem ในมือ +1","discards":"เพิ่มจำนวนทิ้ง +1","discount_percent":"ลดราคา Artifact และสุ่มใหม่ 15%"}.get(entry.modifier,"")
+		var data := {"kind":"util","title":entry.name,"sub":"Voucher · ตลอด Run","body":body,"foot":"◆ %d"%cost,"act":"ซื้อ %d"%cost,"ok":game.sim.gold>=cost,"action":"voucher","id":id,"cost":cost,"icon":"✦","node":"Voucher"}
+		_card(data,Rect2(1560,596,280,266))
 	var deck := _button(self,"สำรับ · %d ใบ"%Chaos.deck_total(game.sim),Rect2(54,935,286,110),29)
 	deck.name = "ShopDeck"
 	deck.pressed.connect(_deck)
