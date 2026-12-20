@@ -1,7 +1,7 @@
 extends SceneTree
 ## Step the real map at 60 Hz without waiting on the display server.
-const Map = preload("res://scripts/visual/adventure_map.gd")
-const Sim = preload("res://scripts/domino/domino_sim.gd")
+const Map = preload("res://scripts/ui/adventure_map.gd")
+const Sim = preload("res://scripts/core/domino_sim.gd")
 var arrivals := 0
 
 func _initialize() -> void:

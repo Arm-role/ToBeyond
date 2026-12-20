@@ -21,10 +21,10 @@ Only the user can approve the "ask" rules: Claude Code stops and prompts them. N
 
 ## Code layout
 Domino Run (the old classic game and its draft-parity tools were removed in phase 6; git history has them).
-- `scenes/domino.tscn` (main scene) → `scripts/domino/domino_view.gd`: draws and replays events; reads HP, shield and the row from event fields.
-- `scripts/domino/domino_sim.gd`: all rules, no UI, no await. `run_walk()` returns a deterministic event list. Helpers: `domino_rule.gd`, `domino_artifact.gd`, `domino_boss.gd`, `domino_catalog.gd`, `domino_reward.gd`, `domino_shop.gd` (no `class_name`, loaded with `preload`).
+- `scenes/domino.tscn` (main scene) → `scripts/ui/domino_view.gd`: draws and replays events; reads HP, shield and the row from event fields.
+- `scripts/core/domino_sim.gd`: all rules, no UI, no await. `run_walk()` returns a deterministic event list. Helpers: `domino_rule.gd`, `domino_artifact.gd`, `domino_boss.gd`, `domino_catalog.gd`, `domino_reward.gd`, `domino_shop.gd` (no `class_name`, loaded with `preload`).
 - Artifacts and bosses are data: `data/domino/artifacts/*.tres`, `data/domino/bosses/*.tres`.
-- Plan, status and per-phase docs: `docs/plan-domino-run.md`, `docs/domino/phase-N.md`; design rule `docs/design-principles.md`. Old plans: `docs/archive/`.
+- Plan, status and per-phase docs: `docs/plan-domino-run.md`, `docs/domino/phase-N.md`; design rule `docs/design-principles.md`.
 - Logic regression: `tools/parity/build.sh --regress` diffs `domino_regress.gd` against `tools/parity/baseline/domino_regress.txt` (thousands of lines: grep it, never read it whole). Run it after any change to the sim, artifacts or bosses. After an *intended* change run `--regress --update` and commit the baseline diff.
 - Every playable screen shows the version stamp bottom-right (`_add_version_stamp`).
 

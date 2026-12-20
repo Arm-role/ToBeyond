@@ -1,7 +1,7 @@
 extends SceneTree
-const Shop := preload("res://scripts/domino/domino_shop.gd")
-const Arena := preload("res://scripts/visual/arena_layout.gd")
-const FlatCharacter := preload("res://scripts/visual/flat_character.gd")
+const Shop := preload("res://scripts/core/domino_shop.gd")
+const Arena := preload("res://scripts/ui/arena_layout.gd")
+const FlatCharacter := preload("res://scripts/ui/flat_character.gd")
 func _initialize() -> void:
 	call_deferred("_verify")
 func _verify() -> void:

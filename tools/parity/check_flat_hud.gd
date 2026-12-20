@@ -1,5 +1,5 @@
 extends SceneTree
-const Catalog := preload("res://scripts/domino/domino_catalog.gd")
+const Catalog := preload("res://scripts/core/domino_catalog.gd")
 
 func _initialize() -> void:
 	call_deferred("_verify")

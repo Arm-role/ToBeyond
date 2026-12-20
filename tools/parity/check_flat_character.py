@@ -18,4 +18,4 @@ for side, data in manifest["characters"].items():
         assert group.get("id") == part["id"]
         assert ET.tostring(group) == ET.tostring(derived[0][0])
         assert list(map(float, group.get("data-pivot").split())) == part["pivot"]
-print("TB_FLAT_CHARACTER_GEOMETRY_OK 21 parts")
+print("TB_FLAT_CHARACTER_GEOMETRY_OK 11 parts")

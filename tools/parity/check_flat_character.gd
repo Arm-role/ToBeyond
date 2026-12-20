@@ -1,5 +1,5 @@
 extends SceneTree
-const FlatCharacter := preload("res://scripts/visual/flat_character.gd")
+const FlatCharacter := preload("res://scripts/ui/flat_character.gd")
 
 func _initialize() -> void:
 	call_deferred("_verify")
@@ -9,20 +9,14 @@ func _verify() -> void:
 	root.add_child(game)
 	await process_frame
 	var failures: Array[String] = []
-	# Keep coverage of the original mace rig used in the VFX lab.
-	var legacy := FlatCharacter.new()
-	legacy.configure("enemy")
-	legacy.size = game.enemy.size
-	root.add_child(legacy)
-	legacy.hide()
-	for actor in [game.hero, legacy]:
+	for actor in [game.hero]:
 		actor.enable_idle(false) # exact authored attack keyframe checks
-		var expected := 11 if actor.side == "hero" else 10
+		var expected := 11
 		if actor.master == null or actor.parts.size() != expected or actor.parts.values().has(null):
 			failures.append("texture count " + actor.side)
-		var arm: String = "left-arm" if actor.side == "hero" else "right-arm"
-		var weapon: String = "staff" if actor.side == "hero" else "mace"
-		var grip := Vector2(779, 437) if actor.side == "hero" else Vector2(445, 596)
+		var arm: String = "left-arm"
+		var weapon: String = "staff"
+		var grip := Vector2(779, 437)
 		var home: Vector2 = actor.weapon_position()
 		for i in range(41):
 			var t: float = actor.duration() * float(i) / 40.0
@@ -85,44 +79,7 @@ func _verify() -> void:
 	if hero.attack_active or hero.pose_time!=0.0:
 		failures.append("idle not resumed")
 	print("TB_HERO_IDLE_METRICS samples=65 staff_travel_canvas_px=",max_travel)
-	# Enemy idle uses the same attack-state handoff, but five angles rather
-	# than the Hero's six. Test live geometry, not a second mock rig.
-	var enemy: FlatCharacter = legacy
-	enemy.enable_idle(true)
-	var enemy_rest: Vector2 = enemy.idle_transform("mace",0.0)*Vector2(275,620)
-	var enemy_travel: float = 0.0
-	for i in range(65):
-		var t: float = FlatCharacter.ENEMY_IDLE_PERIOD*float(i)/64.0
-		var grip := Vector2(445,596)
-		var a: Transform2D = enemy.idle_transform("right-arm",t)
-		var b: Transform2D = enemy.idle_transform("mace",t)
-		if (a*grip).distance_to(b*grip)>0.001:
-			failures.append("enemy idle grip separation")
-		for leg in ["left-leg","right-leg"]:
-			if enemy.idle_transform(leg,t)!=Transform2D.IDENTITY:
-				failures.append("enemy idle feet moved")
-		var tip: Vector2 = b*Vector2(275,620)
-		enemy_travel = maxf(enemy_travel,tip.distance_to(enemy_rest)*307.0/840.0)
-	for id in enemy.names:
-		if not enemy.idle_transform(id,0.0).is_equal_approx(enemy.idle_transform(id,FlatCharacter.ENEMY_IDLE_PERIOD)):
-			failures.append("enemy idle loop seam "+id)
-	if enemy_travel<8.0:
-		failures.append("enemy idle movement too small")
-	enemy.idle_time = 2.1
-	enemy.idle_weight = 1.0
-	var enemy_before: Vector2 = enemy.weapon_position()
-	enemy.prepare(0.10)
-	if enemy.weapon_position().distance_to(enemy_before)>0.01:
-		failures.append("enemy idle attack entry jump")
-	await enemy.pose_tween.finished
-	if enemy.weapon_position().distance_to(enemy.weapon_position_at(enemy.release_time()))>0.001:
-		failures.append("enemy idle affected release anchor")
-	enemy.release(0.10)
-	await enemy.pose_tween.finished
-	if enemy.attack_active or enemy.pose_time!=0.0:
-		failures.append("enemy idle not resumed")
-	print("TB_ENEMY_IDLE_METRICS samples=65 mace_travel_canvas_px=",enemy_travel)
-	# Inspect the actual stage rigs separately from the legacy test.
+	# Inspect the actual 15 stage enemy rigs.
 	var live = game.enemy
 	for stage in range(1,16):
 		live.select_stage(stage)
@@ -153,7 +110,7 @@ func _verify() -> void:
 			failures.append("live reset %d" % stage)
 	if failures.is_empty():
 		print("TB_LIVE_ROSTER_OK 15 stages; layers/reset/entry/tween")
-		print("TB_FLAT_CHARACTER_OK 21 parts; 82 attack poses; 130 idle poses; grip/feet/reset/tween")
+		print("TB_FLAT_CHARACTER_OK 11 hero parts; 41 attack poses; 65 hero idle poses; 15 enemy stages")
 		quit(0)
 	else:
 		printerr("TB_FLAT_CHARACTER_FAIL ", failures)

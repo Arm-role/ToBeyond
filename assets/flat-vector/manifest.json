@@ -142,16 +142,6 @@
       "source": "approved-v4"
     },
     {
-      "name": "enemy-1024.svg",
-      "sha256": "fd07c297600a34a65abdebc5079acd392eff3aefae5520178aa786bc4a473120",
-      "git_blob_sha": "50bb54096b4ccee274c1c30e549162bde018abf5",
-      "bytes": 12841,
-      "width": "1024",
-      "height": "1024",
-      "viewBox": "0 0 1024 1024",
-      "source": "assets"
-    },
-    {
       "name": "enemy-hp.svg",
       "sha256": "08f0d5f9307231f89e7e78ec44ed16a5c3fd473c174023cdafc2aa986c15873d",
       "git_blob_sha": "45945c1df5166e8a3c2a073d71ad73c854f059b3",
@@ -160,16 +150,6 @@
       "height": "44",
       "viewBox": "0 0 270 44",
       "source": "approved-v5"
-    },
-    {
-      "name": "enemy.svg",
-      "sha256": "7c0eec396763922f510037f094618d7e5606c4d0cae1dca2913ef03f80172795",
-      "git_blob_sha": "4fec0f3e36a20957de094b142a8b7b3902b01e03",
-      "bytes": 12786,
-      "width": "1185",
-      "height": "840",
-      "viewBox": "0 0 1185 840",
-      "source": "assets"
     },
     {
       "name": "environment.svg",

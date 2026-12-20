@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [map01-crystal-forest]
-    paths: ['.github/workflows/voucher-qa.yml', 'scripts/domino/**', 'scripts/visual/shop_screen.gd']
+    paths: ['.github/workflows/voucher-qa.yml', 'scripts/core/**', 'scripts/ui/**']
 jobs:
   browser:
     runs-on: ubuntu-latest

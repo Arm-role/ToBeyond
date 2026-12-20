@@ -1,7 +1,7 @@
 extends SceneTree
-const Sim := preload("res://scripts/domino/domino_sim.gd")
-const Chaos := preload("res://scripts/domino/domino_chaos.gd")
-const Catalog := preload("res://scripts/domino/domino_catalog.gd")
+const Sim := preload("res://scripts/core/domino_sim.gd")
+const Chaos := preload("res://scripts/core/domino_chaos.gd")
+const Catalog := preload("res://scripts/core/domino_catalog.gd")
 var failures: Array[String] = []
 func need(ok: bool, what: String) -> void:
 	if not ok:

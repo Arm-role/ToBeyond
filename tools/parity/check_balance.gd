@@ -1,9 +1,9 @@
 extends SceneTree
 ## Reproducible combat policy. No deck reordering, forced wins or free purchases.
-const Sim = preload("res://scripts/domino/domino_sim.gd")
-const Shop = preload("res://scripts/domino/domino_shop.gd")
-const Reward = preload("res://scripts/domino/domino_reward.gd")
-const Chaos = preload("res://scripts/domino/domino_chaos.gd")
+const Sim = preload("res://scripts/core/domino_sim.gd")
+const Shop = preload("res://scripts/core/domino_shop.gd")
+const Reward = preload("res://scripts/core/domino_reward.gd")
+const Chaos = preload("res://scripts/core/domino_chaos.gd")
 
 func shop(sim, mode: String) -> void:
 	if sim.kind == "elite":

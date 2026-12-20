@@ -2,7 +2,7 @@ extends SceneTree
 ## Actual Domino scene + actual button signals + sim events.
 ## Deterministic QA fixture only: reorder existing deck cards (no free cards or
 ## altered rules), pin encounters for the short reward test.
-const SHOP := preload("res://scripts/domino/domino_shop.gd")
+const SHOP := preload("res://scripts/core/domino_shop.gd")
 var game: Control
 var failed := false
 
@@ -104,8 +104,6 @@ func _verify() -> void:
 	game.sim.map_rng.seed = 1
 	game.sim._plan[2] = {"kind":"elite","boss":null}
 	game.sim._plan[3] = {"kind":"boss","boss":game.sim.plan(5).boss}
-	if not _need(not game._shop_debug_enabled(), "normal shop debug disabled"):
-		return
 	if not _deal_fixture("red", 8):
 		return
 	if not await _win_fight():
@@ -119,14 +117,14 @@ func _verify() -> void:
 		return
 	var gold: int = game.sim.gold
 	var max_hp: float = game.sim.max_hp
-	var cost: int = SHOP.hp_up_cost(game.sim)
-	if not _press(game.reward_ui.get_node_or_null("Upgrade0"), "HP upgrade card"):
+	if not _press(game.reward_ui.get_node_or_null("Voucher"), "Voucher card"):
 		return
 	await process_frame
-	if not _press(_button("ซื้อ ", game.reward_ui), "HP purchase"):
+	var reroll_cost: int = game.sim.vouchers.effective_price(SHOP.reroll_cost(0))
+	if not _press(game.reward_ui.get_node_or_null("Reroll"), "shop reroll"):
 		return
 	await process_frame
-	if not _need(game.sim.gold == gold - cost and game.sim.max_hp == max_hp + SHOP.HP_UP and game.hp_bar.max_value == game.sim.max_hp, "shop purchase + HUD"):
+	if not _need(game.sim.gold == gold - reroll_cost and game.v_gold == game.sim.gold and game.gold_lbl.text == str(game.sim.gold), "shop reroll + HUD"):
 		return
 	print("TB_FULL_RUN_SHOP_OK hp=", game.sim.max_hp, " gold=", game.sim.gold)
 	if not _press(_button("ไปต่อ", game.reward_ui), "shop continue"):
@@ -192,7 +190,7 @@ func _verify() -> void:
 		return
 	if not await _wait_until(func(): return not game.busy and game.stage == 3, "boss new turn"):
 		return
-	if not _need(game.sim.boss != null and game.sim.kind == "boss" and game.v_boss == game.sim.boss and game.sim.slots.size() == 1 and game.sim.max_hp == max_hp + SHOP.HP_UP, "boss progression"):
+	if not _need(game.sim.boss != null and game.sim.kind == "boss" and game.v_boss == game.sim.boss and game.sim.slots.size() == 1 and game.sim.max_hp == max_hp, "boss progression"):
 		return
 	print("TB_FULL_RUN_BOSS_ENTRY_OK boss=", game.sim.boss.id)
 	# Separate low-HP loss fixture: real strike events, actual restart button.

@@ -72,7 +72,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          for script in scripts/domino/domino_voucher.gd scripts/domino/domino_sim.gd scripts/visual/shop_screen.gd scripts/domino/domino_view.gd; do
+          for script in scripts/core/domino_voucher.gd scripts/core/domino_sim.gd scripts/ui/shop_screen.gd scripts/ui/domino_view.gd; do
             timeout 60 godot --headless --path . --check-only --script "res://$script" 2>&1 | tee /tmp/voucher-compile.log
             if grep -Eq 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/voucher-compile.log; then exit 1; fi
           done

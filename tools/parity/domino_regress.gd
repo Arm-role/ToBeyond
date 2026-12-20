@@ -4,11 +4,11 @@ extends SceneTree
 ## one line per event. Deterministic; diff against tools/parity/baseline/.
 ##   godot --headless --path . --script res://tools/parity/domino_regress.gd
 
-const Sim := preload("res://scripts/domino/domino_sim.gd")
-const Catalog := preload("res://scripts/domino/domino_catalog.gd")
-const RuleRes := preload("res://scripts/domino/domino_rule.gd")
-const ArtRes := preload("res://scripts/domino/domino_artifact.gd")
-const Chaos := preload("res://scripts/domino/domino_chaos.gd")
+const Sim := preload("res://scripts/core/domino_sim.gd")
+const Catalog := preload("res://scripts/core/domino_catalog.gd")
+const RuleRes := preload("res://scripts/core/domino_rule.gd")
+const ArtRes := preload("res://scripts/core/domino_artifact.gd")
+const Chaos := preload("res://scripts/core/domino_chaos.gd")
 
 # tile -> colour; flag tile; strike damage; hero hp
 const BOARDS := {

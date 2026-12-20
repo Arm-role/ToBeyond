@@ -4,7 +4,6 @@
 - Web exports can't use system fonts. The theme (`assets/fonts/main_theme.tres`) bundles Sarabun + Noto Color Emoji; any glyph outside them renders as a box. Missing so far: `↻ ✦ ✓ 🂠` (that is why the deck button shows 🃏; matching the draft needs an SVG icon). Check a new symbol before using it; don't add a third fallback font (metrics/colour broke).
 - Theme variations: `BoldLabel`, `PlainButton`, `EmojiPic` (big emoji, negative spacing).
 - Godot's SVG importer drops `<text>`: tile numbers etc. are Labels overlaid on the SVG.
-- CSS dashed borders → `DashedStyleBox` (`scripts/dashed_style_box.gd`).
 
 ## Layout / UI
 - Draft px × 1.5 = Godot px (1280×720 → 1920×1080).

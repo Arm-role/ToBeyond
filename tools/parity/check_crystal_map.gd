@@ -1,7 +1,7 @@
 extends SceneTree
 ## Verify the layout and all preview states independently of the combat fixture.
-const Map = preload("res://scripts/visual/adventure_map.gd")
-const Sim = preload("res://scripts/domino/domino_sim.gd")
+const Map = preload("res://scripts/ui/adventure_map.gd")
+const Sim = preload("res://scripts/core/domino_sim.gd")
 
 func _initialize() -> void:
 	call_deferred("_run")

@@ -7,7 +7,7 @@ from xml.etree import ElementTree as ET
 root = Path(__file__).resolve().parents[2] / "assets" / "flat-vector"
 manifest = json.loads((root / "manifest.json").read_text())
 assets = manifest["assets"]
-assert len(assets) == 43
+assert len(assets) == 41
 assert {a["name"] for a in assets} == {p.name for p in root.glob("*.svg")}
 for a in assets:
     p = root / a["name"]

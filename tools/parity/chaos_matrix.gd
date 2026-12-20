@@ -3,8 +3,8 @@ extends SceneTree
 ## Invariants: a card changes only what it names (a convert keeps the Gem's level, a coin Gem has none), a pick that changes
 ## nothing is refused, deck sizes move as the card says, and artifact colour conditions see Chaos Gems as their Lv1 kind.
 ##   godot --headless --path . --script res://tools/parity/chaos_matrix.gd
-const Sim := preload("res://scripts/domino/domino_sim.gd")
-const Chaos := preload("res://scripts/domino/domino_chaos.gd")
+const Sim := preload("res://scripts/core/domino_sim.gd")
+const Chaos := preload("res://scripts/core/domino_chaos.gd")
 
 var fails := 0
 

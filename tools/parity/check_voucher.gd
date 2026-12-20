@@ -1,5 +1,5 @@
 extends SceneTree
-const Voucher = preload("res://scripts/domino/domino_voucher.gd")
+const Voucher = preload("res://scripts/core/domino_voucher.gd")
 
 func _initialize() -> void:
 	var v = Voucher.new()

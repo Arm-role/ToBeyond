@@ -1,5 +1,5 @@
 extends SceneTree
-const Assets := preload("res://scripts/visual/flat_vector_assets.gd")
+const Assets := preload("res://scripts/ui/flat_vector_assets.gd")
 
 func _initialize() -> void:
 	call_deferred("_verify")
