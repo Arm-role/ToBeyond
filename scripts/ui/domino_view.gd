@@ -162,6 +162,7 @@ func _ready() -> void:
 	add_child(sfx)
 	sim.rng.randomize()
 	sim.map_rng.randomize()
+	sim.voucher_rng.randomize()
 	hud.build(self)
 	hud.add_version_stamp(self)
 	tray.start_arts(self)

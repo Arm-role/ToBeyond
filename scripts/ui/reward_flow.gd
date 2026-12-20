@@ -5,6 +5,7 @@ extends RefCounted
 const Catalog := preload("res://scripts/core/domino_catalog.gd")
 const Shop := preload("res://scripts/core/domino_shop.gd")
 const Chaos := preload("res://scripts/core/domino_chaos.gd")
+const Voucher := preload("res://scripts/core/domino_voucher.gd")
 const ArenaLayout := preload("res://scripts/ui/arena_layout.gd")
 
 const CARD_SZ := Vector2(150, 215)
@@ -329,7 +330,8 @@ func shop(v: Control) -> void:
 						v.slot_arr[free] = stock[i]
 						stock[i] = null
 						pending = action
-						pending["target"] = Vector2(762 + free * 99, 119)
+						var tx0: float = (1920.0 - (float(v.SLOTS) * v.CARD_W + float(v.SLOTS - 1) * v.CARD_GAP)) * 0.5
+						pending["target"] = Vector2(tx0 + float(free) * (v.CARD_W + v.CARD_GAP) + v.CARD_W * 0.5, 396.0 + v.CARD_H * 0.5)
 			"sell":
 				if i >= 0 and i < v.SLOTS and v.slot_arr[i] != null:
 					v.sim.gold += Shop.sell_value(v.slot_arr[i])
@@ -343,13 +345,13 @@ func shop(v: Control) -> void:
 					if (cc.kind == "global" or not picks.is_empty()) and Chaos.buy(v.sim, cc, picks):
 						chaos_stock[i] = null
 						pending = action
-						pending["target"] = Vector2(197, 990)
+						pending["target"] = ArenaLayout.DECK_RECT.get_center()
 			"voucher":
 				if v.sim.buy_voucher(String(action.get("id", ""))):
 					if artifact_qa and v.sim.vouchers.owned.has("artifact_1") and not v.sim.vouchers.owned.has("artifact_2"):
 						v.sim.vouchers.offer_id = "artifact_2"
 					pending = action
-					pending["target"] = Vector2(197, 990)
+					pending["target"] = ArenaLayout.DECK_RECT.get_center()
 			"reroll":
 				var cost: int = v.sim.vouchers.effective_price(Shop.reroll_cost(rerolls))
 				if v.sim.gold >= cost:
@@ -433,11 +435,76 @@ func open_deck(v: Control) -> void:
 	v.deck_ui.add_child(dim)
 	var title := Label.new()
 	title.text = "สำรับ · เหลือ %d จาก %d ใบ" % [v.sim.deck.size(), v._deck_total()]
-	title.add_theme_font_size_override("font_size", 52)
-	title.position = Vector2(0, 150)
-	title.size = Vector2(1920, 80)
+	title.add_theme_font_size_override("font_size", 48)
+	title.position = Vector2(0, 122)
+	title.size = Vector2(1920, 68)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.deck_ui.add_child(title)
+	var owned: Array = v.sim.vouchers.owned
+	var vbar := Panel.new()
+	vbar.position = Vector2(200, 198)
+	vbar.size = Vector2(1520, 76)
+	vbar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vbar_sb := StyleBoxFlat.new()
+	vbar_sb.bg_color = Color(0.08, 0.10, 0.17, 0.92)
+	vbar_sb.border_color = Color("#e6bb70")
+	vbar_sb.set_border_width_all(2)
+	vbar_sb.set_corner_radius_all(12)
+	vbar.add_theme_stylebox_override("panel", vbar_sb)
+	v.deck_ui.add_child(vbar)
+	if owned.is_empty():
+		var vempty := Label.new()
+		vempty.text = "Voucher ที่ถือครอง: ยังไม่มี (ซื้อได้ที่ร้านค้าบทละ 1 ใบ)"
+		vempty.add_theme_font_size_override("font_size", 22)
+		vempty.add_theme_color_override("font_color", Color(1, 1, 1, 0.6))
+		vempty.size = vbar.size
+		vempty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		vempty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		vbar.add_child(vempty)
+	else:
+		var vhead := Label.new()
+		vhead.text = "Voucher (%d/%d):" % [owned.size(), Voucher.DEFINITIONS.size()]
+		vhead.add_theme_font_size_override("font_size", 22)
+		vhead.add_theme_color_override("font_color", Color("#ffd681"))
+		vhead.position = Vector2(16, 0)
+		vhead.size = Vector2(164, 76)
+		vhead.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		vbar.add_child(vhead)
+		var v_gap := 8.0
+		var v_w := minf(210.0, (1320.0 - float(maxi(owned.size() - 1, 0)) * v_gap) / maxf(float(owned.size()), 1.0))
+		for vi in owned.size():
+			var vid := String(owned[vi])
+			var ventry: Dictionary = Voucher.definition(vid)
+			var pill := Panel.new()
+			pill.position = Vector2(186.0 + float(vi) * (v_w + v_gap), 8)
+			pill.size = Vector2(v_w, 60)
+			pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var psb := StyleBoxFlat.new()
+			psb.bg_color = Color("#282144")
+			psb.border_color = Color("#e3bc77")
+			psb.set_border_width_all(2)
+			psb.set_corner_radius_all(8)
+			pill.add_theme_stylebox_override("panel", psb)
+			vbar.add_child(pill)
+			var vtex: Texture2D = v.hud.tex(v, Voucher.icon_path(vid))
+			if vtex != null:
+				var vp := TextureRect.new()
+				vp.texture = vtex
+				vp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				vp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				vp.position = Vector2(6, 10)
+				vp.size = Vector2(36, 40)
+				vp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				pill.add_child(vp)
+			var vtxt := Label.new()
+			vtxt.text = "%s\n%s" % [String(ventry.get("name", vid)), Voucher.short_badge(vid)]
+			vtxt.add_theme_font_size_override("font_size", 14)
+			vtxt.add_theme_color_override("font_color", Color("#fff3da"))
+			vtxt.position = Vector2(46, 5)
+			vtxt.size = Vector2(v_w - 50.0, 50)
+			vtxt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			vtxt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			pill.add_child(vtxt)
 	var left := {}
 	for c in v.sim.deck:
 		left[c] = int(left.get(c, 0)) + 1

@@ -25,7 +25,8 @@ func _button(prefix: String, parent: Node) -> Button:
 		return null
 	for node in parent.find_children("*", "Button", true, false):
 		var b := node as Button
-		if not b.is_queued_for_deletion() and b.is_visible_in_tree() and b.text.begins_with(prefix):
+		var txt: String = b.text if b.text != "" else (String(b.get_meta("flat_label").text) if b.has_meta("flat_label") else "")
+		if not b.is_queued_for_deletion() and b.is_visible_in_tree() and txt.begins_with(prefix):
 			return b
 	return null
 

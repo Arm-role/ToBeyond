@@ -40,10 +40,10 @@ jobs:
               await page.screenshot({path:'qa-output/01-shop.png'});
               const canvas = await page.locator('canvas').first().boundingBox();
               const click = (x,y)=>page.mouse.click(canvas.x+x*canvas.width/1920,canvas.y+y*canvas.height/1080);
-              await click(1700,729);
+              await click(522,873);
               await page.waitForTimeout(500);
               await page.screenshot({path:'qa-output/02-confirm.png'});
-              await click(1665,543);
+              await click(522,746);
               await page.waitForFunction(()=>window.voucherQA?.owned?.length===1,{},{timeout:15000});
               const after = await page.evaluate(()=>window.voucherQA);
               assert.equal(after.gold,20);

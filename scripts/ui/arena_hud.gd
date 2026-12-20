@@ -165,8 +165,8 @@ func _build_backdrop(v: Control) -> void:
 
 
 func _build_top_hud(v: Control) -> void:
-	v.add_child(flat_picture(v, "stage.svg", Rect2(180, 20, 214, 56)))
-	v.stage_lbl = card_label(v, 24, Vector2(254, 20), Vector2(118, 56), HORIZONTAL_ALIGNMENT_CENTER)
+	v.add_child(flat_picture(v, "stage.svg", ArenaLayout.STAGE_RECT))
+	v.stage_lbl = card_label(v, 24, ArenaLayout.STAGE_LBL_RECT.position, ArenaLayout.STAGE_LBL_RECT.size, HORIZONTAL_ALIGNMENT_CENTER)
 	v.intent_box = Panel.new()
 	v.intent_box.position = Vector2(1680, 320)
 	v.intent_box.size = Vector2(98, 74)
@@ -195,14 +195,14 @@ func _build_top_hud(v: Control) -> void:
 	v.enemy_bar = make_bar(v, Vector2(1441, 198), "enemy", 246.0)
 	v.enemy_bar.size = Vector2(246.0, 36.0)
 	v.enemy_lbl = card_label(v, 20, Vector2(1441, 198), Vector2(246, 36), HORIZONTAL_ALIGNMENT_CENTER)
-	v.hp_bar = make_bar(v, Vector2(283, 304), "hero", 246.0)
-	v.hp_bar.size = Vector2(246.0, 36.0)
-	v.hp_lbl = card_label(v, 20, Vector2(283, 304), Vector2(246, 36), HORIZONTAL_ALIGNMENT_CENTER)
+	v.hp_bar = make_bar(v, ArenaLayout.HERO_HP_RECT.position, "hero", ArenaLayout.HERO_HP_RECT.size.x)
+	v.hp_bar.size = ArenaLayout.HERO_HP_RECT.size
+	v.hp_lbl = card_label(v, 20, ArenaLayout.HERO_HP_RECT.position, ArenaLayout.HERO_HP_RECT.size, HORIZONTAL_ALIGNMENT_CENTER)
 	for l in [v.enemy_lbl, v.hp_lbl]:
 		l.add_theme_color_override("font_outline_color", Color.BLACK)
 		l.add_theme_constant_override("outline_size", 5)
-	v.add_child(flat_picture(v, "gold.svg", Rect2(1734, 20, 152, 56)))
-	v.gold_lbl = card_label(v, 26, Vector2(1795, 20), Vector2(72, 56), HORIZONTAL_ALIGNMENT_CENTER)
+	v.add_child(flat_picture(v, "gold.svg", ArenaLayout.GOLD_RECT))
+	v.gold_lbl = card_label(v, 26, ArenaLayout.GOLD_LBL_RECT.position, ArenaLayout.GOLD_LBL_RECT.size, HORIZONTAL_ALIGNMENT_CENTER)
 	v.speed_btn = Button.new()
 	v.speed_btn.position = Vector2(32, 21)
 	v.speed_btn.size = Vector2(138, 54)
@@ -513,9 +513,9 @@ func _build_hand_and_actions(v: Control) -> void:
 	gsd.bg_color = Color("#2a3a30")
 	v.go_btn = Button.new()
 	v.go_btn.text = "เดิน ▶"
-	v.go_btn.position = Vector2(1614, 924)
-	v.go_btn.size = Vector2(270, 116)
-	v.go_btn.pivot_offset = Vector2(135, 58)
+	v.go_btn.position = ArenaLayout.GO_RECT.position
+	v.go_btn.size = ArenaLayout.GO_RECT.size
+	v.go_btn.pivot_offset = ArenaLayout.GO_RECT.size * 0.5
 	v.go_btn.add_theme_font_size_override("font_size", 40)
 	v.go_btn.add_theme_stylebox_override("normal", gsb)
 	v.go_btn.add_theme_stylebox_override("hover", gsb)
@@ -526,9 +526,9 @@ func _build_hand_and_actions(v: Control) -> void:
 	flat_control(v, v.go_btn, "walk", Rect2(38, 0, 134, 116), 38, Color("#462508"))
 	flat_text(v.go_btn, "เดิน")
 	v.deck_btn = Button.new()
-	v.deck_btn.position = Vector2(36, 932)
-	v.deck_btn.size = Vector2(268, 110)
-	v.deck_btn.pivot_offset = Vector2(134, 55)
+	v.deck_btn.position = ArenaLayout.DECK_RECT.position
+	v.deck_btn.size = ArenaLayout.DECK_RECT.size
+	v.deck_btn.pivot_offset = ArenaLayout.DECK_RECT.size * 0.5
 	v.deck_btn.add_theme_font_size_override("font_size", 26)
 	v.deck_btn.pressed.connect(v._open_deck)
 	v.add_child(v.deck_btn)
