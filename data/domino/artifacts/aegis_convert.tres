@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/domino_artifact.gd" id="1_a"]
+[ext_resource type="Script" path="res://scripts/core/domino_rule.gd" id="2_r"]
+[sub_resource type="Resource" id="Resource_r0"]
+script = ExtResource("2_r")
+trigger = &"walk_end"
+cond = {}
+effect = &"shield_burst"
+args = {"mult": 1.0}
+once = &""
+
+[resource]
+script = ExtResource("1_a")
+id = "aegis_convert"
+name_th = "โล่กัมปนาท"
+icon = "💠"
+text_th = "ตอนจบการเดิน ถ้ายังมีโล่เหลือ ยิงดาเมจใส่ศัตรูเท่ากับโล่ที่เหลือ"
+archetype = "guard"
+rarity = "rare"
+price = 8
+catalog_order = 24
+rules = Array[Resource]([SubResource("Resource_r0")])

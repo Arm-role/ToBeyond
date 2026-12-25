@@ -1,0 +1,16 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/domino_boss.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+id = "reverse"
+name_th = "ย้อนศร"
+icon = "🔁"
+text_th = "ลูกไฟวิ่งย้อนจากช่อง 8 → 1 สลับตำแหน่งก่อน/หลังธงทั้งกระดาน"
+hp_mult = 1.5
+dmg_mult = 1.0
+rule = &"reverse"
+args = {}
+rules = Array[Resource]([])
+catalog_order = 9

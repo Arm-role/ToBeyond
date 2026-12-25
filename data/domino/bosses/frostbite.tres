@@ -1,0 +1,16 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/domino_boss.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+id = "frostbite"
+name_th = "แช่แข็ง"
+icon = "❄"
+text_th = "ช่องที่ 1 ถูกแช่แข็ง Gem ที่วางช่องนั้นจะไม่ทำงาน"
+hp_mult = 1.45
+dmg_mult = 0.95
+rule = &"frostbite"
+args = {"tile": 0}
+rules = Array[Resource]([])
+catalog_order = 7

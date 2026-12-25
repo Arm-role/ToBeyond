@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/domino_artifact.gd" id="1_a"]
+[ext_resource type="Script" path="res://scripts/core/domino_rule.gd" id="2_r"]
+[sub_resource type="Resource" id="Resource_r0"]
+script = ExtResource("2_r")
+trigger = &"walk_end"
+cond = {"kept": false, "temp": false}
+effect = &"keep_gems"
+args = {"walks": 1, "rightmost": true}
+once = &""
+
+[resource]
+script = ExtResource("1_a")
+id = "anchor"
+name_th = "สมอเรือ"
+icon = "⚓"
+text_th = "Gem ใบขวาสุดบนกระดานจะอยู่ต่ออีก 1 รอบ"
+archetype = "route"
+rarity = "uncommon"
+price = 6
+catalog_order = 21
+rules = Array[Resource]([SubResource("Resource_r0")])

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/domino_artifact.gd" id="1_a"]
+[ext_resource type="Script" path="res://scripts/core/domino_rule.gd" id="2_r"]
+[sub_resource type="Resource" id="Resource_r0"]
+script = ExtResource("2_r")
+trigger = &"strike"
+cond = {"blocked_full": true}
+effect = &"heal"
+args = {"amount": 2}
+once = &""
+
+[resource]
+script = ExtResource("1_a")
+id = "iron_heart"
+name_th = "หัวใจเหล็ก"
+icon = "❤"
+text_th = "เมื่อกันการโจมตีธงได้หมด ฟื้นเลือดผู้เล่น +2 HP"
+archetype = "guard"
+rarity = "common"
+price = 4
+catalog_order = 26
+rules = Array[Resource]([SubResource("Resource_r0")])

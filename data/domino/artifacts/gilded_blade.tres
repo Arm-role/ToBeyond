@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/domino_artifact.gd" id="1_a"]
+[ext_resource type="Script" path="res://scripts/core/domino_rule.gd" id="2_r"]
+[sub_resource type="Resource" id="Resource_r0"]
+script = ExtResource("2_r")
+trigger = &"pop"
+cond = {"color": "red", "nth": 1}
+effect = &"boost"
+args = {"amount": 1, "gold_per": 5, "max": 8}
+once = &""
+
+[resource]
+script = ExtResource("1_a")
+id = "gilded_blade"
+name_th = "ดาบทองคำ"
+icon = "🗡"
+text_th = "Gem แดงใบแรกของรอบ ได้ +1 ดาเมจต่อทุกๆ 5 เหรียญที่มี (สูงสุด +8)"
+archetype = "econ"
+rarity = "rare"
+price = 8
+catalog_order = 34
+rules = Array[Resource]([SubResource("Resource_r0")])

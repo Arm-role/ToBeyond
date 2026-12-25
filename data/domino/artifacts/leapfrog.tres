@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/domino_artifact.gd" id="1_a"]
+[ext_resource type="Script" path="res://scripts/core/domino_rule.gd" id="2_r"]
+[sub_resource type="Resource" id="Resource_r0"]
+script = ExtResource("2_r")
+trigger = &"ignite"
+cond = {}
+effect = &"set_route"
+args = {"start": "odd_even"}
+once = &""
+
+[resource]
+script = ExtResource("1_a")
+id = "leapfrog"
+name_th = "กบกระโดด"
+icon = "🐸"
+text_th = "ลูกไฟวิ่งข้ามทีละช่อง (1→3→5→7→2→4→6→8) เปลี่ยนลำดับก่อน/หลังธง"
+archetype = "route"
+rarity = "rare"
+price = 8
+catalog_order = 22
+rules = Array[Resource]([SubResource("Resource_r0")])

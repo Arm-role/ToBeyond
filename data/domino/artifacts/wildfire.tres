@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/domino_artifact.gd" id="1_a"]
+[ext_resource type="Script" path="res://scripts/core/domino_rule.gd" id="2_r"]
+[sub_resource type="Resource" id="Resource_r0"]
+script = ExtResource("2_r")
+trigger = &"strike"
+cond = {}
+effect = &"trigger_burn"
+args = {}
+once = &""
+
+[resource]
+script = ExtResource("1_a")
+id = "wildfire"
+name_th = "ไฟลามทุ่ง"
+icon = "☄"
+text_th = "เมื่อลูกไฟถึงช่องธง ไฟเผาไหม้บนศัตรูทำงานทันที 1 ครั้ง"
+archetype = "ember"
+rarity = "rare"
+price = 8
+catalog_order = 31
+rules = Array[Resource]([SubResource("Resource_r0")])

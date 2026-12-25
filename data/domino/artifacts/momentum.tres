@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/domino_artifact.gd" id="1_a"]
+[ext_resource type="Script" path="res://scripts/core/domino_rule.gd" id="2_r"]
+[sub_resource type="Resource" id="Resource_r0"]
+script = ExtResource("2_r")
+trigger = &"pop"
+cond = {"every": 3}
+effect = &"damage"
+args = {"amount": 5}
+once = &""
+
+[resource]
+script = ExtResource("1_a")
+id = "momentum"
+name_th = "แรงส่ง"
+icon = "💫"
+text_th = "ทุกๆ การป๊อปครั้งที่ 3 ยิงดาเมจเสริม +5 ใส่ศัตรู"
+archetype = "burst"
+rarity = "common"
+price = 4
+catalog_order = 29
+rules = Array[Resource]([SubResource("Resource_r0")])

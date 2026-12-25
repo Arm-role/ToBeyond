@@ -1,0 +1,31 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/domino_artifact.gd" id="1_a"]
+[ext_resource type="Script" path="res://scripts/core/domino_rule.gd" id="2_r"]
+[sub_resource type="Resource" id="Resource_r0"]
+script = ExtResource("2_r")
+trigger = &"pop"
+cond = {"prev_tile": true}
+effect = &"boost"
+args = {"amount": 2}
+once = &""
+
+[sub_resource type="Resource" id="Resource_r1"]
+script = ExtResource("2_r")
+trigger = &"pop"
+cond = {"prev_tile": true}
+effect = &"heal"
+args = {"amount": 1}
+once = &""
+
+[resource]
+script = ExtResource("1_a")
+id = "ash_bloom"
+name_th = "ดอกเถ้าถ่าน"
+icon = "🌸"
+text_th = "ป๊อป Gem บนช่องที่มีรอยจากรอบก่อน ฟื้นเลือด +1 HP และเพิ่มพลัง +2"
+archetype = "trace"
+rarity = "uncommon"
+price = 6
+catalog_order = 35
+rules = Array[Resource]([SubResource("Resource_r0"), SubResource("Resource_r1")])

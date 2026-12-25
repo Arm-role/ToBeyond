@@ -1,0 +1,31 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/domino_artifact.gd" id="1_a"]
+[ext_resource type="Script" path="res://scripts/core/domino_rule.gd" id="2_r"]
+[sub_resource type="Resource" id="Resource_r0"]
+script = ExtResource("2_r")
+trigger = &"pop"
+cond = {"repop_cause": true}
+effect = &"shield"
+args = {"amount": 2}
+once = &""
+
+[sub_resource type="Resource" id="Resource_r1"]
+script = ExtResource("2_r")
+trigger = &"pop"
+cond = {"repop_cause": true}
+effect = &"damage"
+args = {"amount": 2}
+once = &""
+
+[resource]
+script = ExtResource("1_a")
+id = "chain_spark"
+name_th = "ประกายโซ่"
+icon = "⛓"
+text_th = "ทุกครั้งที่เกิดการป๊อปซ้ำ (Echo/Twin/Chain) ได้โล่ +2 และดาเมจ +2"
+archetype = "route"
+rarity = "uncommon"
+price = 6
+catalog_order = 32
+rules = Array[Resource]([SubResource("Resource_r0"), SubResource("Resource_r1")])

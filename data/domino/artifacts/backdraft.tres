@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/domino_artifact.gd" id="1_a"]
+[ext_resource type="Script" path="res://scripts/core/domino_rule.gd" id="2_r"]
+[sub_resource type="Resource" id="Resource_r0"]
+script = ExtResource("2_r")
+trigger = &"pop"
+cond = {"dir": "rev"}
+effect = &"boost"
+args = {"amount": 4}
+once = &""
+
+[resource]
+script = ExtResource("1_a")
+id = "backdraft"
+name_th = "ลมตีกลับ"
+icon = "🌪"
+text_th = "เมื่อลูกไฟวิ่งย้อนกลับ Gem ทุกใบที่ป๊อปได้ +4 พลัง"
+archetype = "route"
+rarity = "uncommon"
+price = 6
+catalog_order = 23
+rules = Array[Resource]([SubResource("Resource_r0")])

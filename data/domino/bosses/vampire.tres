@@ -1,0 +1,16 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/domino_boss.gd" id="1_b"]
+
+[resource]
+script = ExtResource("1_b")
+id = "vampire"
+name_th = "ดูดเลือด"
+icon = "🩸"
+text_th = "เมื่อธงตีโดนเลือดผู้เล่น บอสฟื้นเลือดเท่ากับดาเมจที่ทำได้"
+hp_mult = 1.45
+dmg_mult = 0.95
+rule = &"vampire"
+args = {"mult": 1.0}
+rules = Array[Resource]([])
+catalog_order = 6

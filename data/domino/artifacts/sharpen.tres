@@ -1,0 +1,15 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/domino_artifact.gd" id="1_a"]
+[resource]
+script = ExtResource("1_a")
+id = "sharpen"
+name_th = "หินลับมีด"
+icon = "⚡"
+text_th = "เพิ่มโอกาสคริของ Gem แดงคริทั้งหมด +25% (33% → 58%)"
+archetype = "burst"
+rarity = "uncommon"
+price = 6
+catalog_order = 27
+crit_bonus = 0.25
+rules = Array[Resource]([])
