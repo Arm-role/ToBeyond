@@ -13,5 +13,6 @@ extends Resource
 @export var attack_trace_bonus: int = 0  # adds to the mark left by an attack Gem
 @export var trace_cap: int = 0    # red/blue accumulation only
 @export var gold_trace_cap: int = 0 # unlocks gold trace and its independent cap
-@export var crit_bonus: float = 0.0 # adds to redcrit chance
+@export var crit_bonus: float = 0.0
+@export var base_crit_bonus: float = 0.0 # adds to redcrit chance
 @export var rules: Array[Resource] = []

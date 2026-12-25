@@ -555,6 +555,13 @@ func _crit_chance() -> float:
 	return clampf(CRIT_CHANCE + bonus, 0.0, 0.95)
 
 
+func _base_crit_chance() -> float:
+	var bonus := 0.0
+	for a in slots:
+		bonus += float(a.base_crit_bonus)
+	return clampf(bonus, 0.0, 0.95)
+
+
 func _cap(what: String) -> void:
 	_emit("capped", {"what": what})
 
@@ -629,7 +636,8 @@ func _do_pop(tile: int, cause: String) -> void:
 	elif red or ev.get("convert", "") == "damage":
 		base += boost
 		var dmg := float(base)
-		if color.begins_with("redcrit") and rng.randf() < _crit_chance():
+		var c_chance := _crit_chance() if color.begins_with("redcrit") else (_base_crit_chance() if red else 0.0)
+		if c_chance > 0.0 and rng.randf() < c_chance:
 			dmg *= CRIT_MULT
 			ev["crit"] = true
 		ev["damage"] = dmg
@@ -648,7 +656,7 @@ func _do_pop(tile: int, cause: String) -> void:
 
 func _do_strike(tile: int) -> void:
 	var color: String = board[tile].color if board.has(tile) else ""
-	var sd := strike_each()
+	var sd := maxf(0.0, strike_each() - float(stats.get("strike_reduce", 0.0)))
 	var ev := _emit("strike", {"tile": tile, "dmg": sd, "block": _block, "redirect": "",
 		"tile_color": color, "excess": maxf(0.0, _block - sd), "dealt": 0.0})
 	if ev.is_empty():
@@ -802,6 +810,10 @@ func _check(key: String, want, ev: Dictionary) -> bool:
 			return (ev.get("cause", "pass") != "pass") == want
 		"has_neighbor":
 			return (board.has(tile - 1) or board.has(tile + 1)) == want
+		"tile_gte":
+			return tile >= int(want)
+		"nth_gte":
+			return ev.get("nth", 0) >= int(want)
 	return false
 
 

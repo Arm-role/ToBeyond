@@ -5,6 +5,14 @@
 [sub_resource type="Resource" id="Resource_r0"]
 script = ExtResource("2_r")
 trigger = &"pop"
+cond = {"tile_gte": 4, "dir": "fwd"}
+effect = &"boost"
+args = {"amount": 2}
+once = &""
+
+[sub_resource type="Resource" id="Resource_r1"]
+script = ExtResource("2_r")
+trigger = &"pop"
 cond = {"dir": "rev"}
 effect = &"boost"
 args = {"amount": 4}
@@ -15,9 +23,9 @@ script = ExtResource("1_a")
 id = "backdraft"
 name_th = "ลมตีกลับ"
 icon = "🌪"
-text_th = "เมื่อลูกไฟวิ่งย้อนกลับ Gem ทุกใบที่ป๊อปได้ +4 พลัง"
+text_th = "Gem ในครึ่งหลังกระดาน (ช่อง 5–8) ได้ +2 พลัง (ถ้าลูกไฟวิ่งย้อนกลับ ทุกช่องได้ +4)"
 archetype = "route"
 rarity = "uncommon"
 price = 6
 catalog_order = 23
-rules = Array[Resource]([SubResource("Resource_r0")])
+rules = Array[Resource]([SubResource("Resource_r0"), SubResource("Resource_r1")])

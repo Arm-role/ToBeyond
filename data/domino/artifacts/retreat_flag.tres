@@ -5,17 +5,17 @@
 [sub_resource type="Resource" id="Resource_r0"]
 script = ExtResource("2_r")
 trigger = &"pop"
-cond = {"color": "red", "flag_struck": true}
-effect = &"move_flag"
-args = {"delta": 1, "max": 2}
+cond = {"color": "red", "before_flag": true}
+effect = &"add_stat"
+args = {"stat": "strike_reduce", "amount": 2, "max": 6}
 once = &""
 
 [resource]
 script = ExtResource("1_a")
 id = "retreat_flag"
-name_th = "ดึงธงถอย"
+name_th = "บั่นทอนธง"
 icon = "🪝"
-text_th = "Gem แดงที่ป๊อปหลังผ่านธงแล้ว ดันธงถอยไป 1 ช่อง (สูงสุด 2 ต่อรอบ)"
+text_th = "Gem แดงที่ป๊อปก่อนถึงธง ลดพลังโจมตีของธงในรอบนี้ -2 (สูงสุด -6)"
 archetype = "guard"
 rarity = "uncommon"
 price = 6
