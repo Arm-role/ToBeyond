@@ -6,9 +6,9 @@ extends RefCounted
 const MIN_DECK := 15   # destroying cannot leave fewer Gems than this
 const STOCK := 3
 const TRACE_SUFFIX := "_trace"
-const COLORS := ["red", "red2", "redcrit", "redcrit2", "orange", "blue", "blue2",
-	"red_trace", "red2_trace", "redcrit_trace", "redcrit2_trace", "orange_trace", "blue_trace", "blue2_trace"]
-const UP := {"red": "red2", "redcrit": "redcrit2", "blue": "blue2"}   # Lv2 upgrade: Gem kind -> its Lv2 kind (status like crit comes along)
+const COLORS := ["red", "red2", "redcrit", "redcrit2", "redburn", "redburn2", "orange", "blue", "blue2", "bluechain", "bluechain2",
+	"red_trace", "red2_trace", "redcrit_trace", "redcrit2_trace", "redburn_trace", "redburn2_trace", "orange_trace", "blue_trace", "blue2_trace", "bluechain_trace", "bluechain2_trace"]
+const UP := {"red": "red2", "redcrit": "redcrit2", "redburn": "redburn2", "blue": "blue2", "bluechain": "bluechain2"}   # Lv2 upgrade: Gem kind -> its Lv2 kind (status like crit/burn/chain comes along)
 const CARDS := [
 	{"id": "to_red", "kind": "convert", "to": "red", "picks": 2, "price": 3, "icon": "🌀", "name": "Chaos เปลี่ยนเป็นแดง",
 		"text": "เลือก Gem ในสำรับ 2 ใบ เปลี่ยนเป็น ⚔ แดง"},
@@ -18,6 +18,10 @@ const CARDS := [
 		"text": "เลือก Gem ในสำรับ 2 ใบ เปลี่ยนเป็น 🪙 ส้ม"},
 	{"id": "mark_crit", "kind": "convert", "to": "redcrit", "only": "red", "picks": 1, "price": 4, "icon": "⚡", "name": "Chaos ลับคม",
 		"text": "เลือก Gem แดง 1 ใบในสำรับ ให้มีโอกาสคริ 1 ใน 3 (ดาเมจ ×2) ถาวร"},
+	{"id": "mark_burn", "kind": "convert", "to": "redburn", "only": "red", "picks": 1, "price": 4, "icon": "🔥", "name": "Chaos เผาไหม้",
+		"text": "เลือก Gem แดง 1 ใบในสำรับ ให้ติดไฟเผาศัตรู (+2 เผาไหม้, Lv2 +3) ดาเมจทำงานตอนจบการเดิน"},
+	{"id": "mark_chain", "kind": "convert", "to": "bluechain", "only": "blue", "picks": 1, "price": 4, "icon": "⛓", "name": "Chaos โซ่สะท้อน",
+		"text": "เลือก Gem น้ำเงิน 1 ใบในสำรับ เมื่อป๊อปจากการเดินผ่านจะกระตุ้นช่องถัดไปให้ป๊อปซ้ำ"},
 	{"id": "lv2", "kind": "upgrade", "picks": 1, "price": 5, "icon": "⬆️", "name": "Chaos อัปเกรด Lv2",
 		"text": "เลือก Gem โจมตีหรือโล่ 1 ใบในสำรับ อัปเกรดเป็น Lv2 (⚔ 4→8 · 🛡 3→6) สถานะจาก Chaos อื่น เช่น คริ ติดไปด้วย"},
 	{"id": "ashes", "kind": "trace", "picks": 1, "price": 5, "icon": "🌫", "name": "Chaos ขี้เถ้า",

@@ -75,7 +75,7 @@ func _initialize() -> void:
 		var attack: bool = base in Sim.ATTACK
 		if sim2._is_color(c, "red") != attack:
 			_fail("_is_color(%s, red) != %s" % [c, attack])
-		var kind: String = "red" if attack else base.trim_suffix("2")
+		var kind: String = "red" if attack else ("blue" if base in Sim.SHIELD else base.trim_suffix("2"))
 		if sim2._is_color(c, "blue") != (kind == "blue") or sim2._is_color(c, "orange") != (kind == "orange"):
 			_fail("_is_color(%s) wrong for blue/orange" % c)
 	print("CHAOS_MATRIX_OK" if fails == 0 else "CHAOS_MATRIX_FAILED %d" % fails)

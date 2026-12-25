@@ -6,10 +6,12 @@ const Catalog := preload("res://scripts/core/domino_catalog.gd")
 
 
 func artifact_icon(v: Control, id: String) -> Texture2D:
-	if id == "golden_trace":
-		return v.hud.tex(v, "res://assets/flat-vector-derived/artifacts/icon-golden_trace.svg")
-	if id in ["coal", "echo", "mirror", "ring", "riposte"]:
-		return v.hud.tex(v, "res://assets/flat-vector/icon-" + id + ".svg")
+	var derived := "res://assets/flat-vector-derived/artifacts/icon-" + id + ".svg"
+	if ResourceLoader.exists(derived):
+		return v.hud.tex(v, derived)
+	var base := "res://assets/flat-vector/icon-" + id + ".svg"
+	if ResourceLoader.exists(base):
+		return v.hud.tex(v, base)
 	return null
 
 
