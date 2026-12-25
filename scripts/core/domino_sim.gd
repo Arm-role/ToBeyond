@@ -361,7 +361,7 @@ func gold_trace_cap() -> int:
 
 
 func trace_enabled(color: String) -> bool:
-	return gem_color(color) != "orange" or gold_trace_cap() > 0
+	return gem_color(color) != "orange" or color.ends_with(Chaos.TRACE_SUFFIX) or gold_trace_cap() > 0
 
 
 func last_trace_power(tile: int) -> int:
@@ -369,8 +369,7 @@ func last_trace_power(tile: int) -> int:
 
 
 static func gem_color(c: String) -> String:
-	var base := c.trim_suffix(Chaos.TRACE_SUFFIX)
-	return "red" if base in ATTACK else base.trim_suffix("2")
+	return Chaos.base_color(c)
 
 
 func _reset_walk() -> void:
@@ -424,8 +423,8 @@ func run_walk() -> Array:
 		var color: String = board[t].color
 		_next_prev[t] = color # placement history remains available to Furnace
 		var kind_now := gem_color(color)
-		if kind_now == "orange" and gold_cap <= 0:
-			continue # default Gold Gems leave no trace, even when Chaos-marked
+		if kind_now == "orange" and not color.ends_with(Chaos.TRACE_SUFFIX) and gold_cap <= 0:
+			continue # default Gold Gems leave no trace unless Chaos-marked or Golden Trace owned
 		var power := UPGRADED_TRACE_POWER if color.ends_with(Chaos.TRACE_SUFFIX) else 1
 		if kind_now == "red":
 			power += attack_trace_bonus
@@ -601,11 +600,15 @@ func _do_pop(tile: int, cause: String) -> void:
 	_tile_pops[tile] = tp + 1
 	_pops += 1
 	var g: Dictionary = board[tile]
-	var color: String = g.color.trim_suffix(Chaos.TRACE_SUFFIX)
-	var red := color in ATTACK
-	var coin := color == "orange"   # coin Gem: pays coins, no attack or shield
-	var lv := 2 if color.ends_with("2") else 1
-	var base: int = 0 if coin else ((RED_DMG * lv + roundi(stats.get("red_bonus", 0.0))) if red else BLUE_BLOCK * lv)
+	var gp := Chaos.parse_gem(g.color)
+	var kind_now: String = String(gp.get("base", ""))
+	var red := kind_now == "red"
+	var coin := kind_now == "orange"   # coin Gem: pays coins, no attack or shield
+	var lv: int = int(gp.get("lv", 1))
+	var has_crit := bool(gp.get("crit", false))
+	var has_burn := bool(gp.get("burn", false))
+	var has_chain := bool(gp.get("chain", false))
+	var base: int = (COIN_GEM * lv) if coin else ((RED_DMG * lv + roundi(stats.get("red_bonus", 0.0))) if red else BLUE_BLOCK * lv)
 	var frozen_tile := _boss_is("frostbite") and tile == int(_boss_arg("tile", 0))
 	if red:
 		_red_pops += 1
@@ -620,38 +623,45 @@ func _do_pop(tile: int, cause: String) -> void:
 		return
 	_fire(ev, true)   # modifiers (convert) first, then the Gem's own effect, then the reactions
 	var boost := roundi(float(ev.get("boost", 0.0)))   # "boost" rules add to this Gem's power, whatever its colour
-	var kind_now := gem_color(g.color)
 	var trace_bonus := int(_prev_trace_power.get(tile, 0)) if trace_enabled(g.color) and gem_color(_prev_tiles.get(tile, "")) == kind_now else 0
 	if not (base == 0 and red):
 		boost += trace_bonus
+	var c_chance := _crit_chance() if has_crit else (_base_crit_chance() if red else 0.0)
 	if frozen_tile:
 		ev["nullified"] = true
-	elif coin:
-		gold += COIN_GEM + boost
-		run_gold_earned += COIN_GEM + boost
-		_emit("gold", {"amount": COIN_GEM + boost, "total": gold}, "base")
+	elif coin and ev.get("convert", "") != "damage":
+		var g_amt := base + boost
+		if c_chance > 0.0 and rng.randf() < c_chance:
+			g_amt *= roundi(CRIT_MULT)
+			ev["crit"] = true
+		gold += g_amt
+		run_gold_earned += g_amt
+		_emit("gold", {"amount": g_amt, "total": gold}, "base")
 		base = 0
 	elif base == 0 and red:
 		ev["nullified"] = true
 	elif red or ev.get("convert", "") == "damage":
 		base += boost
 		var dmg := float(base)
-		var c_chance := _crit_chance() if color.begins_with("redcrit") else (_base_crit_chance() if red else 0.0)
 		if c_chance > 0.0 and rng.randf() < c_chance:
 			dmg *= CRIT_MULT
 			ev["crit"] = true
 		ev["damage"] = dmg
 		_hit("enemy", dmg, "base", "pop")
-		if not _stopped and color.begins_with("redburn"):
-			enemy_burn += BURN_LV2 if lv == 2 else BURN_BASE
-			ev["burn"] = enemy_burn
 	else:
-		_shield(base + boost, "base")
+		var blk := base + boost
+		if c_chance > 0.0 and rng.randf() < c_chance:
+			blk *= roundi(CRIT_MULT)
+			ev["crit"] = true
+		_shield(blk, "base")
+	if not _stopped and not frozen_tile and not ev.get("nullified", false) and has_burn:
+		enemy_burn += BURN_LV2 if lv == 2 else BURN_BASE
+		ev["burn"] = enemy_burn
 	_fire(ev)
-	if not _stopped and not frozen_tile and cause == "pass" and color.begins_with("bluechain"):
+	if not _stopped and not frozen_tile and cause == "pass" and has_chain:
 		var nt: int = _route_next(tile, _dir)
 		if nt >= 0 and nt < N and board.has(nt):
-			_do_pop(nt, "bluechain")
+			_do_pop(nt, "chain")
 
 
 func _do_strike(tile: int) -> void:
@@ -753,12 +763,7 @@ func _color_at(tile: int) -> String:
 
 ## Artifact conditions on "red" match attack Gems only.
 func _is_color(c: String, want) -> bool:
-	var base := c.trim_suffix(Chaos.TRACE_SUFFIX)
-	if want == "red":
-		return base in ATTACK
-	if want == "blue":
-		return base in SHIELD
-	return base.trim_suffix("2") == want
+	return gem_color(c) == String(want)
 
 
 func _check(key: String, want, ev: Dictionary) -> bool:

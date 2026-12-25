@@ -326,7 +326,7 @@ func _refresh() -> void:
 			tile_btns[i].text += " · +%d" % power
 		if c == "" and power > 0:
 			tile_btns[i].text = "✦ +%d" % power
-			tile_btns[i].add_theme_color_override("font_color", COL[mark_color.trim_suffix(Chaos.TRACE_SUFFIX)].lightened(0.35))
+			tile_btns[i].add_theme_color_override("font_color", _gem_col(mark_color).lightened(0.35))
 		else:
 			tile_btns[i].remove_theme_color_override("font_color")
 		tile_btns[i].tooltip_text = ("รอยเดิม %s +%d · ใช้ Gem ชนิดเดิมเพื่อรับโบนัส" % [Sim.gem_color(mark_color), power]) if power > 0 else ""
@@ -361,40 +361,51 @@ func _refresh() -> void:
 	_refresh_slots()
 
 
+func _gem_col(c: String) -> Color:
+	var p := Chaos.parse_gem(c)
+	var base: String = String(p.get("base", ""))
+	if base == "red" and (bool(p.get("crit", false)) or bool(p.get("burn", false))):
+		return Color("#ff6a3d")
+	if base == "blue" and bool(p.get("chain", false)):
+		return Color("#38a8e8")
+	return COL.get(base, Color("#2a2438"))
+
+
 func _gem_text(c: String) -> String:
-	c = c.trim_suffix(Chaos.TRACE_SUFFIX)
-	if c == "orange":
-		return "🪙 +%d" % Sim.COIN_GEM
-	var lv := 2 if c.ends_with("2") else 1
-	var star := " ⭐" if lv == 2 else ""
-	if c.begins_with("redcrit"):
-		return "⚔ %d%s\n⚡ คริ" % [Sim.RED_DMG * lv, star]
-	if c.begins_with("redburn"):
-		return "⚔ %d%s\n🔥 เผา +%d" % [Sim.RED_DMG * lv, star, Sim.BURN_LV2 if lv == 2 else Sim.BURN_BASE]
-	if c.begins_with("bluechain"):
-		return "🛡 %d%s\n⛓ โซ่" % [Sim.BLUE_BLOCK * lv, star]
-	return ("⚔ %d%s" % [Sim.RED_DMG * lv, star]) if c.begins_with("red") else ("🛡 %d%s" % [Sim.BLUE_BLOCK * lv, star])
+	var p := Chaos.parse_gem(c)
+	if p.is_empty():
+		return ""
+	var lv: int = int(p.lv)
+	var star := " ⭐" if lv >= 2 else ""
+	var head := ("🪙 +%d%s" % [Sim.COIN_GEM * lv, star]) if p.base == "orange" else (("⚔ %d%s" % [Sim.RED_DMG * lv, star]) if p.base == "red" else ("🛡 %d%s" % [Sim.BLUE_BLOCK * lv, star]))
+	var tags: Array[String] = []
+	if p.crit:
+		tags.append("⚡")
+	if p.burn:
+		tags.append("🔥")
+	if p.chain:
+		tags.append("⛓")
+	return head if tags.is_empty() else ("%s\n%s" % [head, " ".join(tags)])
 
 
 func _gem_tex(c: String) -> Texture2D:
-	c = c.trim_suffix(Chaos.TRACE_SUFFIX)
-	if c == "red" or c == "blue":
-		return _tex("res://assets/flat-vector/gem-" + c + ".svg")
-	if c in ["orange", "redcrit", "red2", "redcrit2", "blue2"]:
-		return _tex("res://assets/flat-vector-derived/gems/gem-" + c + ".svg")
-	if c == "redburn":
-		return _tex("res://assets/flat-vector-derived/gems/gem-redcrit.svg")
-	if c == "redburn2":
-		return _tex("res://assets/flat-vector-derived/gems/gem-redcrit2.svg")
-	if c == "bluechain":
-		return _tex("res://assets/flat-vector/gem-blue.svg")
-	if c == "bluechain2":
-		return _tex("res://assets/flat-vector-derived/gems/gem-blue2.svg")
+	var p := Chaos.parse_gem(c)
+	if p.is_empty():
+		return null
+	var lv2 := int(p.lv) >= 2
+	if p.base == "orange":
+		return _tex("res://assets/flat-vector-derived/gems/gem-orange.svg")
+	if p.base == "red":
+		if p.crit or p.burn:
+			return _tex("res://assets/flat-vector-derived/gems/gem-redcrit2.svg" if lv2 else "res://assets/flat-vector-derived/gems/gem-redcrit.svg")
+		return _tex("res://assets/flat-vector-derived/gems/gem-red2.svg" if lv2 else "res://assets/flat-vector/gem-red.svg")
+	if p.base == "blue":
+		return _tex("res://assets/flat-vector-derived/gems/gem-blue2.svg" if lv2 else "res://assets/flat-vector/gem-blue.svg")
 	return null
 
 
 func _is_lv2(c: String) -> bool:
-	return c.trim_suffix(Chaos.TRACE_SUFFIX).ends_with("2")
+	return int(Chaos.parse_gem(c).get("lv", 1)) >= 2
 
 
 func _style_tile(i: int, c: String, kept: bool) -> void:
@@ -424,13 +435,13 @@ func _style_tile(i: int, c: String, kept: bool) -> void:
 	trace_label.visible = c == "" and power > 0
 	if trace_label.visible:
 		trace_label.text = "+%d" % power
-		trace_label.add_theme_color_override("font_color", COL[String(v_prev[i]).trim_suffix(Chaos.TRACE_SUFFIX)].lightened(0.35))
+		trace_label.add_theme_color_override("font_color", _gem_col(String(v_prev[i])).lightened(0.35))
 		tile_btns[i].add_theme_color_override("font_color", Color.TRANSPARENT)
 		tile_btns[i].add_theme_color_override("font_outline_color", Color.TRANSPARENT)
 	tile_prev[i].visible = power > 0
 	if power > 0:
 		var psb := StyleBoxFlat.new()
-		var pc: Color = COL[String(v_prev[i]).trim_suffix(Chaos.TRACE_SUFFIX)]
+		var pc: Color = _gem_col(String(v_prev[i]))
 		psb.bg_color = Color(pc.r, pc.g, pc.b, 0.14)
 		psb.set_border_width_all(6)
 		psb.border_color = pc.lightened(0.15)
@@ -439,21 +450,23 @@ func _style_tile(i: int, c: String, kept: bool) -> void:
 
 
 func _hand_text(c: String) -> String:
-	if c.ends_with(Chaos.TRACE_SUFFIX):
-		return _hand_text(c.trim_suffix(Chaos.TRACE_SUFFIX)) + (" · รอย +2" if sim.trace_enabled(c) else " · รอยล็อก (ต้องมีตราแห่งความมั่งคั่ง)")
-	if c == "orange":
-		return "🪙 +%d" % Sim.COIN_GEM
-	var lv := 2 if c.ends_with("2") else 1
-	var star := "⭐" if lv == 2 else ""
-	if c.begins_with("redcrit"):
-		return "⚔ %d%s ⚡" % [Sim.RED_DMG * lv, star]
-	if c.begins_with("redburn"):
-		return "⚔ %d%s 🔥" % [Sim.RED_DMG * lv, star]
-	if c.begins_with("bluechain"):
-		return "🛡 %d%s ⛓" % [Sim.BLUE_BLOCK * lv, star]
-	if c.begins_with("red"):
-		return "⚔ %d%s" % [Sim.RED_DMG * lv, star]
-	return ("🛡 %d%s" % [Sim.BLUE_BLOCK * lv, star]) if c.begins_with("blue") else ""
+	var p := Chaos.parse_gem(c)
+	if p.is_empty():
+		return ""
+	var lv: int = int(p.lv)
+	var star := "⭐" if lv >= 2 else ""
+	var txt := ("🪙 +%d%s" % [Sim.COIN_GEM * lv, star]) if p.base == "orange" else (("⚔ %d%s" % [Sim.RED_DMG * lv, star]) if p.base == "red" else ("🛡 %d%s" % [Sim.BLUE_BLOCK * lv, star]))
+	var tags := ""
+	if p.crit:
+		tags += " ⚡"
+	if p.burn:
+		tags += " 🔥"
+	if p.chain:
+		tags += " ⛓"
+	txt += tags
+	if p.trace:
+		txt += " · รอย +2"
+	return txt
 
 
 func _style_diamond(b: Button, c: String, picked: bool) -> void:
@@ -462,7 +475,7 @@ func _style_diamond(b: Button, c: String, picked: bool) -> void:
 		b.add_theme_stylebox_override(s, e)
 	var dia: Polygon2D = b.get_meta("dia")
 	var rim: Line2D = b.get_meta("rim")
-	dia.color = COL[c.trim_suffix(Chaos.TRACE_SUFFIX)] if c != "" else Color("#2a2438")
+	dia.color = _gem_col(c) if c != "" else Color("#2a2438")
 	var spr: TextureRect = b.get_meta("spr")
 	var tex := _gem_tex(c)
 	spr.texture = tex

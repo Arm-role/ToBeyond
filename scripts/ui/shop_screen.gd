@@ -468,7 +468,7 @@ func _deck() -> void:
 	tip.z_index = 25
 	tip.mouse_filter = Control.MOUSE_FILTER_STOP
 	_text(tip, "สำรับ · %d ใบ" % Chaos.deck_total(game.sim), Rect2(0, 12, 1080, 64), 34)
-	var kinds: Array = Chaos.COLORS.filter(func(c): return int(game.sim.run_deck.get(c, 0)) > 0)
+	var kinds: Array = Chaos.deck_kinds(game.sim)
 	var cols := mini(7, maxi(1, kinds.size()))
 	var rows := ceili(float(kinds.size()) / cols)
 	var cell_w := 980.0 / cols
@@ -485,7 +485,7 @@ func _deck() -> void:
 		p.size = Vector2.ONE * icon_size
 		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tip.add_child(p)
-		_text(tip, "× %d%s" % [amount, " · รอย +2" if c.ends_with(Chaos.TRACE_SUFFIX) else ""], Rect2(50 + (i % cols) * cell_w, p.position.y + icon_size, cell_w, 42), 20 if cols > 4 else 25)
+		_text(tip, "%s× %d%s" % [Chaos.trait_badges(c), amount, " · รอย +2" if c.ends_with(Chaos.TRACE_SUFFIX) else ""], Rect2(50 + (i % cols) * cell_w, p.position.y + icon_size, cell_w, 42), 18 if cols > 4 else 24)
 	var owned: Array = game.sim.vouchers.owned
 	_panel(tip, Rect2(46, 446, 988, 126), WELL_BG, WELL_RIM, 12, 2)
 	_text(tip, "Voucher ที่ถือครอง (%d / %d)" % [owned.size(), Voucher.DEFINITIONS.size()], Rect2(64, 452, 952, 32), 20, GOLD)

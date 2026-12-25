@@ -369,29 +369,24 @@ func shop(v: Control) -> void:
 	v.v_gold = v.sim.gold
 
 
-func trace_gem_name(v: Control, c: String, names: Dictionary) -> String:
-	var base := c.trim_suffix(Chaos.TRACE_SUFFIX)
-	return String(names[base]) + ((" · รอย +2" if v.sim.trace_enabled(c) else " · รอยล็อก") if c != base else "")
+func trace_gem_name(_v: Control, c: String, _names: Dictionary = {}) -> String:
+	return Chaos.display_name(c, false)
 
 
 func chaos_pick(v: Control, card: Dictionary) -> Array:
 	var picks: Array = []
-	var names := {"red": "⚔ แดง", "red2": "⚔ แดง ⭐", "redcrit": "⚔⚡ แดงคริ", "redcrit2": "⚔⚡ แดงคริ ⭐", "redburn": "⚔🔥 แดงเผา", "redburn2": "⚔🔥 แดงเผา ⭐", "orange": "🪙 ส้ม", "blue": "🛡 น้ำเงิน", "blue2": "🛡 น้ำเงิน ⭐", "bluechain": "🛡⛓ น้ำเงินโซ่", "bluechain2": "🛡⛓ น้ำเงินโซ่ ⭐"}
 	var result: Array = []
 	while true:
 		rw_clear(v, "%s %s" % [card.icon, card.name])
 		var info := Label.new()
-		var chosen := "  ".join(picks.map(func(c): return trace_gem_name(v, c, names)))
+		var chosen := "  ".join(picks.map(func(c): return Chaos.display_name(c, false)))
 		info.text = "%s\n\nเลือกแล้ว %d / %d :  %s\nสำรับตอนนี้ %d ใบ" % [card.text, picks.size(), int(card.picks), chosen, Chaos.deck_total(v.sim)]
 		info.add_theme_font_size_override("font_size", 36)
 		info.position = Vector2(0, 170)
 		info.size = Vector2(1920, 300)
 		info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.reward_ui.add_child(info)
-		var cols: Array = []
-		for cn in Chaos.COLORS:
-			if cn in ["red", "orange", "blue"] or int(v.sim.run_deck.get(cn, 0)) > 0:
-				cols.append(cn)
+		var cols: Array = Chaos.deck_kinds(v.sim, true)
 		var bw := 320.0 if cols.size() <= 4 else 230.0
 		var per_row := mini(cols.size(), 7)
 		for ci in cols.size():
@@ -401,7 +396,7 @@ func chaos_pick(v: Control, card: Dictionary) -> Array:
 			var bx0 := (1920.0 - (in_row * (bw + 30.0) - 30.0)) * 0.5
 			var used := picks.count(c)
 			var left := int(v.sim.run_deck.get(c, 0)) - used
-			var b := rw_button(v, "%s\nในสำรับ %d" % [trace_gem_name(v, c, names), left], Vector2(bx0 + (ci % per_row) * (bw + 30.0), 490 + row * 135), Vector2(bw, 120), 36 if cols.size() <= 4 else 28)
+			var b := rw_button(v, "%s\nในสำรับ %d" % [Chaos.display_name(c, false), left], Vector2(bx0 + (ci % per_row) * (bw + 30.0), 490 + row * 135), Vector2(bw, 120), 34 if cols.size() <= 4 else 24)
 			b.disabled = left <= 0 or picks.size() >= int(card.picks) or not Chaos.can_pick(card, c)
 			b.pressed.connect(func(): _chaos_step.emit("pick:" + c))
 		var ok_b := rw_button(v, "ใช้การ์ด %d 🪙" % int(card.price), Vector2(560, 800), Vector2(380, 100), 40)
@@ -510,12 +505,8 @@ func open_deck(v: Control) -> void:
 	var left := {}
 	for c in v.sim.deck:
 		left[c] = int(left.get(c, 0)) + 1
-	var names := {"red": "⚔ โจมตี", "red2": "⚔ โจมตี Lv2 ⭐", "redcrit": "⚔⚡ โจมตีคริ", "redcrit2": "⚔⚡ โจมตีคริ Lv2 ⭐", "redburn": "⚔🔥 โจมตีเผาไหม้", "redburn2": "⚔🔥 โจมตีเผาไหม้ Lv2 ⭐", "orange": "🪙 เหรียญ", "blue": "🛡 โล่", "blue2": "🛡 โล่ Lv2 ⭐", "bluechain": "🛡⛓ โล่โซ่สะท้อน", "bluechain2": "🛡⛓ โล่โซ่สะท้อน Lv2 ⭐"}
 	var y := 0.0
-	var rows: Array = []
-	for rc in Chaos.COLORS:
-		if rc in ["red", "orange", "blue"] or int(v.sim.run_deck.get(rc, 0)) > 0:
-			rows.append(rc)
+	var rows: Array = Chaos.deck_kinds(v.sim, true)
 	var row_step := 210.0 if rows.size() <= 3 else clampf(640.0 / rows.size(), 110.0, 170.0)
 	var scroll := ScrollContainer.new()
 	scroll.position = Vector2(200, 290)
@@ -530,7 +521,7 @@ func open_deck(v: Control) -> void:
 		var step := minf(76.0, 1500.0 / maxf(float(total), 1.0))
 		var rem := int(left.get(c, 0))
 		var lbl := Label.new()
-		lbl.text = "%s   เหลือ %d / %d" % [trace_gem_name(v, c, names), rem, total]
+		lbl.text = "%s   เหลือ %d / %d" % [Chaos.display_name(c, true), rem, total]
 		lbl.add_theme_font_size_override("font_size", 34)
 		lbl.position = Vector2(0, y)
 		lbl.size = Vector2(1520, 50)
@@ -563,31 +554,42 @@ func _deck_breakdown_text(run_deck: Dictionary) -> String:
 	var orange := 0
 	var lv2 := 0
 	var crit := 0
+	var burn := 0
+	var chain := 0
 	var traced := 0
 	for k in run_deck:
 		var n := int(run_deck[k])
 		if n <= 0:
 			continue
-		var ks := String(k)
-		if ks.ends_with("_trace"):
+		var gp := Chaos.parse_gem(String(k))
+		if gp.is_empty():
+			continue
+		if gp.trace:
 			traced += n
-		var base := ks.trim_suffix("_trace")
-		if base.ends_with("2"):
+		if int(gp.lv) >= 2:
 			lv2 += n
-		if "crit" in base:
+		if gp.crit:
 			crit += n
-		if base.begins_with("red"):
+		if gp.burn:
+			burn += n
+		if gp.chain:
+			chain += n
+		if gp.base == "red":
 			red += n
-		elif base.begins_with("blue"):
+		elif gp.base == "blue":
 			blue += n
-		elif base.begins_with("orange"):
+		elif gp.base == "orange":
 			orange += n
 	var parts: Array[String] = ["⚔ แดง %d" % red, "🛡 น้ำเงิน %d" % blue, "🪙 ส้ม %d" % orange]
 	var mods: Array[String] = []
 	if lv2 > 0:
 		mods.append("Lv2 %d" % lv2)
 	if crit > 0:
-		mods.append("Crit %d" % crit)
+		mods.append("⚡%d" % crit)
+	if burn > 0:
+		mods.append("🔥%d" % burn)
+	if chain > 0:
+		mods.append("⛓%d" % chain)
 	if traced > 0:
 		mods.append("Trace %d" % traced)
 	if not mods.is_empty():

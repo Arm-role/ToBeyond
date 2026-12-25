@@ -1,36 +1,176 @@
 extends RefCounted
 ## Chaos cards: tarot-like consumables sold in the shop and used at once on the run deck
-## (sim.run_deck, Gem counts per colour). No class_name:
+## (sim.run_deck, Gem counts per colour). Supports universal multi-trait stacking on any Gem
+## (<base>[crit][burn][chain][2][_trace]). No class_name:
 ## const Chaos = preload("res://scripts/core/domino_chaos.gd").
 
 const MIN_DECK := 15   # destroying cannot leave fewer Gems than this
 const STOCK := 3
 const TRACE_SUFFIX := "_trace"
-const COLORS := ["red", "red2", "redcrit", "redcrit2", "redburn", "redburn2", "orange", "blue", "blue2", "bluechain", "bluechain2",
-	"red_trace", "red2_trace", "redcrit_trace", "redcrit2_trace", "redburn_trace", "redburn2_trace", "orange_trace", "blue_trace", "blue2_trace", "bluechain_trace", "bluechain2_trace"]
-const UP := {"red": "red2", "redcrit": "redcrit2", "redburn": "redburn2", "blue": "blue2", "bluechain": "bluechain2"}   # Lv2 upgrade: Gem kind -> its Lv2 kind (status like crit/burn/chain comes along)
+const BASE_COLORS := ["red", "blue", "orange"]
+const COLORS := ["red", "red2", "redcrit", "redcrit2", "redburn", "redburn2", "orange", "orange2", "blue", "blue2", "bluechain", "bluechain2",
+	"red_trace", "red2_trace", "redcrit_trace", "redcrit2_trace", "redburn_trace", "redburn2_trace", "orange_trace", "orange2_trace", "blue_trace", "blue2_trace", "bluechain_trace", "bluechain2_trace"]
 const CARDS := [
 	{"id": "to_red", "kind": "convert", "to": "red", "picks": 2, "price": 3, "icon": "🌀", "name": "Chaos เปลี่ยนเป็นแดง",
-		"text": "เลือก Gem ในสำรับ 2 ใบ เปลี่ยนเป็น ⚔ แดง"},
+		"text": "เลือก Gem ใดก็ได้ 2 ใบในสำรับ เปลี่ยนเป็น ⚔ แดง (คง Lv2 และสถานะทั้งหมด)"},
 	{"id": "to_blue", "kind": "convert", "to": "blue", "picks": 2, "price": 3, "icon": "🌀", "name": "Chaos เปลี่ยนเป็นน้ำเงิน",
-		"text": "เลือก Gem ในสำรับ 2 ใบ เปลี่ยนเป็น 🛡 น้ำเงิน"},
+		"text": "เลือก Gem ใดก็ได้ 2 ใบในสำรับ เปลี่ยนเป็น 🛡 น้ำเงิน (คง Lv2 และสถานะทั้งหมด)"},
 	{"id": "to_orange", "kind": "convert", "to": "orange", "picks": 2, "price": 3, "icon": "🌀", "name": "Chaos เปลี่ยนเป็นส้ม",
-		"text": "เลือก Gem ในสำรับ 2 ใบ เปลี่ยนเป็น 🪙 ส้ม"},
-	{"id": "mark_crit", "kind": "convert", "to": "redcrit", "only": "red", "picks": 1, "price": 4, "icon": "⚡", "name": "Chaos ลับคม",
-		"text": "เลือก Gem แดง 1 ใบในสำรับ ให้มีโอกาสคริ 1 ใน 3 (ดาเมจ ×2) ถาวร"},
-	{"id": "mark_burn", "kind": "convert", "to": "redburn", "only": "red", "picks": 1, "price": 4, "icon": "🔥", "name": "Chaos เผาไหม้",
-		"text": "เลือก Gem แดง 1 ใบในสำรับ ให้ติดไฟเผาศัตรู (+2 เผาไหม้, Lv2 +3) ดาเมจทำงานตอนจบการเดิน"},
-	{"id": "mark_chain", "kind": "convert", "to": "bluechain", "only": "blue", "picks": 1, "price": 4, "icon": "⛓", "name": "Chaos โซ่สะท้อน",
-		"text": "เลือก Gem น้ำเงิน 1 ใบในสำรับ เมื่อป๊อปจากการเดินผ่านจะกระตุ้นช่องถัดไปให้ป๊อปซ้ำ"},
+		"text": "เลือก Gem ใดก็ได้ 2 ใบในสำรับ เปลี่ยนเป็น 🪙 ส้ม (คง Lv2 และสถานะทั้งหมด)"},
+	{"id": "mark_crit", "kind": "trait", "trait": "crit", "picks": 1, "price": 4, "icon": "⚡", "name": "Chaos ลับคม",
+		"text": "เลือก Gem ใดก็ได้ 1 ใบในสำรับ ให้มีโอกาสคริ 1 ใน 3 (ดาเมจ/โล่/เหรียญ ×2) ถาวร"},
+	{"id": "mark_burn", "kind": "trait", "trait": "burn", "picks": 1, "price": 4, "icon": "🔥", "name": "Chaos เผาไหม้",
+		"text": "เลือก Gem ใดก็ได้ 1 ใบในสำรับ เมื่อป๊อปจะสะสมไฟเผาไหม้บนศัตรู (+2, Lv2 +3) ถาวร"},
+	{"id": "mark_chain", "kind": "trait", "trait": "chain", "picks": 1, "price": 4, "icon": "⛓", "name": "Chaos โซ่สะท้อน",
+		"text": "เลือก Gem ใดก็ได้ 1 ใบในสำรับ เมื่อป๊อปจากการเดินผ่านจะกระตุ้นช่องถัดไปให้ป๊อปซ้ำ"},
 	{"id": "lv2", "kind": "upgrade", "picks": 1, "price": 5, "icon": "⬆️", "name": "Chaos อัปเกรด Lv2",
-		"text": "เลือก Gem โจมตีหรือโล่ 1 ใบในสำรับ อัปเกรดเป็น Lv2 (⚔ 4→8 · 🛡 3→6) สถานะจาก Chaos อื่น เช่น คริ ติดไปด้วย"},
+		"text": "เลือก Gem ใดก็ได้ 1 ใบในสำรับ อัปเกรดเป็น Lv2 (⚔ 4→8 · 🛡 3→6 · 🪙 1→2) คงสถานะเดิมทั้งหมด"},
 	{"id": "ashes", "kind": "trace", "picks": 1, "price": 5, "icon": "🌫", "name": "Chaos ขี้เถ้า",
-		"text": "เลือก Gem ในสำรับ 1 ใบ\nGem ใบนั้นทิ้งรอย +2 ทุกครั้งที่วาง"},
+		"text": "เลือก Gem ใดก็ได้ 1 ใบในสำรับ\nGem ใบนั้นทิ้งรอย +2 ทุกครั้งที่วาง (ใช้ได้ทุกสี)"},
 	{"id": "destroy", "kind": "destroy", "picks": 2, "price": 3, "icon": "💥", "name": "Chaos ทำลาย Gem",
-		"text": "เลือก Gem ในสำรับ 2 ใบ ทิ้งออกจากสำรับถาวร (เหลือขั้นต่ำ %d ใบ)" % MIN_DECK},
+		"text": "เลือก Gem ใดก็ได้ 2 ใบในสำรับ ทิ้งออกจากสำรับถาวร (เหลือขั้นต่ำ %d ใบ)" % MIN_DECK},
 	{"id": "clone", "kind": "clone", "picks": 1, "price": 4, "icon": "🧬", "name": "Chaos ทำสำเนา Gem",
-		"text": "เลือก Gem ในสำรับ 1 ใบ เพิ่มสำเนาอีก 1 ใบ"},
+		"text": "เลือก Gem ใดก็ได้ 1 ใบในสำรับ เพิ่มสำเนาอีก 1 ใบ"},
 ]
+
+
+static func parse_gem(c: String) -> Dictionary:
+	if c.is_empty():
+		return {}
+	var s := c
+	var trace := s.ends_with(TRACE_SUFFIX)
+	if trace:
+		s = s.trim_suffix(TRACE_SUFFIX)
+	var lv := 2 if s.ends_with("2") else 1
+	if lv == 2:
+		s = s.trim_suffix("2")
+	var base := ""
+	for b in BASE_COLORS:
+		if s.begins_with(b):
+			base = b
+			s = s.substr(b.length())
+			break
+	if base.is_empty():
+		return {}
+	var crit := false
+	var burn := false
+	var chain := false
+	if s.begins_with("crit"):
+		crit = true
+		s = s.substr(4)
+	if s.begins_with("burn"):
+		burn = true
+		s = s.substr(4)
+	if s.begins_with("chain"):
+		chain = true
+		s = s.substr(5)
+	if not s.is_empty():
+		return {}
+	return {"base": base, "crit": crit, "burn": burn, "chain": chain, "lv": lv, "trace": trace}
+
+
+static func build_gem(p: Dictionary) -> String:
+	var out := String(p.get("base", ""))
+	if out.is_empty():
+		return ""
+	if bool(p.get("crit", false)):
+		out += "crit"
+	if bool(p.get("burn", false)):
+		out += "burn"
+	if bool(p.get("chain", false)):
+		out += "chain"
+	if int(p.get("lv", 1)) >= 2:
+		out += "2"
+	if bool(p.get("trace", false)):
+		out += TRACE_SUFFIX
+	return out
+
+
+static func is_valid_gem(c: String) -> bool:
+	return not parse_gem(c).is_empty()
+
+
+static func base_color(c: String) -> String:
+	var p := parse_gem(c)
+	return String(p.get("base", ""))
+
+
+static func all_colors() -> Array[String]:
+	var out: Array[String] = []
+	for b in BASE_COLORS:
+		for crit in [false, true]:
+			for burn in [false, true]:
+				for chain in [false, true]:
+					for lv in [1, 2]:
+						for trace in [false, true]:
+							out.append(build_gem({"base": b, "crit": crit, "burn": burn, "chain": chain, "lv": lv, "trace": trace}))
+	return out
+
+
+static func deck_kinds(sim, include_base: bool = false) -> Array[String]:
+	var seen := {}
+	if include_base:
+		for b in ["red", "orange", "blue"]:
+			seen[b] = true
+	for k in sim.run_deck:
+		if int(sim.run_deck[k]) > 0 and is_valid_gem(String(k)):
+			seen[String(k)] = true
+	var arr: Array[String] = []
+	for k in seen:
+		arr.append(String(k))
+	var order := {"red": 0, "orange": 1, "blue": 2}
+	arr.sort_custom(func(a: String, b: String) -> bool:
+		var pa := parse_gem(a)
+		var pb := parse_gem(b)
+		var oa: int = order.get(pa.base, 9)
+		var ob: int = order.get(pb.base, 9)
+		if oa != ob:
+			return oa < ob
+		if int(pa.lv) != int(pb.lv):
+			return int(pa.lv) < int(pb.lv)
+		var ta := (1 if pa.crit else 0) + (2 if pa.burn else 0) + (4 if pa.chain else 0) + (8 if pa.trace else 0)
+		var tb := (1 if pb.crit else 0) + (2 if pb.burn else 0) + (4 if pb.chain else 0) + (8 if pb.trace else 0)
+		return ta < tb
+	)
+	return arr
+
+
+static func trait_badges(c: String) -> String:
+	var p := parse_gem(c)
+	if p.is_empty():
+		return ""
+	var tags := ""
+	if p.lv >= 2:
+		tags += "⭐"
+	if p.crit:
+		tags += "⚡"
+	if p.burn:
+		tags += "🔥"
+	if p.chain:
+		tags += "⛓"
+	return (tags + " ") if not tags.is_empty() else ""
+
+
+static func display_name(c: String, long_name: bool = false) -> String:
+	var p := parse_gem(c)
+	if p.is_empty():
+		return c
+	var base_map := {"red": "⚔ โจมตี", "blue": "🛡 โล่", "orange": "🪙 เหรียญ"} if long_name else {"red": "⚔ แดง", "blue": "🛡 น้ำเงิน", "orange": "🪙 ส้ม"}
+	var label := String(base_map.get(p.base, p.base))
+	var tags: Array[String] = []
+	if p.crit:
+		tags.append("⚡คริ" if long_name else "⚡")
+	if p.burn:
+		tags.append("🔥เผา" if long_name else "🔥")
+	if p.chain:
+		tags.append("⛓โซ่" if long_name else "⛓")
+	if not tags.is_empty():
+		label += " " + "".join(tags)
+	if p.lv >= 2:
+		label += " Lv2 ⭐" if long_name else " ⭐"
+	if p.trace:
+		label += " · รอย +2"
+	return label
 
 
 ## Up to `count` different Chaos cards for one shop visit (uses map_rng, never the fight rng).
@@ -49,26 +189,37 @@ static func deck_total(sim) -> int:
 	return n
 
 
-## Colour a convert card makes of Gem `c`: the level stays (red2 -> blue2), a coin Gem has no level, crit is lost with the red kind.
+## Resulting Gem kind after applying a convert / trait / upgrade / trace card to Gem `c`.
+static func apply_to_gem(card: Dictionary, c: String) -> String:
+	var p := parse_gem(c)
+	if p.is_empty():
+		return c
+	match String(card.kind):
+		"convert":
+			p["base"] = String(card.to)
+			return build_gem(p)
+		"trait":
+			p[String(card.trait)] = true
+			return build_gem(p)
+		"upgrade":
+			p["lv"] = 2
+			return build_gem(p)
+		"trace":
+			p["trace"] = true
+			return build_gem(p)
+	return c
+
+
 static func convert_dest(card: Dictionary, c: String) -> String:
-	var base := c.trim_suffix(TRACE_SUFFIX)
-	var level := "2" if base.ends_with("2") and card.to != "orange" else ""
-	var trace := TRACE_SUFFIX if c != base else ""
-	return String(card.to) + level + trace
+	return apply_to_gem(card, c)
 
 
 ## Per-Gem rule of a card (the shop picker greys buttons with it, valid() checks it): a pick that changes nothing is refused.
 static func can_pick(card: Dictionary, c: String) -> bool:
-	if not (c in COLORS):
+	if not is_valid_gem(c):
 		return false
-	if card.kind == "convert":
-		if card.has("only") and c.trim_suffix(TRACE_SUFFIX).trim_suffix("2") != card.only:
-			return false
-		return convert_dest(card, c) != c
-	if card.kind == "upgrade":
-		return UP.has(c.trim_suffix(TRACE_SUFFIX))
-	if card.kind == "trace":
-		return not c.ends_with(TRACE_SUFFIX)
+	if card.kind in ["convert", "trait", "upgrade", "trace"]:
+		return apply_to_gem(card, c) != c
 	return true
 
 
@@ -78,12 +229,12 @@ static func valid(sim, card: Dictionary, picks: Array) -> bool:
 		return false
 	var used := {}
 	for c in picks:
-		if not (c in COLORS):
+		if not is_valid_gem(String(c)):
 			return false
 		used[c] = int(used.get(c, 0)) + 1
 		if used[c] > int(sim.run_deck.get(c, 0)):
 			return false
-		if not can_pick(card, c):
+		if not can_pick(card, String(c)):
 			return false
 	if card.kind == "destroy" and deck_total(sim) - picks.size() < MIN_DECK:
 		return false
@@ -97,18 +248,9 @@ static func buy(sim, card: Dictionary, picks: Array) -> bool:
 	sim.gold -= int(card.price)
 	for c in picks:
 		match String(card.kind):
-			"convert":
+			"convert", "trait", "upgrade", "trace":
 				sim.run_deck[c] = int(sim.run_deck[c]) - 1
-				var dest := convert_dest(card, c)
-				sim.run_deck[dest] = int(sim.run_deck.get(dest, 0)) + 1
-			"upgrade":
-				sim.run_deck[c] = int(sim.run_deck[c]) - 1
-				var base: String = c.trim_suffix(TRACE_SUFFIX)
-				var dest: String = UP[base] + (TRACE_SUFFIX if c != base else "")
-				sim.run_deck[dest] = int(sim.run_deck.get(dest, 0)) + 1
-			"trace":
-				sim.run_deck[c] = int(sim.run_deck[c]) - 1
-				var dest: String = c + TRACE_SUFFIX
+				var dest := apply_to_gem(card, String(c))
 				sim.run_deck[dest] = int(sim.run_deck.get(dest, 0)) + 1
 			"destroy":
 				sim.run_deck[c] = int(sim.run_deck[c]) - 1
