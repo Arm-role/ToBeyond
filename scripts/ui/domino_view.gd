@@ -22,7 +22,7 @@ var SLOTS: int:
 	get:
 		return 5 + sim.vouchers.modifier("artifact_slots")
 const MAX_STAGE := Sim.MAX_STAGE
-const ARCH_TH := {"route": "เส้นทาง", "guard": "ป้องกัน", "ember": "ถ่าน", "blaze": "เปลวไฟ"}
+const ARCH_TH := {"route": "เส้นทาง", "guard": "ป้องกัน", "ember": "ถ่าน", "blaze": "เปลวไฟ", "econ": "การค้า", "trace": "ร่องรอย", "burst": "ระเบิดพลัง"}
 const RARITY_TH := {"common": "สามัญ", "uncommon": "พบน้อย", "rare": "หายาก"}
 const N := Sim.N
 const MAX_HAND := Sim.MAX_HAND
@@ -48,7 +48,7 @@ const PREVIEW_H := 500.0
 const COL := {
 	"red": Color("#e5484d"), "redcrit": Color("#ff6a3d"),
 	"blue": Color("#2f7fd6"), "orange": Color("#f08a24"),
-	"red2": Color("#e5484d"), "redcrit2": Color("#ff6a3d"), "blue2": Color("#2f7fd6"),
+	"red2": Color("#e5484d"), "redcrit2": Color("#ff6a3d"), "redburn": Color("#f05a28"), "redburn2": Color("#f05a28"), "blue2": Color("#2f7fd6"), "bluechain": Color("#38a8e8"), "bluechain2": Color("#38a8e8"),
 }
 const MAX_WALK_TIME := 6.0
 const CARD_W := 86.0
@@ -368,7 +368,11 @@ func _gem_text(c: String) -> String:
 	var lv := 2 if c.ends_with("2") else 1
 	var star := " ⭐" if lv == 2 else ""
 	if c.begins_with("redcrit"):
-		return "⚔ %d%s\n⚡ คริ 1/3" % [Sim.RED_DMG * lv, star]
+		return "⚔ %d%s\n⚡ คริ" % [Sim.RED_DMG * lv, star]
+	if c.begins_with("redburn"):
+		return "⚔ %d%s\n🔥 เผา +%d" % [Sim.RED_DMG * lv, star, Sim.BURN_LV2 if lv == 2 else Sim.BURN_BASE]
+	if c.begins_with("bluechain"):
+		return "🛡 %d%s\n⛓ โซ่" % [Sim.BLUE_BLOCK * lv, star]
 	return ("⚔ %d%s" % [Sim.RED_DMG * lv, star]) if c.begins_with("red") else ("🛡 %d%s" % [Sim.BLUE_BLOCK * lv, star])
 
 
@@ -378,6 +382,14 @@ func _gem_tex(c: String) -> Texture2D:
 		return _tex("res://assets/flat-vector/gem-" + c + ".svg")
 	if c in ["orange", "redcrit", "red2", "redcrit2", "blue2"]:
 		return _tex("res://assets/flat-vector-derived/gems/gem-" + c + ".svg")
+	if c == "redburn":
+		return _tex("res://assets/flat-vector-derived/gems/gem-redcrit.svg")
+	if c == "redburn2":
+		return _tex("res://assets/flat-vector-derived/gems/gem-redcrit2.svg")
+	if c == "bluechain":
+		return _tex("res://assets/flat-vector/gem-blue.svg")
+	if c == "bluechain2":
+		return _tex("res://assets/flat-vector-derived/gems/gem-blue2.svg")
 	return null
 
 
@@ -435,6 +447,10 @@ func _hand_text(c: String) -> String:
 	var star := "⭐" if lv == 2 else ""
 	if c.begins_with("redcrit"):
 		return "⚔ %d%s ⚡" % [Sim.RED_DMG * lv, star]
+	if c.begins_with("redburn"):
+		return "⚔ %d%s 🔥" % [Sim.RED_DMG * lv, star]
+	if c.begins_with("bluechain"):
+		return "🛡 %d%s ⛓" % [Sim.BLUE_BLOCK * lv, star]
 	if c.begins_with("red"):
 		return "⚔ %d%s" % [Sim.RED_DMG * lv, star]
 	return ("🛡 %d%s" % [Sim.BLUE_BLOCK * lv, star]) if c.begins_with("blue") else ""
@@ -533,8 +549,8 @@ func _win() -> void:
 	if stage >= MAX_STAGE:
 		over = true
 		msg.text = "ผ่านครบ %d ด่าน! 🎉" % MAX_STAGE
-		_restart_button()
 		_refresh()
+		flow.run_end(self, true)
 		return
 	msg.text = ""
 	await _summary(hp_left, bonus, coins, gold_before)
@@ -553,7 +569,7 @@ func _lose() -> void:
 	over = true
 	sfx.play("lose")
 	msg.text = "แพ้ที่ด่าน %d · แตะเพื่อเริ่มใหม่" % stage
-	_restart_button()
+	flow.run_end(self, false)
 
 
 func _restart_button() -> void:

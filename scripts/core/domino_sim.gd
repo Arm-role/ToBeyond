@@ -15,13 +15,17 @@ const CRIT_CHANCE := 1.0 / 3.0   # "redcrit": an attack Gem marked by a Chaos ca
 const CRIT_MULT := 2.0
 const Chaos := preload("res://scripts/core/domino_chaos.gd")
 const UPGRADED_TRACE_POWER := 2
-const ATTACK := ["red", "redcrit", "red2", "redcrit2"]   # "...2" = level 2 (Chaos upgrade): attack and shield x2, same status as the Lv1 kind
+const ATTACK := ["red", "redcrit", "redburn", "red2", "redcrit2", "redburn2"]   # "...2" = level 2 (Chaos upgrade)
+const SHIELD := ["blue", "bluechain", "blue2", "bluechain2"]
+const BURN_BASE := 2
+const BURN_LV2 := 3
 const DECK_COUNTS := {"red": 20, "orange": 10, "blue": 15}   # attack 20, coin 10, shield 15
 const DISCARDS_PER_TURN := 3
 const MAX_DISCARDS := 5   # shop upgrades raise the discards per turn up to this
 const BASE_ENEMY_HP := 18
 const BASE_STRIKE := 8.0
-const WIN_HEAL := 1.0   # full heal when the next fight starts
+const WIN_HEAL := 0.40       # 40% max HP heal between stages within a region (HP attrition)
+const REGION_HEAL := 1.0     # full heal when entering a new region after a boss
 
 # Loop ceilings. The first one hit emits `capped` and stops that branch.
 const MAX_TILE_POPS := 3      # pops per tile per walk
@@ -75,6 +79,7 @@ var discard_per_turn: int = DISCARDS_PER_TURN
 var discard_ups: int = 0
 var stage: int = 1
 var enemy_hp: int = 0
+var enemy_burn: int = 0
 var enemy_max: int = BASE_ENEMY_HP
 var strike_dmg: float = BASE_STRIKE
 var flags: Array[int] = [3]
@@ -82,6 +87,13 @@ var flags: Array[int] = [3]
 var board: Dictionary = {}
 var slots: Array = []            # owned DominoArtifact, left to right
 var walk_no: int = 0
+var run_walks: int = 0
+var run_damage_dealt: int = 0
+var run_max_walk_dmg: int = 0
+var run_max_pops: int = 0
+var run_gold_earned: int = 0
+var run_stages_cleared: int = 0
+var _walk_dmg: int = 0
 var rng := RandomNumberGenerator.new()
 var events: Array = []           # events of the last run_walk()
 var fight_events: Array = []     # events of the last start_fight()
@@ -136,8 +148,9 @@ func start_fight(s: int, forced_boss: Resource = null, fight_kind: String = "") 
 	enemy_max = st.hp
 	strike_dmg = st.dmg
 	enemy_hp = enemy_max
+	enemy_burn = 0
 	if s > 1:
-		hp = minf(max_hp, hp + max_hp * WIN_HEAL)
+		hp = minf(max_hp, hp + heal_amount_for_stage(s))
 	board.clear()
 	_prev_tiles = {}
 	_next_prev = {}
@@ -281,7 +294,40 @@ func plan(s: int) -> Dictionary:
 func claim_win() -> int:
 	var c := WIN_COINS + hp_bonus()
 	gold += c
+	run_gold_earned += c
+	run_stages_cleared += 1
 	return c
+
+
+## Heal ratio applied when entering stage `s`: full heal at the start of a new region, partial within a region.
+static func heal_ratio_for_stage(s: int) -> float:
+	if s <= 1:
+		return 0.0
+	return REGION_HEAL if ((s - 1) % REGION_SIZE == 0) else WIN_HEAL
+
+
+func heal_amount_for_stage(s: int) -> float:
+	return max_hp * heal_ratio_for_stage(s)
+
+
+func run_summary() -> Dictionary:
+	return {
+		"stage": stage,
+		"max_stage": MAX_STAGE,
+		"stages_cleared": run_stages_cleared,
+		"walks": run_walks,
+		"damage_dealt": run_damage_dealt,
+		"max_walk_dmg": run_max_walk_dmg,
+		"max_pops": run_max_pops,
+		"gold_earned": run_gold_earned,
+		"gold": gold,
+		"hp": hp,
+		"max_hp": max_hp,
+		"slots_count": slots.size(),
+		"vouchers_count": vouchers.owned.size(),
+		"deck_total": Chaos.deck_total(self),
+		"run_deck": run_deck.duplicate(),
+	}
 
 
 func place(tile: int, color: String) -> bool:
@@ -389,6 +435,10 @@ func run_walk() -> Array:
 		_trace_power[t] = power
 	events = []
 	walk_no += 1
+	run_walks += 1
+	_walk_dmg = 0
+	if _boss_is("reverse"):
+		_route.reverse()
 	_fire(_emit("ignite", {"walk": walk_no, "block": _block}))
 	var idx := 0
 	var dir := 1
@@ -429,9 +479,13 @@ func run_walk() -> Array:
 			_emit("bounce")
 			continue   # enter the same tile again, going the other way
 		break
+	if not _stopped and enemy_burn > 0:
+		_tick_burn("burn")
 	var wend := _emit("walk_end", {"kept_tiles": []})
 	_fire(wend)
 	wend["kept_tiles"] = _finalize()
+	run_max_walk_dmg = maxi(run_max_walk_dmg, _walk_dmg)
+	run_max_pops = maxi(run_max_pops, _pops)
 	return events
 
 
@@ -486,6 +540,21 @@ func _emit(k: String, payload: Dictionary = {}, src: String = "base") -> Diction
 	return ev
 
 
+func _tick_burn(src: String = "burn") -> void:
+	if _stopped or enemy_burn <= 0:
+		return
+	var dmg := enemy_burn
+	enemy_burn = maxi(0, enemy_burn - 1)
+	_hit("enemy", float(dmg), src, "burn")
+
+
+func _crit_chance() -> float:
+	var bonus := 0.0
+	for a in slots:
+		bonus += float(a.crit_bonus)
+	return clampf(CRIT_CHANCE + bonus, 0.0, 0.95)
+
+
 func _cap(what: String) -> void:
 	_emit("capped", {"what": what})
 
@@ -498,6 +567,8 @@ func _hit(target: String, amount: float, src: String, via: String) -> void:
 	if target == "enemy":
 		var a := roundi(amount)
 		enemy_hp -= a
+		_walk_dmg += a
+		run_damage_dealt += a
 		amt = float(a)
 		after = float(enemy_hp)
 	else:
@@ -528,10 +599,13 @@ func _do_pop(tile: int, cause: String) -> void:
 	var coin := color == "orange"   # coin Gem: pays coins, no attack or shield
 	var lv := 2 if color.ends_with("2") else 1
 	var base: int = 0 if coin else ((RED_DMG * lv + roundi(stats.get("red_bonus", 0.0))) if red else BLUE_BLOCK * lv)
+	var frozen_tile := _boss_is("frostbite") and tile == int(_boss_arg("tile", 0))
 	if red:
 		_red_pops += 1
 		if _boss_is("bulwark") and _red_pops <= int(_boss_arg("pops", 2)):
 			base = 0   # the boss's armour eats the first red pops of the walk
+	if frozen_tile:
+		base = 0
 	var src := "base" if cause == "pass" else cause
 	var ev := _emit("pop", {"tile": tile, "color": g.color, "nth": _pops, "tile_pops": tp + 1,
 		"cause": cause, "kept": g.kept, "temp": g.temp, "base": base}, src)
@@ -543,8 +617,11 @@ func _do_pop(tile: int, cause: String) -> void:
 	var trace_bonus := int(_prev_trace_power.get(tile, 0)) if trace_enabled(g.color) and gem_color(_prev_tiles.get(tile, "")) == kind_now else 0
 	if not (base == 0 and red):
 		boost += trace_bonus
-	if coin:
+	if frozen_tile:
+		ev["nullified"] = true
+	elif coin:
 		gold += COIN_GEM + boost
+		run_gold_earned += COIN_GEM + boost
 		_emit("gold", {"amount": COIN_GEM + boost, "total": gold}, "base")
 		base = 0
 	elif base == 0 and red:
@@ -552,14 +629,21 @@ func _do_pop(tile: int, cause: String) -> void:
 	elif red or ev.get("convert", "") == "damage":
 		base += boost
 		var dmg := float(base)
-		if color.begins_with("redcrit") and rng.randf() < CRIT_CHANCE:
+		if color.begins_with("redcrit") and rng.randf() < _crit_chance():
 			dmg *= CRIT_MULT
 			ev["crit"] = true
 		ev["damage"] = dmg
 		_hit("enemy", dmg, "base", "pop")
+		if not _stopped and color.begins_with("redburn"):
+			enemy_burn += BURN_LV2 if lv == 2 else BURN_BASE
+			ev["burn"] = enemy_burn
 	else:
 		_shield(base + boost, "base")
 	_fire(ev)
+	if not _stopped and not frozen_tile and cause == "pass" and color.begins_with("bluechain"):
+		var nt: int = _route_next(tile, _dir)
+		if nt >= 0 and nt < N and board.has(nt):
+			_do_pop(nt, "bluechain")
 
 
 func _do_strike(tile: int) -> void:
@@ -579,9 +663,20 @@ func _do_strike(tile: int) -> void:
 		_hit("enemy", ev.dealt, "base", "reflect")
 	else:
 		var d: float = maxf(0.0, float(ev.dmg) - _block)
+		if d > 0.0 and _boss_is("taxman"):
+			var tax := int(_boss_arg("tax", 2))
+			if gold >= tax:
+				gold -= tax
+				_emit("gold", {"amount": -tax, "total": gold}, "enemy")
+			else:
+				d += float(_boss_arg("penalty", 3))
 		ev["dealt"] = d
 		if d > 0.0:
 			_hit("hero", d, "base", "strike")
+			if not _stopped and _boss_is("vampire"):
+				var vamp := roundi(d * float(_boss_arg("mult", 1.0)))
+				enemy_hp = mini(enemy_max, enemy_hp + vamp)
+				_emit("enemy_heal", {"amount": vamp, "hp_after": enemy_hp}, "enemy")
 	if _stopped:
 		return
 	# Shield is a status: what the strike did not absorb carries over (also into the next turn).
@@ -651,7 +746,11 @@ func _color_at(tile: int) -> String:
 ## Artifact conditions on "red" match attack Gems only.
 func _is_color(c: String, want) -> bool:
 	var base := c.trim_suffix(Chaos.TRACE_SUFFIX)
-	return base in ATTACK if want == "red" else base.trim_suffix("2") == want
+	if want == "red":
+		return base in ATTACK
+	if want == "blue":
+		return base in SHIELD
+	return base.trim_suffix("2") == want
 
 
 func _check(key: String, want, ev: Dictionary) -> bool:
@@ -697,6 +796,12 @@ func _check(key: String, want, ev: Dictionary) -> bool:
 			return _is_color(ev.get("tile_color", ""), want)
 		"blocked_full":
 			return (float(ev.get("block", 0)) >= float(ev.get("dmg", 0)) and ev.get("redirect", "") == "") == want
+		"enemy_below_half":
+			return (enemy_hp * 2 <= enemy_max) == want
+		"repop_cause":
+			return (ev.get("cause", "pass") != "pass") == want
+		"has_neighbor":
+			return (board.has(tile - 1) or board.has(tile + 1)) == want
 	return false
 
 
@@ -737,6 +842,10 @@ func _apply(r: Resource, ev: Dictionary, src: String) -> void:
 					if keep_t < 0 or t < keep_t:
 						keep_t = t
 					continue
+				if a.get("rightmost", false):
+					if keep_t < 0 or t > keep_t:
+						keep_t = t
+					continue
 				g.life = int(a.get("walks", 1))
 			if keep_t >= 0:
 				board[keep_t].life = int(a.get("walks", 1))
@@ -760,13 +869,25 @@ func _apply(r: Resource, ev: Dictionary, src: String) -> void:
 					flags[0] = _route[ni]
 					_emit("flag_move", {"from": from, "to": flags[0]}, src)
 		"set_route":
-			# start: "after_flag" begins on the tile after the flag and wraps, so the flag is struck last
-			if a.get("start", "") == "after_flag":
+			var mode := String(a.get("start", ""))
+			if mode == "after_flag":
 				var f: int = flags[0]
 				var route: Array[int] = []
 				for t in range(f + 1, N):
 					route.append(t)
 				for t in range(0, f + 1):
+					route.append(t)
+				_route = route
+			elif mode == "reverse":
+				var route: Array[int] = []
+				for t in range(N - 1, -1, -1):
+					route.append(t)
+				_route = route
+			elif mode == "odd_even":
+				var route: Array[int] = []
+				for t in range(0, N, 2):
+					route.append(t)
+				for t in range(1, N, 2):
 					route.append(t)
 				_route = route
 		"gold":
@@ -775,11 +896,26 @@ func _apply(r: Resource, ev: Dictionary, src: String) -> void:
 				amt = mini(int(a.get("max", 999)), gold / maxi(int(a.get("per", 1)), 1)) * amt
 			if amt > 0:
 				gold += amt
+				run_gold_earned += amt
 				_emit("gold", {"amount": amt, "total": gold}, src)
 		"convert":
 			ev["convert"] = String(a.get("to", "damage"))
 		"boost":
-			ev["boost"] = float(ev.get("boost", 0.0)) + _amt(a.get("amount", 0), ev)
+			var b_amt := _amt(a.get("amount", 0), ev)
+			if a.has("gold_per"):
+				b_amt = float(mini(int(a.get("max", 999)), gold / maxi(1, int(a.get("gold_per", 5))))) * maxf(1.0, b_amt)
+			ev["boost"] = float(ev.get("boost", 0.0)) + b_amt
+		"burn":
+			var b_add := roundi(_amt(a.get("amount", 1), ev))
+			if b_add > 0:
+				enemy_burn += b_add
+				_emit("burn", {"amount": b_add, "total": enemy_burn}, src)
+		"trigger_burn":
+			if enemy_burn > 0:
+				_tick_burn(src)
+		"shield_burst":
+			if _block > 0:
+				_hit("enemy", float(_block) * float(a.get("mult", 1.0)), src, src)
 		"add_stat":
 			var s: String = a.get("stat", "")
 			stats[s] = minf(float(a.get("max", 999999)), float(stats.get(s, 0.0)) + float(a.get("amount", 0)))

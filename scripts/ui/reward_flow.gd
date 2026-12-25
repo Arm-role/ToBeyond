@@ -191,18 +191,20 @@ func summary(v: Control, hp_left: float, bonus: int, coins: int, gold_before: in
 	v.reward_ui.z_index = 100
 	v.add_child(v.reward_ui)
 	rw_clear(v, "สรุปด่าน %d" % v.stage)
+	var next_s: int = v.stage + 1
+	var heal_ratio: float = v.sim.heal_ratio_for_stage(next_s)
+	var heal_amt := roundi(v.sim.heal_amount_for_stage(next_s))
+	var heal_line := "✨ เข้าภูมิภาคใหม่: ฟื้นเลือดเต็ม!" if heal_ratio >= 1.0 else "💚 ฟื้นเลือดก่อนด่าน %d: +%d (%d%%)" % [next_s, heal_amt, roundi(heal_ratio * 100.0)]
 	var l := Label.new()
 	l.text = "❤ เลือดเหลือ  %d / %d
+%s
 
-🪙 รางวัลชนะ  +%d
-   (โบนัสเลือด +%d)
-
-🪙 เหรียญก่อนหน้า  %d
-🪙 รวมทั้งหมด  %d" % [
-		roundi(hp_left), roundi(v.sim.max_hp), coins, bonus, gold_before, v.sim.gold]
-	l.add_theme_font_size_override("font_size", 46)
-	l.position = Vector2(0, 220)
-	l.size = Vector2(1920, 560)
+🪙 รางวัลชนะ  +%d  (โบนัสเลือด +%d)
+🪙 เหรียญก่อนหน้า  %d  →  รวมทั้งหมด  %d" % [
+		roundi(hp_left), roundi(v.sim.max_hp), heal_line, coins, bonus, gold_before, v.sim.gold]
+	l.add_theme_font_size_override("font_size", 44)
+	l.position = Vector2(0, 210)
+	l.size = Vector2(1920, 580)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.reward_ui.add_child(l)
 	var go := rw_button(v, "ไปร้านค้า ▶", Vector2(810, 860), Vector2(300, 100), 40)
@@ -374,7 +376,7 @@ func trace_gem_name(v: Control, c: String, names: Dictionary) -> String:
 
 func chaos_pick(v: Control, card: Dictionary) -> Array:
 	var picks: Array = []
-	var names := {"red": "⚔ แดง", "red2": "⚔ แดง ⭐", "redcrit": "⚔⚡ แดงคริ", "redcrit2": "⚔⚡ แดงคริ ⭐", "orange": "🪙 ส้ม", "blue": "🛡 น้ำเงิน", "blue2": "🛡 น้ำเงิน ⭐"}
+	var names := {"red": "⚔ แดง", "red2": "⚔ แดง ⭐", "redcrit": "⚔⚡ แดงคริ", "redcrit2": "⚔⚡ แดงคริ ⭐", "redburn": "⚔🔥 แดงเผา", "redburn2": "⚔🔥 แดงเผา ⭐", "orange": "🪙 ส้ม", "blue": "🛡 น้ำเงิน", "blue2": "🛡 น้ำเงิน ⭐", "bluechain": "🛡⛓ น้ำเงินโซ่", "bluechain2": "🛡⛓ น้ำเงินโซ่ ⭐"}
 	var result: Array = []
 	while true:
 		rw_clear(v, "%s %s" % [card.icon, card.name])
@@ -508,7 +510,7 @@ func open_deck(v: Control) -> void:
 	var left := {}
 	for c in v.sim.deck:
 		left[c] = int(left.get(c, 0)) + 1
-	var names := {"red": "⚔ โจมตี", "red2": "⚔ โจมตี Lv2 ⭐", "redcrit": "⚔⚡ โจมตีคริ", "redcrit2": "⚔⚡ โจมตีคริ Lv2 ⭐", "orange": "🪙 เหรียญ", "blue": "🛡 โล่", "blue2": "🛡 โล่ Lv2 ⭐"}
+	var names := {"red": "⚔ โจมตี", "red2": "⚔ โจมตี Lv2 ⭐", "redcrit": "⚔⚡ โจมตีคริ", "redcrit2": "⚔⚡ โจมตีคริ Lv2 ⭐", "redburn": "⚔🔥 โจมตีเผาไหม้", "redburn2": "⚔🔥 โจมตีเผาไหม้ Lv2 ⭐", "orange": "🪙 เหรียญ", "blue": "🛡 โล่", "blue2": "🛡 โล่ Lv2 ⭐", "bluechain": "🛡⛓ โล่โซ่สะท้อน", "bluechain2": "🛡⛓ โล่โซ่สะท้อน Lv2 ⭐"}
 	var y := 0.0
 	var rows: Array = []
 	for rc in Chaos.COLORS:
@@ -553,3 +555,172 @@ func open_deck(v: Control) -> void:
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.deck_ui.add_child(hint)
 	v.deck_ui.visible = true
+
+
+func _deck_breakdown_text(run_deck: Dictionary) -> String:
+	var red := 0
+	var blue := 0
+	var orange := 0
+	var lv2 := 0
+	var crit := 0
+	var traced := 0
+	for k in run_deck:
+		var n := int(run_deck[k])
+		if n <= 0:
+			continue
+		var ks := String(k)
+		if ks.ends_with("_trace"):
+			traced += n
+		var base := ks.trim_suffix("_trace")
+		if base.ends_with("2"):
+			lv2 += n
+		if "crit" in base:
+			crit += n
+		if base.begins_with("red"):
+			red += n
+		elif base.begins_with("blue"):
+			blue += n
+		elif base.begins_with("orange"):
+			orange += n
+	var parts: Array[String] = ["⚔ แดง %d" % red, "🛡 น้ำเงิน %d" % blue, "🪙 ส้ม %d" % orange]
+	var mods: Array[String] = []
+	if lv2 > 0:
+		mods.append("Lv2 %d" % lv2)
+	if crit > 0:
+		mods.append("Crit %d" % crit)
+	if traced > 0:
+		mods.append("Trace %d" % traced)
+	if not mods.is_empty():
+		parts.append("(%s)" % " · ".join(mods))
+	return "  ·  ".join(parts)
+
+
+func _summary_box(parent: Control, rect: Rect2, fill: Color, rim: Color, radius: int = 18) -> Panel:
+	var p := Panel.new()
+	p.position = rect.position
+	p.size = rect.size
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = fill
+	sb.border_color = rim
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(radius)
+	p.add_theme_stylebox_override("panel", sb)
+	parent.add_child(p)
+	return p
+
+
+func run_end(v: Control, won: bool) -> void:
+	if v.reward_ui != null and is_instance_valid(v.reward_ui):
+		v.reward_ui.queue_free()
+	v.reward_ui = Control.new()
+	v.reward_ui.name = "RunSummary"
+	v.reward_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	v.reward_ui.z_index = 120
+	v.add_child(v.reward_ui)
+	var st: Dictionary = v.sim.run_summary()
+	var rim := Color("#f2d293") if won else Color("#d46a6a")
+	var title := "🏆 พิชิต ToBeyond! ผ่านครบ %d ด่าน" % int(st.max_stage) if won else "💀 พ่ายแพ้ที่ด่าน %d" % int(st.stage)
+	rw_clear(v, title)
+	var card := _summary_box(v.reward_ui, Rect2(220, 155, 1480, 725), Color("#19182c", 0.96), rim, 22)
+	var sub := Label.new()
+	var region_idx := clampi(floori(float(int(st.stage) - 1) / float(v.sim.REGION_SIZE)), 0, 2)
+	var region_names := ["ป่าคริสตัล (Forest)", "ทุ่งน้ำแข็ง (Icefield)", "ดินแดนเถ้าถ่าน (Ashland)"]
+	var boss_note := (" · บอส: %s" % v.sim.boss.name_th) if (not won and v.sim.boss != null) else ""
+	sub.text = "%s%s  |  ❤ เลือดสุดท้าย %d / %d  |  🪙 เหรียญคงเหลือ %d" % [
+		region_names[region_idx], boss_note, maxi(0, roundi(float(st.hp))), roundi(float(st.max_hp)), int(st.gold)]
+	sub.add_theme_font_size_override("font_size", 30)
+	sub.add_theme_color_override("font_color", rim)
+	sub.position = Vector2(40, 22)
+	sub.size = Vector2(1400, 48)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	card.add_child(sub)
+
+	# 2x3 KPI stats grid
+	var kpis := [
+		["ด่านที่ผ่าน", "%d / %d" % [int(st.stages_cleared), int(st.max_stage)]],
+		["เทิร์นทั้งหมด", "%d รอบ" % int(st.walks)],
+		["ดาเมจรวม", "%d" % int(st.damage_dealt)],
+		["ดาเมจสูงสุด / รอบ", "%d" % int(st.max_walk_dmg)],
+		["คอมโบป๊อปสูงสุด", "%d ครั้ง" % int(st.max_pops)],
+		["เหรียญที่หาได้รวม", "%d 🪙" % int(st.gold_earned)],
+	]
+	for idx in kpis.size():
+		var col := idx % 3
+		var row := idx / 3
+		var box := _summary_box(card, Rect2(48 + col * 468, 92 + row * 126, 444, 106), Color("#24233e"), Color("#4b4970"), 14)
+		var kl := Label.new()
+		kl.text = kpis[idx][0]
+		kl.add_theme_font_size_override("font_size", 24)
+		kl.add_theme_color_override("font_color", Color("#b5c1c1"))
+		kl.position = Vector2(20, 12)
+		kl.size = Vector2(404, 34)
+		box.add_child(kl)
+		var kv := Label.new()
+		kv.text = kpis[idx][1]
+		kv.add_theme_font_size_override("font_size", 38)
+		kv.add_theme_color_override("font_color", Color("#f7e8c4"))
+		kv.position = Vector2(20, 48)
+		kv.size = Vector2(404, 48)
+		box.add_child(kv)
+
+	# Artifact build strip
+	var build_box := _summary_box(card, Rect2(48, 362, 1384, 188), Color("#201f36"), Color("#4b4970"), 14)
+	var bt := Label.new()
+	bt.text = "บิลด์ Artifact (%d ช่อง)  ·  Voucher %d ใบ" % [int(st.slots_count), int(st.vouchers_count)]
+	bt.add_theme_font_size_override("font_size", 26)
+	bt.add_theme_color_override("font_color", Color("#f2d293"))
+	bt.position = Vector2(24, 14)
+	bt.size = Vector2(1336, 38)
+	build_box.add_child(bt)
+	if v.sim.slots.is_empty():
+		var empty_l := Label.new()
+		empty_l.text = "ไม่มี Artifact ในรันนี้"
+		empty_l.add_theme_font_size_override("font_size", 28)
+		empty_l.add_theme_color_override("font_color", Color("#8f9aa3"))
+		empty_l.position = Vector2(24, 78)
+		empty_l.size = Vector2(1336, 48)
+		build_box.add_child(empty_l)
+	else:
+		var count: int = v.sim.slots.size()
+		var cell_w := mini(186, int(1336 / maxi(1, count)) - 10)
+		for i in count:
+			var art: Resource = v.sim.slots[i]
+			var pill := _summary_box(build_box, Rect2(24 + i * (cell_w + 10), 62, cell_w, 106), Color("#2c2a4a"), Color("#6d6a99"), 12)
+			var icon_tex: Texture2D = v.tray.artifact_icon(v, art.id)
+			if icon_tex != null:
+				var tr := TextureRect.new()
+				tr.texture = icon_tex
+				tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				tr.position = Vector2(cell_w * 0.5 - 22, 10)
+				tr.size = Vector2(44, 44)
+				pill.add_child(tr)
+			var an := Label.new()
+			an.text = art.name_th
+			an.add_theme_font_size_override("font_size", 20)
+			an.add_theme_color_override("font_color", Color("#f7e8c4"))
+			an.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			an.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			an.position = Vector2(6, 56 if icon_tex != null else 30)
+			an.size = Vector2(cell_w - 12, 46)
+			pill.add_child(an)
+
+	# Final deck summary
+	var deck_box := _summary_box(card, Rect2(48, 572, 1384, 122), Color("#201f36"), Color("#4b4970"), 14)
+	var dt := Label.new()
+	dt.text = "เด็คสุดท้าย (%d ใบ)" % int(st.deck_total)
+	dt.add_theme_font_size_override("font_size", 26)
+	dt.add_theme_color_override("font_color", Color("#f2d293"))
+	dt.position = Vector2(24, 14)
+	dt.size = Vector2(1336, 36)
+	deck_box.add_child(dt)
+	var dv := Label.new()
+	dv.text = _deck_breakdown_text(st.run_deck)
+	dv.add_theme_font_size_override("font_size", 30)
+	dv.add_theme_color_override("font_color", Color("#f7e8c4"))
+	dv.position = Vector2(24, 58)
+	dv.size = Vector2(1336, 48)
+	deck_box.add_child(dv)
+
+	var restart := rw_button(v, "เริ่มรันใหม่", Vector2(780, 912), Vector2(360, 96), 40)
+	restart.pressed.connect(func(): v.get_tree().reload_current_scene())
