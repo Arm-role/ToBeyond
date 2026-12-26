@@ -5,6 +5,7 @@ extends RefCounted
 const Catalog := preload("res://scripts/core/domino_catalog.gd")
 const Shop := preload("res://scripts/core/domino_shop.gd")
 const Chaos := preload("res://scripts/core/domino_chaos.gd")
+const Martial := preload("res://scripts/core/domino_martial.gd")
 const Voucher := preload("res://scripts/core/domino_voucher.gd")
 const ArenaLayout := preload("res://scripts/ui/arena_layout.gd")
 
@@ -299,6 +300,7 @@ func shop(v: Control) -> void:
 		stock.push_front(golden)
 		stock.resize(Shop.STOCK)
 	var chaos_stock: Array = Chaos.stock(v.sim)
+	var martial_stock: Array = Martial.stock(v.sim)
 	var rerolls := 0
 	var artifact_qa: bool = OS.has_feature("web") and bool(JavaScriptBridge.eval("new URLSearchParams(location.search).get('voucherqa') === 'artifact' && new URLSearchParams(location.search).get('shop') === '1'", true))
 	if artifact_qa:
@@ -311,7 +313,7 @@ func shop(v: Control) -> void:
 		v.v_hp = v.sim.hp
 		v.v_max_hp = v.sim.max_hp
 		v._refresh()
-		screen.render(stock, chaos_stock, rerolls)
+		screen.render(stock, chaos_stock, rerolls, martial_stock)
 		if not pending.is_empty():
 			screen.trade(pending)
 			pending = {}
@@ -354,12 +356,22 @@ func shop(v: Control) -> void:
 						v.sim.vouchers.offer_id = "artifact_2"
 					pending = action
 					pending["target"] = ArenaLayout.DECK_RECT.get_center()
+			"martial_buy":
+				var mid := String(action.get("id", ""))
+				if i >= 0 and i < martial_stock.size() and martial_stock[i] != null and Martial.buy(v.sim, mid):
+					martial_stock[i] = null
+					pending = action
+					pending["target"] = Vector2(260.0, 130.0)
+			"martial_sell":
+				if Martial.sell(v.sim, i) > 0:
+					pending = action
 			"reroll":
 				var cost: int = v.sim.vouchers.effective_price(Shop.reroll_cost(rerolls))
 				if v.sim.gold >= cost:
 					v.sim.gold -= cost
 					rerolls += 1
 					stock.assign(Shop.stock(v.sim))
+					martial_stock.assign(Martial.stock(v.sim))
 		if not pending.is_empty():
 			v.sfx.play("place", 1.3, -8.0)
 	screen.queue_free()

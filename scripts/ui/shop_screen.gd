@@ -3,6 +3,7 @@ extends Control
 signal chosen(action: Dictionary)
 const Shop := preload("res://scripts/core/domino_shop.gd")
 const Chaos := preload("res://scripts/core/domino_chaos.gd")
+const Martial := preload("res://scripts/core/domino_martial.gd")
 const Sim := preload("res://scripts/core/domino_sim.gd")
 const Voucher := preload("res://scripts/core/domino_voucher.gd")
 const Merchant := preload("res://scripts/ui/merchant_rig.gd")
@@ -102,7 +103,7 @@ func _button(parent: Control, value: String, r: Rect2, fs: int = 26, primary: bo
 
 
 func _rarity(info: Dictionary) -> Color:
-	return Color({"common": "#8aa0b8", "uncommon": "#6fd08c", "rare": "#ffcf5a", "chaos": "#bd9be8", "util": "#e3bc77"}.get(info.get("rarity", info.get("kind", "common")), "#8aa0b8"))
+	return Color({"common": "#8aa0b8", "uncommon": "#6fd08c", "rare": "#ffcf5a", "chaos": "#bd9be8", "util": "#e3bc77", "martial": "#f0c659"}.get(info.get("rarity", info.get("kind", "common")), "#8aa0b8"))
 
 
 func _rarity_chip_color(rar: String) -> Color:
@@ -219,9 +220,9 @@ func _card(data: Dictionary, r: Rect2) -> Button:
 	var title_fs := 11 if raw_title.length() > 12 else 13
 	var title := _text(b, raw_title, Rect2(6, 65, w - 12, 46), title_fs, Color("#f8f4ec"))
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var chip_lbl := "CHAOS" if data.kind == "chaos" else "VOUCHER"
+	var chip_lbl := String(data.get("chip", "CHAOS" if data.kind == "chaos" else "VOUCHER"))
 	var chip := _text(b, chip_lbl, Rect2(8, h - 26.0, w - 16.0, 18), 10, Color.WHITE)
-	var chip_bg := Color("#6a45a8") if data.kind == "chaos" else Color("#9e752a")
+	var chip_bg := Color("#6a45a8") if data.kind == "chaos" else (Color("#b57b1f") if data.kind == "martial" else Color("#9e752a"))
 	chip.add_theme_stylebox_override("normal", _style(chip_bg, Color(0, 0, 0, 0), 0, 5))
 	if not data.ok:
 		b.modulate = Color(1, 1, 1, 0.68)
@@ -261,7 +262,43 @@ func _render_owned_tray(slots: int) -> void:
 			_joker_card(d, _art(d, "sell", i, Shop.sell_value(d), true), r, "%d · %s" % [i + 1, game.ARCH_TH.get(d.archetype, "")], _rarity_chip_color(rar))
 
 
-func render(stock: Array, chaos: Array, rerolls: int) -> void:
+func _render_martial_tray() -> void:
+	var x0 := 32.0
+	var y0 := 92.0
+	var w := 156.0
+	var h := 78.0
+	var gap := 8.0
+	for i in Martial.MAX_SLOTS:
+		var r := Rect2(x0 + float(i) * (w + gap), y0, w, h)
+		var entry = game.sim.martial_slots[i]
+		if entry == null:
+			var p := _panel(self, r, Color(0.08, 0.10, 0.17, 0.58), Color(0.55, 0.62, 0.78, 0.28), 10, 2)
+			_text(p, "🥋 ช่องว่าง %d" % (i + 1), Rect2(Vector2.ZERO, r.size), 15, Color(1, 1, 1, 0.35))
+		else:
+			var card := Martial.by_id(String(entry.get("id", "")))
+			var lv := int(entry.get("level", 1))
+			var sell_val := Martial.sell_value(entry)
+			var b := Button.new()
+			b.position = r.position
+			b.size = r.size
+			b.name = "OwnedMartial%d" % i
+			for st in ["normal", "hover", "pressed", "disabled"]:
+				var bg := Color("#281f45").lightened(0.12 if st == "hover" else (0.20 if st == "pressed" else 0.0))
+				b.add_theme_stylebox_override(st, _style(bg, Color("#f0c659"), 3, 10))
+			add_child(b)
+			_text(b, "%s %s  Lv.%d" % [String(card.get("icon", "🥋")), String(card.get("name", "")), lv], Rect2(6, 4, w - 12, 26), 14, Color("#fff4db"))
+			_text(b, Martial.pattern_icons(card.get("pattern", [])), Rect2(6, 30, w - 12, 24), 17, Color.WHITE)
+			_text(b, "แตะเพื่อดู/ขาย +%d ◆" % sell_val, Rect2(6, 54, w - 12, 18), 11, Color("#ffd966"))
+			var mdata := {
+				"kind": "martial", "icon": String(card.get("icon", "🥋")), "title": "%s (Lv.%d)" % [String(card.get("name", "")), lv],
+				"sub": "วิทยายุทธ์ · %s · ติดตั้งช่อง %d" % [String(card.get("category", "")), i + 1],
+				"body": Martial.card_description(card, lv),
+				"act": "ขาย +%d ◆" % sell_val, "ok": true, "action": "martial_sell", "index": i, "cost": sell_val,
+			}
+			b.pressed.connect(_tooltip.bind(mdata, b))
+
+
+func render(stock: Array, chaos: Array, rerolls: int, martial: Array = []) -> void:
 	clear()
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_picture(self, "environment.svg", Rect2(0, 0, 1920, 1080)).stretch_mode = TextureRect.STRETCH_SCALE
@@ -275,6 +312,7 @@ func render(stock: Array, chaos: Array, rerolls: int) -> void:
 	glbl.add_theme_color_override("font_outline_color", Color.BLACK)
 	glbl.add_theme_constant_override("outline_size", 4)
 	_render_owned_tray(game.SLOTS)
+	_render_martial_tray()
 	var hero := FlatCharacter.new()
 	hero.name = "ShopHero"
 	hero.position = ArenaLayout.HERO_RECT.position
@@ -336,10 +374,10 @@ func render(stock: Array, chaos: Array, rerolls: int) -> void:
 			_price_tag(r, "◆ %d" % cost)
 
 	# Bottom-left well: Voucher slot (Balatro Ante Voucher card).
-	_panel(self, Rect2(352, 774, 340, 178), WELL_BG, WELL_RIM, 14, 2)
+	_panel(self, Rect2(352, 774, 176, 178), WELL_BG, WELL_RIM, 14, 2)
 	var id: String = game.sim.vouchers.offer(floori(float(game.stage - 1) / Sim.REGION_SIZE), game.sim.voucher_rng)
 	var entry: Dictionary = game.sim.vouchers.definition(id)
-	var vr := Rect2(470, 800, 104, 146)
+	var vr := Rect2(388, 800, 104, 146)
 	if entry.is_empty():
 		_panel(self, vr, Color(0.05, 0.06, 0.11, 0.7), Color(1, 1, 1, 0.12), 12, 2)
 		_text(self, game.sim.vouchers.empty_label(), vr, 16, Color(1, 1, 1, 0.55))
@@ -351,12 +389,42 @@ func render(stock: Array, chaos: Array, rerolls: int) -> void:
 		_card(v_data, vr)
 		_price_tag(vr, "◆ %d" % cost)
 
+	# Bottom-middle well: Martial Arts cards (buy new or duplicate to Level Up).
+	_panel(self, Rect2(544, 774, 384, 178), WELL_BG, WELL_RIM, 14, 2)
+	var ma_w := 136.0
+	var ma_h := 146.0
+	var ma_gap := 48.0
+	var ma_x0 := 544.0 + (384.0 - (float(martial.size()) * ma_w + float(maxi(martial.size() - 1, 0)) * ma_gap)) * 0.5
+	for i in range(martial.size()):
+		var mc = martial[i]
+		var mr := Rect2(ma_x0 + float(i) * (ma_w + ma_gap), 800, ma_w, ma_h)
+		if mc == null:
+			_panel(self, mr, Color(0.05, 0.06, 0.11, 0.7), Color(1, 1, 1, 0.12), 12, 2)
+			_text(self, "ซื้อแล้ว", mr, 18, Color(1, 1, 1, 0.45))
+		else:
+			var chk := Martial.can_buy(game.sim, String(mc.id))
+			var cost: int = int(chk.cost)
+			var next_lv: int = int(chk.next_level)
+			var is_up: bool = chk.mode == "upgrade" or (chk.mode == "no_gold" and Martial.find_equipped(game.sim, String(mc.id)) >= 0)
+			var act_txt := ("อัปเกรด Lv.%d (◆ %d)" % [next_lv, cost]) if is_up else (("เลเวลตันแล้ว" if chk.mode == "max_level" else ("ช่องเต็ม (ขายใบเดิมก่อน)" if chk.mode == "full" else "ซื้อ ◆ %d" % cost)))
+			var chip_txt := ("⬆️ Lv.%d" % next_lv) if is_up else ("MAX" if chk.mode == "max_level" else Martial.pattern_icons(mc.pattern))
+			var m_data := {
+				"kind": "martial", "icon": String(mc.icon), "title": "%s
+%s" % [String(mc.name), Martial.pattern_icons(mc.pattern)],
+				"sub": "วิทยายุทธ์ · %s%s" % [String(mc.category), " · อัปเลเวล" if is_up else ""],
+				"body": Martial.card_description(mc, next_lv),
+				"foot": "◆ %d" % cost, "act": act_txt, "ok": bool(chk.ok), "chip": chip_txt,
+				"action": "martial_buy", "id": String(mc.id), "index": i, "cost": cost, "node": "Martial%d" % i,
+			}
+			_card(m_data, mr)
+			_price_tag(mr, "◆ %d" % cost)
+
 	# Bottom-right well: Chaos cards.
-	_panel(self, Rect2(712, 774, 856, 178), WELL_BG, WELL_RIM, 14, 2)
+	_panel(self, Rect2(944, 774, 624, 178), WELL_BG, WELL_RIM, 14, 2)
 	var ch_w := 104.0
 	var ch_h := 146.0
-	var ch_gap := 78.0
-	var ch_x0 := 712.0 + (856.0 - (float(chaos.size()) * ch_w + float(maxi(chaos.size() - 1, 0)) * ch_gap)) * 0.5
+	var ch_gap := 56.0
+	var ch_x0 := 944.0 + (624.0 - (float(chaos.size()) * ch_w + float(maxi(chaos.size() - 1, 0)) * ch_gap)) * 0.5
 	for i in range(chaos.size()):
 		var cc = chaos[i]
 		var r := Rect2(ch_x0 + float(i) * (ch_w + ch_gap), 800, ch_w, ch_h)
@@ -518,7 +586,7 @@ func _deck() -> void:
 func trade(data: Dictionary) -> void:
 	if not is_instance_valid(merchant):
 		return
-	var selling: bool = data.action == "sell"
+	var selling: bool = data.action == "sell" or data.action == "martial_sell"
 	merchant.react("sell" if selling else "buy")
 	fx = Control.new()
 	fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
