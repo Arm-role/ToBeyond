@@ -94,6 +94,8 @@ var over: bool = false
 var slot_arr: Array = []
 var slot_btns: Array[Button] = []
 var slot_cards: Array = []
+var martial_panels: Array[Panel] = []
+var martial_triggered_ui: Dictionary = {}
 var card_orders: Dictionary = {}
 var fire_hold_used := 0.0
 var tally: Dictionary = {}
@@ -268,6 +270,7 @@ func _new_turn() -> void:
 	hand = sim.deal_hand(hand)
 	selected = -1
 	busy = false
+	martial_triggered_ui.clear()
 	msg.text = ""
 	_sync()
 	hud.set_combat_phase(self, false)
@@ -359,6 +362,7 @@ func _refresh() -> void:
 	hud.flat_text(deck_btn, "สำรับ\n%d / %d" % [sim.deck.size(), _deck_total()])
 	deck_btn.disabled = busy or over
 	_refresh_slots()
+	hud.refresh_martial_slots(self)
 
 
 func _gem_col(c: String) -> Color:

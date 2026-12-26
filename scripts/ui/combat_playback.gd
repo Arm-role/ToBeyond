@@ -267,6 +267,7 @@ func play_walk(v: Control, evs: Array) -> void:
 		match ev.k:
 			"ignite":
 				v.tray.cards_reset(v)
+				v.hud.reset_martial_slots(v)
 				v.fire.position = Vector2(v.HERO_HOME.x + 20.0, v.COMBAT_ROW_Y - 26.0)
 				v.fire.visible = true
 				badge_show(v, 0)
@@ -296,6 +297,8 @@ func play_walk(v: Control, evs: Array) -> void:
 				prev_tile = ev.tile
 			"fire":
 				await _handle_fire(v, ev)
+			"martial_trigger":
+				await _handle_martial(v, ev)
 			"pop":
 				v.sfx.step(ev.nth - 1)
 				pop(v, v.tile_btns[ev.tile], 1.3)
@@ -473,3 +476,53 @@ func tally_add(v: Control, src: String, amount: int) -> void:
 		if c != Vector2.ZERO:
 			float_text(v, "+%d" % amount, c + Vector2(-24, -56), Color("#ffd966"))
 		v.tray.show_artifact_fx(v, src, " +%d" % amount)
+
+
+func _handle_martial(v: Control, ev: Dictionary) -> void:
+	v.hud.mark_martial_triggered(v, int(ev.get("slot", -1)))
+	if v.sfx != null:
+		v.sfx.play("chime", 1.35, -6.0)
+	react(v, v.hero, v.HERO_HOME, 26.0, Color("#ffd966"), 1.18)
+	var eff := String(ev.get("effect", ""))
+	var amt := int(ev.get("amount", 0))
+	var res_txt := "+%d DMG" % amt if eff == "damage" else ("+%d 🛡" % amt if eff == "shield" else ("+%d 🛡 · +%d DMG" % [amt, amt] if eff == "counter" else "×%d" % amt))
+	var box := Panel.new()
+	box.size = Vector2(390, 92)
+	box.position = Vector2(v.HERO_HOME.x + 210.0, v.HERO_HOME.y - 36.0)
+	box.pivot_offset = box.size * 0.5
+	box.z_index = 35
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("#1d1433", 0.94)
+	sb.border_color = Color("#ffd966")
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(14)
+	box.add_theme_stylebox_override("panel", sb)
+	v.add_child(box)
+	var l1 := Label.new()
+	l1.text = "%s %s!  Lv.%d" % [String(ev.get("icon", "🥋")), String(ev.get("name", "")), int(ev.get("level", 1))]
+	l1.position = Vector2(12, 8)
+	l1.size = Vector2(366, 38)
+	l1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l1.add_theme_font_size_override("font_size", 28)
+	l1.add_theme_color_override("font_color", Color("#ffd966"))
+	l1.add_theme_color_override("font_outline_color", Color.BLACK)
+	l1.add_theme_constant_override("outline_size", 5)
+	box.add_child(l1)
+	var l2 := Label.new()
+	l2.text = "%s   ·   %s" % [String(ev.get("pattern", "")), res_txt]
+	l2.position = Vector2(12, 48)
+	l2.size = Vector2(366, 34)
+	l2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l2.add_theme_font_size_override("font_size", 22)
+	l2.add_theme_color_override("font_color", Color("#fff4db"))
+	box.add_child(l2)
+	box.scale = Vector2(0.82, 0.82)
+	var tw := v.create_tween()
+	tw.tween_property(box, "scale", Vector2(1.06, 1.06), 0.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(box, "scale", Vector2.ONE, 0.08)
+	tw.tween_interval(0.55)
+	tw.tween_property(box, "position:y", box.position.y - 34.0, 0.28)
+	tw.parallel().tween_property(box, "modulate:a", 0.0, 0.28)
+	tw.tween_callback(box.queue_free)
+	await v.get_tree().create_timer(0.32).timeout

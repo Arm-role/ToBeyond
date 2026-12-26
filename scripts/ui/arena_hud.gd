@@ -6,6 +6,7 @@ const FlatHP := preload("res://scripts/ui/flat_hp_bar.gd")
 const FlatCharacter := preload("res://scripts/ui/flat_character.gd")
 const CombatEnemy := preload("res://scripts/enemy/combat_enemy.gd")
 const ArenaLayout := preload("res://scripts/ui/arena_layout.gd")
+const Martial := preload("res://scripts/core/domino_martial.gd")
 
 
 func tex(v: Control, path: String) -> Texture2D:
@@ -139,6 +140,7 @@ func build(v: Control) -> void:
 	_build_boss_ui(v)
 	_build_hand_and_actions(v)
 	_build_joker_tray(v)
+	_build_martial_bar(v)
 	v.msg = add_label(v, "", 40, Vector2(505, 300), 930.0)
 
 
@@ -831,3 +833,91 @@ func _animate_phase(v: Control, active: bool, row_top: float, hide_nodes: Array[
 			if not v.combat_phase:
 				v.exec_badge.visible = false
 				v.step_lbl.visible = false)
+
+
+func _build_martial_bar(v: Control) -> void:
+	v.martial_panels.clear()
+	var x0 := 32.0
+	var y0 := 92.0
+	var w := 156.0
+	var h := 78.0
+	var gap := 8.0
+	for i in Martial.MAX_SLOTS:
+		var p := Panel.new()
+		p.name = "MartialSlot%d" % i
+		p.position = Vector2(x0 + float(i) * (w + gap), y0)
+		p.size = Vector2(w, h)
+		p.pivot_offset = Vector2(w * 0.5, h * 0.5)
+		p.z_index = 12
+		v.add_child(p)
+		var title := card_label(p, 15, Vector2(8, 5), Vector2(w - 52, 24), HORIZONTAL_ALIGNMENT_LEFT)
+		title.name = "Title"
+		var lv_lbl := card_label(p, 13, Vector2(w - 46, 5), Vector2(38, 22), HORIZONTAL_ALIGNMENT_RIGHT)
+		lv_lbl.name = "Lv"
+		var pat_lbl := card_label(p, 17, Vector2(8, 30), Vector2(w - 16, 24), HORIZONTAL_ALIGNMENT_CENTER)
+		pat_lbl.name = "Pattern"
+		var st_lbl := card_label(p, 12, Vector2(8, 54), Vector2(w - 16, 18), HORIZONTAL_ALIGNMENT_CENTER)
+		st_lbl.name = "Status"
+		v.martial_panels.append(p)
+	refresh_martial_slots(v)
+
+
+func refresh_martial_slots(v: Control) -> void:
+	if v.martial_panels.is_empty():
+		return
+	for i in mini(v.martial_panels.size(), v.sim.martial_slots.size()):
+		var p: Panel = v.martial_panels[i]
+		var entry = v.sim.martial_slots[i]
+		var title: Label = p.get_node("Title")
+		var lv_lbl: Label = p.get_node("Lv")
+		var pat_lbl: Label = p.get_node("Pattern")
+		var st_lbl: Label = p.get_node("Status")
+		var sb := StyleBoxFlat.new()
+		sb.set_corner_radius_all(10)
+		if entry == null:
+			sb.bg_color = Color(0.08, 0.10, 0.17, 0.58)
+			sb.border_color = Color(0.55, 0.62, 0.78, 0.28)
+			sb.set_border_width_all(2)
+			title.text = "🥋 วิทยายุทธ์"
+			title.add_theme_color_override("font_color", Color(1, 1, 1, 0.35))
+			lv_lbl.text = ""
+			pat_lbl.text = "—"
+			pat_lbl.add_theme_color_override("font_color", Color(1, 1, 1, 0.25))
+			st_lbl.text = "ช่องว่าง %d" % (i + 1)
+			st_lbl.add_theme_color_override("font_color", Color(1, 1, 1, 0.28))
+			p.tooltip_text = "ช่องวิทยายุทธ์ว่าง (ซื้อได้ที่ร้านค้า)"
+			p.modulate = Color.WHITE
+		else:
+			var card := Martial.by_id(String(entry.get("id", "")))
+			var lv := int(entry.get("level", 1))
+			var used: bool = v.martial_triggered_ui.has(i)
+			sb.bg_color = Color("#1e1b30") if used else Color("#281f45")
+			sb.border_color = Color("#6e738c") if used else Color("#f0c659")
+			sb.set_border_width_all(2 if used else 3)
+			title.text = "%s %s" % [String(card.get("icon", "🥋")), String(card.get("name", ""))]
+			title.add_theme_color_override("font_color", Color("#b8bcc8") if used else Color("#fff4db"))
+			lv_lbl.text = "Lv.%d" % lv
+			lv_lbl.add_theme_color_override("font_color", Color("#9ca4b8") if used else Color("#ffd966"))
+			pat_lbl.text = Martial.pattern_icons(card.get("pattern", []))
+			pat_lbl.add_theme_color_override("font_color", Color.WHITE)
+			st_lbl.text = "✓ ใช้แล้วรอบนี้" if used else "พร้อมทำงาน"
+			st_lbl.add_theme_color_override("font_color", Color("#8ad49c") if used else Color("#f2d293"))
+			p.tooltip_text = "%s %s (Lv.%d)
+%s" % [String(card.get("icon", "")), String(card.get("name", "")), lv, Martial.card_description(card, lv)]
+			p.modulate = Color(0.75, 0.78, 0.85, 0.82) if used else Color.WHITE
+		p.add_theme_stylebox_override("panel", sb)
+
+
+func reset_martial_slots(v: Control) -> void:
+	v.martial_triggered_ui.clear()
+	refresh_martial_slots(v)
+
+
+func mark_martial_triggered(v: Control, slot_idx: int) -> void:
+	v.martial_triggered_ui[slot_idx] = true
+	refresh_martial_slots(v)
+	if slot_idx >= 0 and slot_idx < v.martial_panels.size():
+		var p: Panel = v.martial_panels[slot_idx]
+		var tw := v.create_tween()
+		tw.tween_property(p, "scale", Vector2(1.16, 1.16), 0.08)
+		tw.tween_property(p, "scale", Vector2.ONE, 0.14)
