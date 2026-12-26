@@ -14,6 +14,7 @@ const COIN_GEM := 1          # orange Gem: no attack or shield, pays this many c
 const CRIT_CHANCE := 1.0 / 3.0   # "redcrit": an attack Gem marked by a Chaos card, 1 in 3 to hit for CRIT_MULT
 const CRIT_MULT := 2.0
 const Chaos := preload("res://scripts/core/domino_chaos.gd")
+const Martial := preload("res://scripts/core/domino_martial.gd")
 const UPGRADED_TRACE_POWER := 2
 const ATTACK := ["red", "redcrit", "redburn", "red2", "redcrit2", "redburn2"]   # "...2" = level 2 (Chaos upgrade)
 const SHIELD := ["blue", "bluechain", "blue2", "bluechain2"]
@@ -86,6 +87,9 @@ var flags: Array[int] = [3]
 ## tile -> {color: String, life: int (walks to survive the next walk end), kept: bool, temp: bool}
 var board: Dictionary = {}
 var slots: Array = []            # owned DominoArtifact, left to right
+var martial_slots: Array = [null, null, null]   # equipped Martial Arts: {id, level}
+var _ma_history: Array[String] = []
+var _ma_triggered: Dictionary = {}
 var walk_no: int = 0
 var run_walks: int = 0
 var run_damage_dealt: int = 0
@@ -324,6 +328,7 @@ func run_summary() -> Dictionary:
 		"hp": hp,
 		"max_hp": max_hp,
 		"slots_count": slots.size(),
+		"martial_slots": martial_slots.duplicate(true),
 		"vouchers_count": vouchers.owned.size(),
 		"deck_total": Chaos.deck_total(self),
 		"run_deck": run_deck.duplicate(),
@@ -392,6 +397,8 @@ func _reset_walk() -> void:
 	_ridx = 0
 	_flag_moves = 0
 	_red_pops = 0
+	_ma_history.clear()
+	_ma_triggered.clear()
 
 
 static func default_route() -> Array[int]:
@@ -658,10 +665,56 @@ func _do_pop(tile: int, cause: String) -> void:
 		enemy_burn += BURN_LV2 if lv == 2 else BURN_BASE
 		ev["burn"] = enemy_burn
 	_fire(ev)
+	if not _stopped and not frozen_tile and cause == "pass" and not kind_now.is_empty():
+		_check_martial_arts(tile, kind_now)
 	if not _stopped and not frozen_tile and cause == "pass" and has_chain:
 		var nt: int = _route_next(tile, _dir)
 		if nt >= 0 and nt < N and board.has(nt):
 			_do_pop(nt, "chain")
+
+
+func _check_martial_arts(tile: int, base_col: String) -> void:
+	var triggers := Martial.match_step(_ma_history, _ma_triggered, martial_slots, base_col)
+	for trig in triggers:
+		if _stopped:
+			return
+		var card: Dictionary = trig.card
+		var lv: int = int(trig.level)
+		var amt: int = int(trig.amount)
+		var eff: String = String(card.get("effect", ""))
+		_emit("martial_trigger", {
+			"slot": int(trig.slot),
+			"id": String(trig.id),
+			"name": String(card.get("name", trig.id)),
+			"icon": String(card.get("icon", "🥋")),
+			"pattern": Martial.pattern_icons(card.get("pattern", [])),
+			"level": lv,
+			"effect": eff,
+			"amount": amt,
+			"tile": tile,
+		}, "martial:" + String(trig.id))
+		_apply_martial_effect(card, amt, "martial:" + String(trig.id))
+
+
+func _apply_martial_effect(card: Dictionary, amt: int, src: String) -> void:
+	match String(card.get("effect", "")):
+		"damage":
+			if amt > 0:
+				_hit("enemy", float(amt), src, "martial")
+		"shield":
+			if amt > 0:
+				_shield(amt, src)
+		"counter":
+			if amt > 0:
+				_shield(amt, src)
+				if not _stopped:
+					_hit("enemy", float(amt), src, "martial")
+		"multi_hit":
+			var hits := maxi(1, int(card.get("hits", 3)))
+			for _h in hits:
+				if _stopped:
+					break
+				_hit("enemy", float(amt), src, "martial")
 
 
 func _do_strike(tile: int) -> void:
